@@ -64,10 +64,12 @@ func ParseVariants(repo string, files []File) []Variant { return parseVariants(r
 // (install/upstream.py SHARED_TABLES, root_targets, Splash 1.8.1).
 const tablesDir = "ngram/"
 
-// sharedTable is the table a root split GGUF that lacks only its last part
+// SharedTable is the table a root split GGUF that lacks only its last part
 // takes (install/upstream.py shared_table): the only GGUF of tablesDir,
 // else its only BF16 one, else its only Q8_0 one; ok is false for none.
-func sharedTable(files []File) (File, bool) {
+// Paths are from the repository root ("ngram/…-BF16.gguf"), as on the hub
+// and in a snapshot.
+func SharedTable(files []File) (File, bool) {
 	var tables []File
 	for _, f := range files {
 		rest, in := strings.CutPrefix(f.Path, tablesDir)
@@ -93,6 +95,61 @@ func sharedTable(files []File) (File, bool) {
 	return File{}, false
 }
 
+// WithSharedTable adds to files, for each root split GGUF that lacks only
+// its last part, that part named as the split names it, standing for the
+// repository's shared table (SharedTable): VariantFiles and SplitParts then
+// take the split whole, as llama-server loads it with the table passed by
+// --ple. tables maps each added path to the table's. Without a table, or
+// with no such split, files come back as they are and tables is nil.
+func WithSharedTable(files []File) (out []File, tables map[string]string) {
+	table, ok := SharedTable(files)
+	if !ok {
+		return files, nil
+	}
+	type split struct {
+		stem  string
+		total int
+		seen  map[int]bool
+	}
+	var order []*split
+	byStem := map[string]*split{}
+	for _, f := range files {
+		if strings.Contains(f.Path, "/") || !strings.HasSuffix(strings.ToLower(f.Path), ".gguf") || gguf.Sidecar(f.Path) != "" {
+			continue
+		}
+		m := splitRe.FindStringSubmatch(strings.TrimSuffix(f.Path, path.Ext(f.Path)))
+		if m == nil {
+			continue
+		}
+		var part, total int
+		fmt.Sscan(m[2], &part)
+		fmt.Sscan(m[3], &total)
+		sp := byStem[m[1]]
+		if sp == nil {
+			sp = &split{stem: m[1], total: total, seen: map[int]bool{}}
+			byStem[m[1]] = sp
+			order = append(order, sp)
+		}
+		if total == sp.total {
+			sp.seen[part] = true
+		}
+	}
+	out = files
+	for _, sp := range order {
+		if sp.total < 2 || len(sp.seen) != sp.total-1 || sp.seen[sp.total] {
+			continue
+		}
+		last := fmt.Sprintf("%s-%05d-of-%05d.gguf", sp.stem, sp.total, sp.total)
+		if tables == nil {
+			out = slices.Clone(files)
+			tables = map[string]string{}
+		}
+		out = append(out, File{Path: last, Size: table.Size})
+		tables[last] = table.Path
+	}
+	return out, tables
+}
+
 // parseVariants is ParseVariants for a model whose general.name, spelled
 // with dashes, is model: when every file name starts with it, the tags keep
 // the words after it, even those the names share ("Mix-13G" and
@@ -100,7 +157,7 @@ func sharedTable(files []File) (File, bool) {
 // "15.7G"). Splash takes either: "owner/repo:VARIANT" picks the only GGUF
 // whose name ends in -VARIANT (install/upstream.py select_gguf). With
 // shared, a root split GGUF that lacks only its last part takes the
-// repository's shared table as that part (sharedTable).
+// repository's shared table as that part (SharedTable).
 func parseVariants(repo string, files []File, model string, shared bool) []Variant {
 	type group struct {
 		stem   string // the name without .gguf and the split suffix
@@ -145,7 +202,7 @@ func parseVariants(repo string, files []File, model string, shared bool) []Varia
 		g.parts++
 	}
 
-	table, hasTable := sharedTable(files)
+	table, hasTable := SharedTable(files)
 	var names []string
 	var done []*group
 	tabled := map[*group]bool{}

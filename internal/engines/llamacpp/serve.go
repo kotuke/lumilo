@@ -33,6 +33,13 @@ import (
 //     would do (help: "mmproj is also downloaded automatically"). NoVision
 //     leaves it out, and with -hf adds --no-mmproj (help: "to disable, add
 //     --no-mmproj").
+//   - A split that takes the repository's shared n-gram table as its last
+//     part (splitFiles) gets the table by --ple: "extra GGUF shards for the
+//     model ... paths may live anywhere; --ple is an alias for --shard"
+//     (help of 1.1.1; ggml-org/llama.cpp#31185, in 1.0.0 and later), so
+//     the hub's layout is loaded as it is. Checked live with
+//     ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF IQ3_XXS: /props names part 1
+//     as model_path, only the 30 MTP tensors of blk.40 go unused, 88 tok/s.
 //   - Draft: see draftArgs.
 //   - --metrics: /metrics is off by default (README "/metrics").
 //   - The API key goes into LLAMA_API_KEY (help: "--api-key KEY ... (env:
@@ -68,6 +75,9 @@ func (l *LlamaCpp) ServeCommand(cfg engine.Config) (argv []string, env []string)
 		argv = append(argv, "--no-mmproj")
 	case mm != "" && !cfg.NoVision:
 		argv = append(argv, "--mmproj", mm)
+	}
+	if t := tableOf(cfg.Model); t != "" {
+		argv = append(argv, "--ple", t)
 	}
 	argv = append(argv, draftArgs(cfg)...)
 	if !cfg.ModelUpdates {

@@ -70,3 +70,15 @@ func TestBudget(t *testing.T) {
 		t.Errorf("default: %d", b)
 	}
 }
+
+// A table the engine reads from the disk counts only as what it keeps of
+// it: Splash's row cache, nothing for llama.cpp, which maps the file.
+func TestEstimateStreamed(t *testing.T) {
+	m := Model{SizeBytes: 56_500_000_000, StreamedBytes: 40_960_000_000}
+	if got := Estimate(m, Config{}, MemoryCaps{StreamCache: 625_000_000}).Weights; got != 56_500_000_000-40_960_000_000+625_000_000 {
+		t.Errorf("Splash: %d", got)
+	}
+	if got := Estimate(m, Config{}, MemoryCaps{}).Weights; got != 56_500_000_000-40_960_000_000 {
+		t.Errorf("llama.cpp: %d", got)
+	}
+}

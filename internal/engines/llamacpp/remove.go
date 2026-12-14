@@ -22,8 +22,9 @@ func (l *LlamaCpp) PlanRemove(ctx context.Context, id string) (engine.RemovePlan
 	return r.Plan()
 }
 
-// Remove deletes the GGUF file of id, every part of a split one, and the
-// vision projector and DFlash draft beside it when no other model of the
+// Remove deletes the GGUF file of id, every part of a split one (the
+// shared n-gram table it takes as its last part only when no other model
+// takes it), and the vision projector and DFlash draft beside it when no other model of the
 // directory is left to load them. In a hub cache it deletes the file's
 // links in every snapshot (Models lists the newest) and the blobs no other
 // link points to (enginekit.Removal).
@@ -46,15 +47,15 @@ func (l *LlamaCpp) removal(ctx context.Context, id string) (*enginekit.Removal, 
 		return nil, fmt.Errorf("llama.cpp: %s is not an installed model", id)
 	}
 	files := []string{id}
+	dir := filepath.Dir(id)
 	if m := splitRe.FindStringSubmatch(filepath.Base(id)); m != nil {
-		files = nil
-		var n int
-		fmt.Sscanf(m[3], "%d", &n)
-		for k := 1; k <= n; k++ {
-			files = append(files, filepath.Join(filepath.Dir(id), fmt.Sprintf("%s-%05d-of-%s.gguf", m[1], k, m[3])))
+		parts, table, _ := splitFiles(dir, m[1], m[3])
+		files = parts
+		// The shared n-gram table goes with the last variant that takes it.
+		if table != "" && slices.ContainsFunc(models, func(o engine.Model) bool { return o.ID != id && tableOf(o.ID) == table }) {
+			files = slices.DeleteFunc(files, func(f string) bool { return f == table })
 		}
 	}
-	dir := filepath.Dir(id)
 	alone := !slices.ContainsFunc(models, func(m engine.Model) bool { return m.ID != id && filepath.Dir(m.ID) == dir })
 	if alone {
 		for _, kind := range []string{"mmproj", "dflash"} {
