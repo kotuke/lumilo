@@ -5,39 +5,40 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/appicon"
 	"github.com/kotuke/lumilo/internal/settings"
 )
 
-func TestAppIconPreference(t *testing.T) {
-	a := &app{st: settings.Defaults(""), path: filepath.Join(t.TempDir(), "settings.json")}
-	if got := a.prefs().AppIcon; got != appicon.Moonlight {
-		t.Fatal(got)
-	}
-	calls := 0
-	apply := func(name string, dark bool) error {
-		calls++
-		if name != appicon.Lilac || !dark {
-			t.Fatalf("unexpected icon %q, dark %v", name, dark)
+// An icon an earlier version set is reset once and forgotten; a failed
+// reset is kept for the next launch; Moonlight, which set no override, and
+// no choice at all leave Finder alone.
+func TestResetAppIcon(t *testing.T) {
+	for _, tc := range []struct {
+		stored    string
+		err       error
+		calls     int
+		remaining string
+	}{
+		{stored: "", calls: 0, remaining: ""},
+		{stored: "moonlight", calls: 0, remaining: ""},
+		{stored: "lilac", calls: 1, remaining: ""},
+		{stored: "phosphor", calls: 1, remaining: ""},
+		{stored: "lilac", err: errors.ErrUnsupported, calls: 1, remaining: "lilac"},
+	} {
+		st := settings.Defaults("")
+		st.AppIcon = tc.stored
+		a := &app{st: st, path: filepath.Join(t.TempDir(), "settings.json")}
+		calls := 0
+		a.resetAppIcon(func() error { calls++; return tc.err })
+		a.saves.Wait()
+		if calls != tc.calls {
+			t.Errorf("%q: reset %d times, want %d", tc.stored, calls, tc.calls)
 		}
-		return nil
-	}
-	a.selectAppIcon(appicon.Lilac, true, apply)
-	a.selectAppIcon(appicon.Lilac, true, apply)
-	if calls != 1 {
-		t.Fatalf("applied %d times", calls)
-	}
-	a.persist()
-	st, err := settings.Load(a.path, settings.Defaults(""))
-	if err != nil || st.AppIcon != appicon.Lilac {
-		t.Fatalf("reloaded %q: %v", st.AppIcon, err)
-	}
-	a.selectAppIcon(appicon.Phosphor, true, func(string, bool) error { return errors.ErrUnsupported })
-	if pr := a.prefs(); !pr.AppIconFailed || pr.AppIcon != appicon.Lilac {
-		t.Fatal("failed selection replaced the active icon or did not report an error")
-	}
-	a.selectAppIcon(appicon.Moonlight, true, func(string, bool) error { return nil })
-	if pr := a.prefs(); pr.AppIconFailed || pr.AppIcon != appicon.Moonlight {
-		t.Fatal("default icon was not restored")
+		got, err := settings.Load(a.path, settings.Defaults(""))
+		if tc.remaining == "" && err == nil && got.AppIcon != "" {
+			t.Errorf("%q: stored %q after the reset", tc.stored, got.AppIcon)
+		}
+		if a.st.AppIcon != tc.remaining {
+			t.Errorf("%q: kept %q, want %q", tc.stored, a.st.AppIcon, tc.remaining)
+		}
 	}
 }

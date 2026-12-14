@@ -58,8 +58,8 @@ type Icon struct {
 	Dim uint8
 }
 
-// The silhouette shared by the three App Icon variants, without their
-// background, glow or gradients. Use the same badges as the engine logos.
+// The silhouette of the app icon, without its background, glow or
+// gradients. Use the same badges as the engine logos.
 //
 //go:embed spark.svg
 var sparkSVG []byte

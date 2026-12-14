@@ -13,7 +13,6 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/kotuke/lumilo/internal/appicon"
 	"github.com/kotuke/lumilo/internal/core"
 	"github.com/kotuke/lumilo/internal/engine"
 	"github.com/kotuke/lumilo/internal/hf"
@@ -50,7 +49,6 @@ func (a *app) ToggleTheme() {
 		src = mygo.ThemeLight
 	}
 	mygo.Theme.SetSource(src)
-	a.refreshAppIcon(false)
 	a.update(func(s *settings.Settings) { s.Theme = string(src) })
 	a.win.Invalidate()
 }
@@ -230,7 +228,6 @@ func (a *app) PortFree(port int) bool {
 // the supervisor are written in the background. Never log p: it holds the
 // API key.
 func (a *app) SetPrefs(p panel.Prefs) {
-	a.selectAppIcon(p.AppIcon, mygo.Theme.IsDark(), appicon.Apply)
 	old, keyChanged := a.takePrefs(p)
 	a.persistAsync()
 	go a.applyCore()
@@ -255,50 +252,27 @@ func (a *app) SetPrefs(p panel.Prefs) {
 	a.panel.SetPrefs(a.prefs())
 }
 
-// selectAppIcon only saves a choice that macOS accepted. It runs on the UI
-// thread, without holding the settings lock across a call to AppKit.
-func (a *app) selectAppIcon(name string, dark bool, apply func(string, bool) error) {
+// resetAppIcon clears, once, the Finder icon that an earlier version set
+// for the Lilac Mist or Phosphor icon (settings app_icon): the bundle's
+// own icon is the only one now. A failed reset is tried again at the next
+// launch. It runs on the UI thread, without holding the settings lock
+// across a call to AppKit.
+func (a *app) resetAppIcon(reset func() error) {
 	a.mu.Lock()
-	current := appicon.Normalize(a.st.AppIcon)
+	name := a.st.AppIcon
 	a.mu.Unlock()
-	name = appicon.Normalize(name)
-	if name == current {
+	if name == "" {
 		return
 	}
-	err := apply(name, dark)
-	a.iconFailed = err != nil
-	if err != nil {
-		log.Println("app icon:", err)
-		return
+	// "moonlight" set no override, and clearing one at every launch would
+	// undo an icon set by hand in Finder.
+	if name != "moonlight" {
+		if err := reset(); err != nil {
+			log.Println("app icon:", err)
+			return
+		}
 	}
-	a.mu.Lock()
-	a.st.AppIcon = name
-	a.mu.Unlock()
-	a.iconDark = dark
-}
-
-// The default icon is adaptive. Never clear a Finder override at startup
-// just because no alternate was selected in Lumilo.
-func (a *app) refreshAppIcon(startup bool) {
-	dark := mygo.Theme.IsDark()
-	if !startup && dark == a.iconDark {
-		return
-	}
-	a.iconDark = dark
-	a.mu.Lock()
-	name := appicon.Normalize(a.st.AppIcon)
-	a.mu.Unlock()
-	if name == appicon.Moonlight {
-		return
-	}
-	err := appicon.Apply(name, dark)
-	if err != nil {
-		log.Println("app icon:", err)
-	}
-	a.iconFailed = err != nil
-	if !startup {
-		a.panel.SetPrefs(a.prefs())
-	}
+	a.update(func(s *settings.Settings) { s.AppIcon = "" })
 }
 
 // thermalDenied keeps the switch in sync with notification access.

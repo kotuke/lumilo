@@ -1136,7 +1136,10 @@ func TestIdleCountdown(t *testing.T) {
 		t.Fatalf("idle left %v", got)
 	}
 	h.snap(func(s *engine.Snapshot) { s.Completed, s.OutputTokens, s.DecodeTime = 1, 10, time.Second })
-	h.step(time.Second)
+	// The clock stands still while the request is seen: a probe that READY
+	// started may still run in the background and see it before the tick
+	// does, which on a slow machine left the countdown a second short.
+	h.step(0)
 	if got := h.s.View().IdleLeft; got != 10*time.Minute {
 		t.Fatalf("idle left after a request %v", got)
 	}
