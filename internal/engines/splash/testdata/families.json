@@ -1,0 +1,101 @@
+{
+ "Qwen3.8-27B": {
+  "experts": false,
+  "recurrent_state": true,
+  "ple_table": false,
+  "sparse_kv": false,
+  "dense_ffn": true,
+  "context_tokens": 262144,
+  "max_context_tokens": 1010000,
+  "activations": "auto",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ },
+ "Qwen3.6-35B-A3B": {
+  "experts": true,
+  "recurrent_state": true,
+  "ple_table": false,
+  "sparse_kv": false,
+  "dense_ffn": false,
+  "context_tokens": 262144,
+  "max_context_tokens": 1010000,
+  "activations": "auto",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ },
+ "Qwen3.5-122B-A10B": {
+  "experts": true,
+  "recurrent_state": true,
+  "ple_table": false,
+  "sparse_kv": false,
+  "dense_ffn": false,
+  "context_tokens": 262144,
+  "max_context_tokens": 1010000,
+  "activations": "auto",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ },
+ "Qwen3.8-Flash-Next": {
+  "experts": true,
+  "recurrent_state": true,
+  "ple_table": true,
+  "sparse_kv": true,
+  "dense_ffn": false,
+  "context_tokens": 262144,
+  "max_context_tokens": 1010000,
+  "activations": "auto",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ },
+ "Qwen4-35B-A3B": {
+  "experts": true,
+  "recurrent_state": true,
+  "ple_table": true,
+  "sparse_kv": true,
+  "dense_ffn": false,
+  "context_tokens": 1048576,
+  "max_context_tokens": 1048576,
+  "activations": "bf16",
+  "kv_formats": [
+   "int8",
+   "bf16",
+   "nvfp4"
+  ]
+ },
+ "Flint": {
+  "experts": true,
+  "recurrent_state": false,
+  "ple_table": false,
+  "sparse_kv": false,
+  "dense_ffn": false,
+  "context_tokens": 262144,
+  "max_context_tokens": 262144,
+  "activations": "auto",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ },
+ "Inkling-2-Mini": {
+  "experts": true,
+  "recurrent_state": false,
+  "ple_table": false,
+  "sparse_kv": false,
+  "dense_ffn": false,
+  "context_tokens": 1010000,
+  "max_context_tokens": 1010000,
+  "activations": "bf16",
+  "kv_formats": [
+   "int8",
+   "bf16"
+  ]
+ }
+}

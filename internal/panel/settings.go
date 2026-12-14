@@ -60,6 +60,7 @@ type settingsState struct {
 	ctxOther bool
 	ctxText  string
 	ctxBad   bool
+	ctxMax   int // with ctxBad: the size typed is past this most; 0 = no size
 }
 
 // ctxOtherOpt is the "Other…" option of the context select.
@@ -70,8 +71,11 @@ const ctxOtherOpt = -1
 var ctxOptions = []int{32 << 10, 64 << 10, 128 << 10, 256 << 10, 512 << 10, 1 << 20}
 
 // ctxName is a context size as the select and the notes write it: "32K".
+// A large one that is no whole K is written in whole K, rounded down:
+// Inkling 2 Mini's 1,010,000 tokens are "986K", which the size field takes
+// (986 × 1024 = 1,009,664).
 func ctxName(loc string, tokens int) string {
-	if tokens%1024 == 0 {
+	if tokens%1024 == 0 || tokens >= 100<<10 {
 		return format.Number(loc, float64(tokens/1024), 0) + "K"
 	}
 	return format.Number(loc, float64(tokens)/1024, 1) + "K"

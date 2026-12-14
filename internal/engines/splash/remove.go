@@ -76,7 +76,7 @@ func (s *Splash) Remove(ctx context.Context, id string) error {
 // Only a model that Models lists is deleted.
 func (s *Splash) removal(ctx context.Context, id string) (*enginekit.Removal, []string, error) {
 	root := s.modelsDir
-	models, err := listModels(ctx, root)
+	models, err := listModels(ctx, root, nil)
 	if err != nil {
 		return nil, nil, err
 	}

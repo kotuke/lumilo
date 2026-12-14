@@ -188,7 +188,7 @@ func TestModels(t *testing.T) {
 	write(t, filepath.Join(root, ".install.lock"), "", 0o644)
 	link(".selections/abc", good)
 
-	models, err := listModels(context.Background(), root)
+	models, err := listModels(context.Background(), root, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,12 +209,12 @@ func TestModels(t *testing.T) {
 		}
 	}
 
-	if got, err := listModels(context.Background(), filepath.Join(root, "absent")); err != nil || len(got) != 0 {
+	if got, err := listModels(context.Background(), filepath.Join(root, "absent"), nil); err != nil || len(got) != 0 {
 		t.Errorf("missing dir: %v, %v", got, err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := listModels(ctx, root); err == nil {
+	if _, err := listModels(ctx, root, nil); err == nil {
 		t.Error("cancelled context ignored")
 	}
 }
