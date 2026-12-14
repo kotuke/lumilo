@@ -270,6 +270,8 @@
   "adopt": "添加",
   "adoptNote": "在 Hugging Face 缓存中找到，例如为 llama.cpp 下载的模型。添加后会用这些文件为 {engine} 安装，只下载缺少的部分。",
   "downloaded": "已下载",
+  "ngramTitle": "N-gram 表 · {size}",
+  "ngramTip": "存放在磁盘上，不占用内存：引擎在运行时读取它。磁盘上共 {total}",
   "dlPreparing": "正在检查模型…",
   "addModelWait": "{engine} 更新期间不可用",
   "dlQueued": "排队中",

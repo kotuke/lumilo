@@ -554,8 +554,11 @@ func (p *Panel) modelRow(c *ui.Context, f *frame, md engine.Model) {
 	if md.Variant != "" {
 		sub = append(sub, md.Variant)
 	}
+	// The size is what the model takes in memory: its N-gram table stays on
+	// the disk (Model.StreamedBytes) and has a mark of its own.
+	table := min(md.StreamedBytes, md.SizeBytes)
 	if md.SizeBytes > 0 {
-		sub = append(sub, format.GB(f.loc, md.SizeBytes))
+		sub = append(sub, format.GB(f.loc, md.SizeBytes-max(table, 0)))
 	}
 	// Its files are being deleted: it shows so, and is not to be picked.
 	removing := v.Removal.Running && v.Removal.Model == md.ID
@@ -588,13 +591,16 @@ func (p *Panel) modelRow(c *ui.Context, f *frame, md engine.Model) {
 				return
 			}
 			fresh := downloaded(v, md.ID)
-			if len(sub) > 0 || fresh {
+			if len(sub) > 0 || fresh || table > 0 {
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 					if fresh {
 						downloadedTag(c, f)
 					}
 					if len(sub) > 0 {
 						txt(c, strings.Join(sub, " · "), 11).TextColor(t.muted).SingleLine().Shrink(1).MinWidth(0)
+					}
+					if table > 0 {
+						ngramTag(c, f, table, md.SizeBytes)
 					}
 				})
 			}

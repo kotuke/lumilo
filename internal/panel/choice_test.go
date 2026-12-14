@@ -229,6 +229,17 @@ func llamaTwo(sel int) core.View {
 	return twoModels(v, sel)
 }
 
+// ngramPopup opens the model list of Splash with a second model whose
+// N-gram table, 40.3 of its 56.5 GB, stays on the disk.
+func ngramPopup(b *bench) {
+	v := splashTwo(0)
+	md := &v.Models[1]
+	md.ID, md.Name, md.Owner, md.Variant = "unsloth/Qwen4-35B-A3B-GSQ-RCO-GGUF", "Qwen4-35B-A3B-GSQ-RCO-GGUF", "unsloth", "IQ3_XXS"
+	md.SizeBytes, md.StreamedBytes = 56_500_000_000, 40_300_000_000
+	b.show(v, 0)
+	b.popModels()
+}
+
 // toggleInk is the ink of the eye or the bolt of the model row, and the
 // background under it.
 func (b *bench) toggleInk(label string) (ink, bg ui.Color) {
@@ -402,6 +413,37 @@ func choiceBoards() []board {
 			b.modelLeads(1)
 			b.wantOn("Speculative decoding: on")
 			b.wantOn("Image input: on")
+		}},
+		// A model whose N-gram table the engine reads from the disk: the
+		// size is what it takes in memory, the table has its own mark, and
+		// the mark's tip tells what it is and the size on the disk.
+		board{name: "model-popup-ngram", build: ngramPopup, check: func(b *bench) {
+			b.want("IQ3_XXS · 16.2 GB", "40.3 GB")
+			b.none("N-gram table · 40.3 GB")
+			sub, _ := b.tt.Find("IQ3_XXS · 16.2 GB")
+			tag, ok := b.tt.Find("40.3 GB")
+			if !ok || tag.X < sub.X+sub.W {
+				b.t.Fatalf("the mark is not after the size: size %+v, mark %+v", sub, tag)
+			}
+			if eye, ok := b.tt.Find("Image input: on"); ok && tag.X+tag.W > eye.X {
+				b.t.Errorf("the mark runs under the toggles: mark %+v, eye %+v", tag, eye)
+			}
+			b.tt.Move(tag.X+tag.W/2, tag.Y+tag.H/2)
+			b.tt.Frame()
+			b.tt.Advance(700 * time.Millisecond)
+			b.want("N-gram table · 40.3 GB",
+				"Stays on the disk and takes no memory: the engine reads it as it works. 56.5 GB on the disk in all")
+			b.tt.Move(1, 1)
+			b.tt.Frame()
+		}},
+		board{name: "model-popup-ngram-tip", build: func(b *bench) {
+			ngramPopup(b)
+			tag, _ := b.tt.Find(format.GB(b.lang, 40_300_000_000))
+			b.tt.Move(tag.X+tag.W/2, tag.Y+tag.H/2)
+			b.tt.Frame()
+			b.tt.Advance(700 * time.Millisecond)
+		}, check: func(b *bench) {
+			b.want("N-gram table · 40.3 GB")
 		}},
 		board{name: "model-popup-vision-off", build: func(b *bench) {
 			b.rec.eng = llamacpp.New()
