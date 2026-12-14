@@ -232,8 +232,9 @@ which prints `accepted` and `source=Notarized Developer ID`.
   cannot replace itself (in a folder you cannot write to, or opened from the
   disk image) says to update it with Homebrew.
 - **Settings,** in groups as in System Settings. Engine. The model: context
-  size (Auto, 32K to 1024K up to the model's native window, or any other),
-  image input and draft, per model of each engine, with what it needs in
+  size (Auto, 32K to 1024K up to the model's native window, that window
+  itself when it is no such size, as Inkling 2 Mini's 986K, or any other up
+  to the most Splash serves the model's family, YaRN included), image input and draft, per model of each engine, with what it needs in
   memory. A table Splash streams from the SSD (the PLE n-gram table of
   Qwen4-35B-A3B) counts only as its row cache. Server: access from
   this computer or from the network, port, idle unload, API key (kept in the

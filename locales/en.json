@@ -1382,6 +1382,16 @@
   "@ctxBad": {
     "description": "Error under the context size field when the text is not a size."
   },
+  "ctxTooBig": "This model takes at most {size}",
+  "@ctxTooBig": {
+    "description": "Error under the context size field, and warning under the select, for a size past the most the engine serves the model. {size} is that most, such as \"986K\".",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "986K"
+      }
+    }
+  },
   "ctxWarn": "Past the model’s native context of {size}, answers can get worse at every length",
   "@ctxWarn": {
     "description": "Warning for a context size past the model's native context. {size} is that context, such as \"256K\".",

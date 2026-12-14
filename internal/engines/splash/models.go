@@ -42,10 +42,12 @@ var (
 
 // Models lists the servable models under the models directory.
 func (s *Splash) Models(ctx context.Context) ([]engine.Model, error) {
-	return listModels(ctx, s.modelsDir)
+	return listModels(ctx, s.modelsDir, s.contextLimits(ctx))
 }
 
-func listModels(ctx context.Context, root string) ([]engine.Model, error) {
+// listModels lists the models under root; limits are the most context each
+// family serves (contextLimits), nil when unknown.
+func listModels(ctx context.Context, root string, limits map[string]int) ([]engine.Model, error) {
 	owners, err := os.ReadDir(root)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -77,7 +79,7 @@ func listModels(ctx context.Context, root string) ([]engine.Model, error) {
 			if strings.Contains(strings.ToLower(id), "dflash") {
 				continue
 			}
-			if m, ok := readModel(filepath.Join(root, o.Name(), e.Name()), id); ok {
+			if m, ok := readModel(filepath.Join(root, o.Name(), e.Name()), id, limits); ok {
 				out = append(out, m)
 			}
 		}
@@ -102,7 +104,7 @@ func listModels(ctx context.Context, root string) ([]engine.Model, error) {
 		if strings.Contains(strings.ToLower(a.model), "dflash") {
 			continue
 		}
-		if m, ok := readModel(dir, a.model); ok {
+		if m, ok := readModel(dir, a.model, limits); ok {
 			listed[m.ID] = true
 			out = append(out, m)
 		}
@@ -113,8 +115,9 @@ func listModels(ctx context.Context, root string) ([]engine.Model, error) {
 	return out, nil
 }
 
-// readModel reads the assembly at dir, the selection link of id.
-func readModel(dir, id string) (engine.Model, bool) {
+// readModel reads the assembly at dir, the selection link of id; limits
+// give its family's most context (contextLimits).
+func readModel(dir, id string, limits map[string]int) (engine.Model, bool) {
 	a, ok := readAssembly(dir)
 	if !ok {
 		return engine.Model{}, false
@@ -122,7 +125,7 @@ func readModel(dir, id string) (engine.Model, bool) {
 	owner, rest, _ := strings.Cut(id, "/")
 	repo, variant, _ := strings.Cut(rest, ":")
 	m := engine.Model{ID: id, Name: repo, Owner: owner, Variant: variant, SizeBytes: a.target,
-		ContextLength: nativeContext(dir), Features: a.features()}
+		ContextLength: nativeContext(dir), Features: a.features(), MaxContext: limits[a.family]}
 	m.KVElements = configKV(dir)
 	if a.gguf != "" {
 		// The tag both engines derive from the file name (gguf.Tag),
@@ -283,6 +286,7 @@ type assembly struct {
 	shards []string // the target's safetensors files (MLX)
 	drafts string   // the draft's repository, e.g. "incoai/Qwen3.8-27B-DFlash2"
 	model  string   // the model ID the assembly was installed for
+	family string   // its family in install/families.py, e.g. "Inkling-2-Mini"
 }
 
 // draftShrink is what Splash keeps in memory of its BF16 DFlash2 draft: it
@@ -304,8 +308,9 @@ func readAssembly(dir string) (assembly, bool) {
 		return a, false // missing, or a package (manifest.json) that 1.4 refuses
 	}
 	var m struct {
-		Model string `json:"model"`
-		Files map[string]struct {
+		Model  string `json:"model"`
+		Family string `json:"family"`
+		Files  map[string]struct {
 			Bytes int64  `json:"bytes"`
 			Path  string `json:"path"`
 		} `json:"files"`
@@ -348,6 +353,7 @@ func readAssembly(dir string) (assembly, bool) {
 	}
 	a.drafts = m.Sources.Draft.Repo
 	a.model = m.Model
+	a.family = m.Family
 	return a, true
 }
 

@@ -225,6 +225,7 @@
   "ctxOther": "其他…",
   "ctxOtherLabel": "大小（K 个词元）",
   "ctxBad": "请输入词元数量，须为整数，单位为 K（K = 1024）",
+  "ctxTooBig": "此模型最多支持 {size}",
   "ctxWarn": "超过模型的原生上下文 {size} 后，任何长度下的回答都可能变差",
   "ctxNative": "模型的原生上下文为 {size}",
   "addModel": "添加模型…",

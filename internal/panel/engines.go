@@ -190,8 +190,10 @@ func (p *Panel) switchEngine(id string) {
 
 // contextRow is the context select of the selected model: Auto, the sizes
 // up to the model's native window, the size chosen if it is another one,
-// and "Other…", which opens a field for any size in K. A size past the
-// native window comes with a warning.
+// the whole native window when it is no size of the list (Inkling 2 Mini's
+// 1,010,000 tokens), and "Other…", which opens a field for any size in K up
+// to the most the engine serves the model. A size past the native window
+// comes with a warning, one past that most with another.
 func (p *Panel) contextRow(c *ui.Context, f *frame) {
 	t, m, v := f.pal, f.m, p.view
 	s := &p.set
@@ -199,7 +201,7 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 	if model == "" || len(v.Models) == 0 || v.Phase == core.PhaseExternal {
 		return
 	}
-	native := v.Model.ContextLength
+	native, most := v.Model.ContextLength, v.Model.MaxContext
 	cur := p.pref.Contexts[model]
 	switch {
 	case s.ctxModel != model: // another model: its own size, no field
@@ -221,9 +223,12 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 
 	opts := []int{0}
 	for _, o := range ctxOptions {
-		if native == 0 || o <= native {
+		if (native == 0 || o <= native) && (most == 0 || o <= most) {
 			opts = append(opts, o)
 		}
+	}
+	if native > 0 && (most == 0 || native <= most) && !slices.Contains(opts, native) {
+		opts = append(opts, native)
 	}
 	if cur > 0 && !slices.Contains(opts, cur) {
 		opts = append(opts, cur)
@@ -273,7 +278,7 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 				Background(t.field).TextColor(t.text).FontSize(12.5).PaddingX(8).TextAlign(ui.End).
 				Label(m.CtxOtherLabel()).AutoFocus()
 			if s.ctxBad {
-				in.Error(m.CtxBad())
+				in.Error(ctxError(f, s.ctxMax))
 			}
 			if in.Changed() {
 				s.ctxBad = false
@@ -286,11 +291,13 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 			}
 		})
 		if s.ctxBad {
-			note(c, f, m.CtxBad()).TextColor(t.err).Role(ui.RoleStatus)
+			note(c, f, ctxError(f, s.ctxMax)).TextColor(t.err).Role(ui.RoleStatus)
 		}
 	}
 
 	switch {
+	case most > 0 && cur > most:
+		warnBox(c, f, m.CtxTooBig(ctxName(f.loc, most)))
 	case native > 0 && cur > native:
 		warnBox(c, f, m.CtxWarn(ctxName(f.loc, native)))
 	case native > 0:
@@ -298,16 +305,34 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 	}
 }
 
-// contextTyped stores the size typed in K, when it is one the engine takes.
+// ctxError is the error of the size field: no size, or past max when max
+// is set.
+func ctxError(f *frame, max int) string {
+	if max > 0 {
+		return f.m.CtxTooBig(ctxName(f.loc, max))
+	}
+	return f.m.CtxBad()
+}
+
+// contextTyped stores the size typed in K, when it is one the engine takes
+// for the model: up to its MaxContext, else the engine's.
 func (p *Panel) contextTyped(model string, cur int) {
 	s := &p.set
 	k, err := strconv.Atoi(strings.TrimSpace(strings.TrimSuffix(strings.ToUpper(strings.TrimSpace(s.ctxText)), "K")))
 	limit := p.view.Caps.MaxContext
+	if most := p.view.Model.MaxContext; most > 0 && (limit <= 0 || most < limit) {
+		limit = most
+	}
 	if limit <= 0 {
 		limit = 16 << 20 // no limit of the engine's own: far past any model
 	}
-	if err != nil || k < 1 || k*1024 > limit {
+	s.ctxMax = 0
+	if err != nil || k < 1 {
 		s.ctxBad = true
+		return
+	}
+	if k*1024 > limit {
+		s.ctxBad, s.ctxMax = true, limit
 		return
 	}
 	s.ctx, s.ctxOther, s.ctxText, s.ctxBad = k*1024, false, "", false

@@ -73,7 +73,7 @@ func TestTextOnlySelection(t *testing.T) {
 	writeAssembly(t, root, plainLink(root, "a/both:Q4"), "a/both:Q4", true)
 	writeAssembly(t, root, textOnlyLink(root, "a/both:Q4"), "a/both:Q4", false)
 
-	models, err := listModels(context.Background(), root)
+	models, err := listModels(context.Background(), root, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -63,12 +63,12 @@ func TestModelStreamsPLETable(t *testing.T) {
 	data, _ := json.Marshal(map[string]any{"model": "o/r:Q", "files": files})
 	write(filepath.Join(dir, "model.json"), data)
 
-	m, ok := readModel(dir, "o/r:Q")
+	m, ok := readModel(dir, "o/r:Q", nil)
 	if !ok || m.StreamedBytes != 8192 || m.SizeBytes < 8192+4096 || m.KVElements != 10*2*512 {
 		t.Errorf("%+v", m)
 	}
 	// Read again from the cache, it says the same.
-	if again, _ := readModel(dir, "o/r:Q"); again.StreamedBytes != m.StreamedBytes || again.KVElements != m.KVElements {
+	if again, _ := readModel(dir, "o/r:Q", nil); again.StreamedBytes != m.StreamedBytes || again.KVElements != m.KVElements {
 		t.Errorf("again %+v", again)
 	}
 }
@@ -106,12 +106,42 @@ func TestMLXModelStreamsPLETable(t *testing.T) {
 	}
 	data, _ := json.Marshal(map[string]any{"model": "o/r", "files": files})
 	write(filepath.Join(dir, "model.json"), data)
-	if m, ok := readModel(dir, "o/r"); !ok || m.StreamedBytes != 1000 {
+	if m, ok := readModel(dir, "o/r", nil); !ok || m.StreamedBytes != 1000 {
 		t.Errorf("%+v", m)
 	}
 	// Without n-gram embeddings nothing is measured.
 	write(filepath.Join(dir, "config.json"), []byte(`{"text_config":{}}`))
-	if m, _ := readModel(dir, "o/r"); m.StreamedBytes != 0 || configPLE(dir) {
+	if m, _ := readModel(dir, "o/r", nil); m.StreamedBytes != 0 || configPLE(dir) {
 		t.Errorf("no ngram_size: %+v", m)
+	}
+}
+
+// The families report of Splash 1.8.1's engine gives each model the most
+// context its family serves.
+func TestContextLimits(t *testing.T) {
+	data, err := os.ReadFile("testdata/families.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	limits := parseLimits(data)
+	for name, want := range map[string]int{"Qwen4-35B-A3B": 1 << 20, "Inkling-2-Mini": 1_010_000,
+		"Qwen3.8-27B": 1_010_000, "Flint": 262144} {
+		if limits[name] != want {
+			t.Errorf("%s: %d, want %d", name, limits[name], want)
+		}
+	}
+	if parseLimits([]byte("error: no")) != nil {
+		t.Error("a refusal gives limits")
+	}
+	dir := t.TempDir()
+	data, _ = json.Marshal(map[string]any{"model": "o/r:Q", "family": "Inkling-2-Mini", "files": map[string]any{}})
+	if err := os.WriteFile(filepath.Join(dir, "model.json"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if m, ok := readModel(dir, "o/r:Q", limits); !ok || m.MaxContext != 1_010_000 {
+		t.Errorf("%+v", m)
+	}
+	if arg := contextArg(1_010_000); arg != "1010000" {
+		t.Errorf("--max-context %s", arg)
 	}
 }

@@ -242,6 +242,10 @@ type Model struct {
 	// ContextLength is the model's native context window in tokens (the
 	// one it was trained for); 0 when unknown.
 	ContextLength int
+	// MaxContext is the most context the engine serves this model, its
+	// native window or past it with YaRN; 0 when the engine does not say
+	// (then Caps.MaxContext bounds it).
+	MaxContext int
 	// KVElements is how many K and V elements one token of context takes
 	// in the KV cache, all attention layers together (gguf.Meta.KVElements);
 	// 0 when unknown.

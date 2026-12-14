@@ -408,6 +408,7 @@
   "ctxOther": "Andere…",
   "ctxOtherLabel": "Größe in K Token",
   "ctxBad": "Geben Sie eine ganze Zahl von K Token ein (K = 1024)",
+  "ctxTooBig": "Dieses Modell nimmt höchstens {size}",
   "ctxWarn": "Über den nativen Kontext des Modells von {size} hinaus können Antworten bei jeder Länge schlechter werden",
   "ctxNative": "Nativer Kontext des Modells: {size}",
   "addModel": "Modell hinzufügen…",

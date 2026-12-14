@@ -120,6 +120,65 @@ func engineBoards() []board {
 				b.t.Errorf("context %d", got)
 			}
 		}},
+		// Inkling 2 Mini under Splash: 1,010,000 tokens native and at most,
+		// so its whole window is an option of its own and 1,024K is none;
+		// "Other…" takes no more.
+		{name: "settings-context-inkling", build: func(b *bench) {
+			v := withNative()
+			v.Model.ContextLength, v.Model.MaxContext = 1_010_000, 1_010_000
+			v.Models = []engine.Model{v.Model}
+			b.show(v, time.Hour)
+			b.click("Settings")
+			b.click("Auto")
+		}, check: func(b *bench) {
+			b.want("512K", "986K", "Other…")
+			b.none("1,024K")
+			b.click("986K")
+			b.tt.Frame()
+			if got := b.lastPrefs().Contexts[nativeModel.ID]; got != 1_010_000 {
+				b.t.Errorf("context %d", got)
+			}
+			b.click("986K")
+			b.click("Other…")
+			b.tt.Frame()
+			b.tt.Type("1000")
+			b.tt.Key(0, ui.KeyEnter)
+			b.tt.Frame()
+			b.want("This model takes at most 986K")
+			if got := b.lastPrefs().Contexts[nativeModel.ID]; got != 1_010_000 {
+				b.t.Errorf("context %d after 1000K", got)
+			}
+		}},
+		// Qwen3.8-27B: 256K native, 1,010,000 with YaRN; past that, no.
+		{name: "settings-context-yarn", build: func(b *bench) {
+			v := withNative()
+			v.Model.MaxContext = 1_010_000
+			v.Models = []engine.Model{v.Model}
+			b.show(v, time.Hour)
+			b.click("Settings")
+			b.click("Auto")
+			b.click("Other…")
+			b.tt.Frame()
+			b.tt.Type("1024")
+			b.tt.Key(0, ui.KeyEnter)
+			b.tt.Frame()
+		}, check: func(b *bench) {
+			b.want("This model takes at most 986K")
+			b.none("512K")
+		}},
+		// A size stored past the most (before Lumilo knew it) is called out.
+		{name: "settings-context-past-max", build: func(b *bench) {
+			v := withNative()
+			v.Model.ContextLength, v.Model.MaxContext = 1_010_000, 1_010_000
+			v.Models = []engine.Model{v.Model}
+			pr := defaultPrefs()
+			pr.Contexts = map[string]int{v.Model.ID: 1 << 20}
+			b.p.SetPrefs(pr)
+			b.show(v, time.Hour)
+			b.click("Settings")
+		}, check: func(b *bench) {
+			b.want("This model takes at most 986K")
+		}},
 		// Other…: any size in K; past the native window, a warning.
 		{name: "settings-context-other", build: func(b *bench) {
 			b.show(withNative(), time.Hour)

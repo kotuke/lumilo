@@ -3321,6 +3321,24 @@ func (msgs Messages) CtxBad() string {
 	return Catalog.Format(msgs.locale, "ctxBad", nil)
 }
 
+// CtxTooBig says "This model takes at most {size}"
+// in the language the app shows.
+//
+// Error under the context size field, and warning under the select, for a
+// size past the most the engine serves the model. {size} is that most, such
+// as "986K".
+func CtxTooBig(size string) string { return In(i18n.Locale()).CtxTooBig(size) }
+
+// CtxTooBig says "This model takes at most {size}"
+// in the language of msgs.
+//
+// Error under the context size field, and warning under the select, for a
+// size past the most the engine serves the model. {size} is that most, such
+// as "986K".
+func (msgs Messages) CtxTooBig(size string) string {
+	return Catalog.Format(msgs.locale, "ctxTooBig", map[string]any{"size": size})
+}
+
 // CtxWarn says "Past the model’s native context of {size}, answers can get worse at every length"
 // in the language the app shows.
 //
