@@ -15,6 +15,7 @@ import (
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/kotuke/lumilo/internal/appicon"
 	"github.com/kotuke/lumilo/internal/appupdate"
 	"github.com/kotuke/lumilo/internal/core"
 	"github.com/kotuke/lumilo/internal/engine"
@@ -67,6 +68,8 @@ type app struct {
 	// Main thread only.
 	thermal        thermalMonitor
 	thermalBlocked bool
+	iconFailed     bool
+	iconDark       bool
 	view           core.View
 	shown          trayicon.Icon // the icon and tooltip set last
 	shownTip       string
@@ -124,6 +127,7 @@ func (a *app) ready() {
 	a.look = &hf.Lookup{Client: &hf.Client{}, Deliver: func(f func()) { a.win.Update(f) }}
 	a.panel.SetMemory(physicalMemory())
 	a.panel.SetTerminals(installedTerminals())
+	a.refreshAppIcon(true)
 	a.panel.SetPrefs(a.prefs())
 	a.panel.OnResize = afterFrame(func(fn func()) { a.win.Update(fn) }, a.resize)
 
@@ -167,7 +171,10 @@ func (a *app) ready() {
 		t.PopUpMenu()
 	})
 	mygo.App.OnLocaleChanged(func(string) { a.drawTray() })
-	mygo.Theme.OnUpdated(func() { a.drawTray() }) // Reduce Motion may have changed
+	mygo.Theme.OnUpdated(func() {
+		a.refreshAppIcon(false)
+		a.drawTray() // Reduce Motion may have changed
+	})
 
 	// Unfinished downloads wait beside the settings, paused, for the next
 	// run.
@@ -387,6 +394,8 @@ func (a *app) prefs() panel.Prefs {
 		Terminal:       a.st.Terminal,
 		OpenAtLogin:    a.st.OpenAtLogin,
 		AnimateIcon:    !a.st.StillIcon,
+		AppIcon:        appicon.Normalize(a.st.AppIcon),
+		AppIconFailed:  a.iconFailed,
 		ThermalAlerts:  a.st.ThermalAlerts,
 		ThermalBlocked: a.thermalBlocked,
 		AppUpdates:     !a.st.ManualUpdates,

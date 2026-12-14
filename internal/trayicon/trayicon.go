@@ -59,9 +59,9 @@ type Icon struct {
 	Dim uint8
 }
 
-// The mark on a 24 x 24 grid, after AppIcon.icon: the sphere is the ring
-// and the four-point spark keeps its curves and its size inside it. The
-// view box crops the grid to the ring, so the ring is as tall as the
+// The menu-bar fallback keeps the original four-point spark in a ring
+// independently of the selected app icon. The view box crops the 24 x 24
+// grid to the ring, so the ring is as tall as the
 // system's own icons (about 15.5 pt of 16).
 const (
 	ring  = `<circle cx="12" cy="12" r="8.7" stroke-width="1.9"/>`

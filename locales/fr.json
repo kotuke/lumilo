@@ -1,5 +1,10 @@
 {
   "@@locale": "fr",
+  "appIcon": "Icône de l’app",
+  "iconMoonlight": "Clair de lune",
+  "iconLilac": "Brume lilas",
+  "iconPhosphor": "Phosphore",
+  "appIconFailed": "Impossible de changer l’icône de l’app",
   "noticeAgentUnavailable": "Le serveur n’est pas encore prêt pour les agents",
   "noticeTerminalFailed": "Le terminal n’a pas ouvert l’agent",
   "noticeKeyNotStored": "La clé d’API n’a pas pu être enregistrée dans le trousseau, l’agent n’a donc pas démarré",

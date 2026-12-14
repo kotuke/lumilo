@@ -1,5 +1,25 @@
 {
   "@@locale": "en",
+  "appIcon": "App icon",
+  "@appIcon": {
+    "description": "Settings section for the macOS application icon."
+  },
+  "iconMoonlight": "Moonlight",
+  "@iconMoonlight": {
+    "description": "Name of the default pale blue app icon."
+  },
+  "iconLilac": "Lilac Mist",
+  "@iconLilac": {
+    "description": "Name of the purple app icon."
+  },
+  "iconPhosphor": "Phosphor",
+  "@iconPhosphor": {
+    "description": "Name of the mint green app icon."
+  },
+  "appIconFailed": "Couldn’t change the app icon",
+  "@appIconFailed": {
+    "description": "The system could not apply the selected app icon."
+  },
   "noticeAgentUnavailable": "The server isn't ready for agents yet",
   "@noticeAgentUnavailable": {
     "description": "Notice shown for a moment: an agent could not start because no server answers."

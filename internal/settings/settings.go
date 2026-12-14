@@ -43,6 +43,8 @@ type Settings struct {
 	// absent, it moves. It replaced animate_icon, off until 0.4.2 because it
 	// was the default, not a choice: that key is not read.
 	StillIcon bool `json:"still_icon,omitempty"`
+	// AppIcon selects the app bundle artwork independently of the menu-bar mark.
+	AppIcon string `json:"app_icon,omitempty"`
 	// ThermalAlerts is opt-in so launching Lumilo never prompts for permission by default.
 	ThermalAlerts bool `json:"thermal_alerts,omitempty"`
 	// ManualUpdates turns the automatic download of new Lumilo versions
