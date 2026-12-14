@@ -34,6 +34,8 @@ type Prefs struct {
 	Terminal       string // bundle id of the terminal that runs agents
 	OpenAtLogin    bool
 	AnimateIcon    bool
+	AppIcon        string // empty selects Moonlight
+	AppIconFailed  bool   // macOS could not apply the requested icon
 	ThermalAlerts  bool
 	ThermalBlocked bool // macOS did not grant notification access
 	// AppUpdates: new versions of Lumilo download by themselves and wait

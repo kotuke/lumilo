@@ -235,7 +235,9 @@ which prints `accepted` and `source=Notarized Developer ID`.
   with its version and a check, automatic downloads, model updates (off
   starts the server offline).
 - **Look.** Liquid Glass cards; light and dark themes follow the system until
-  you pick one with the header button.
+  you pick one with the header button. In Settings → App icon, choose
+  Moonlight (default), Lilac Mist or Phosphor. The menu bar keeps showing
+  the engine. Switching icons does not restart the server.
 - **Languages.** English, Arabic, Chinese (Simplified), French, German,
   Japanese, Russian and Spanish. Arabic uses a right-to-left layout. See
   [Translations](#translations).
@@ -319,8 +321,18 @@ request: the strings are in `locales/<language>.json`.
 | `internal/settings`, `internal/terminal` | Settings file, Terminal launcher |
 | `locales`, `internal/format` | Message catalogs and locale-aware number formatting |
 
-The app icon is `AppIcon.icon`, an Icon Composer document (`macos.icon` in
-`mygo.json`). `mygo build` compiles it with Xcode 26 or later.
+The default app icon is `AppIcon.icon`, an Icon Composer document
+(`macos.icon` in `mygo.json`). `mygo build` compiles it with Xcode 26 or
+later. The other two documents are in `internal/appicon`. The picker uses
+512 px macOS exports of all three in Default and Dark appearances from
+`internal/appicon/assets`. The optional `app_icon` setting remembers the
+choice. Lumilo reapplies an alternate on launch and when the panel theme
+changes. Finder retains the last applied appearance while Lumilo is closed.
+
+Alternates require write access to the app bundle. Finder stores a custom
+icon in bundle metadata outside `Contents`. Strict signature checks can
+reject this metadata. Choose Moonlight to clear the override and restore
+the system-rendered icon before running `codesign --verify --deep --strict`.
 
 ### Adding an engine
 
