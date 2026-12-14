@@ -1,10 +1,5 @@
 {
   "@@locale": "es",
-  "appIcon": "Icono de la app",
-  "iconMoonlight": "Luz de luna",
-  "iconLilac": "Niebla lila",
-  "iconPhosphor": "Fósforo",
-  "appIconFailed": "No se pudo cambiar el icono de la app",
   "noticeAgentUnavailable": "El servidor aún no está listo para agentes",
   "noticeTerminalFailed": "El terminal no abrió el agente",
   "noticeKeyNotStored": "No se pudo guardar la clave de API en el llavero, así que el agente no se inició",

@@ -1,10 +1,5 @@
 {
   "@@locale": "ar",
-  "appIcon": "أيقونة التطبيق",
-  "iconMoonlight": "ضوء القمر",
-  "iconLilac": "ضباب ليلكي",
-  "iconPhosphor": "فسفور",
-  "appIconFailed": "تعذّر تغيير أيقونة التطبيق",
   "noticeAgentUnavailable": "الخادم ليس جاهزًا للوكلاء بعد",
   "noticeTerminalFailed": "لم تفتح الطرفية الوكيل",
   "noticeKeyNotStored": "تعذّر حفظ مفتاح API في سلسلة المفاتيح، لذا لم يبدأ الوكيل",

@@ -2,8 +2,5 @@
 
 package appicon
 
-import "errors"
-
-func Apply(name string, dark bool) error {
-	return errors.New("application icons require macOS")
-}
+// Reset does nothing: only macOS kept a custom icon.
+func Reset() error { return nil }

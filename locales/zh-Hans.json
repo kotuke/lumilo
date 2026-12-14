@@ -1,10 +1,5 @@
 {
   "@@locale": "zh-Hans",
-  "appIcon": "应用图标",
-  "iconMoonlight": "月光",
-  "iconLilac": "丁香雾",
-  "iconPhosphor": "磷光",
-  "appIconFailed": "无法更改应用图标",
   "noticeAgentUnavailable": "服务器尚未准备好运行代理",
   "noticeTerminalFailed": "终端未能打开代理",
   "noticeKeyNotStored": "无法将 API 密钥存入钥匙串，因此未启动代理",

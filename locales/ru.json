@@ -1,10 +1,5 @@
 {
   "@@locale": "ru",
-  "appIcon": "Иконка приложения",
-  "iconMoonlight": "Лунный свет",
-  "iconLilac": "Сиреневый туман",
-  "iconPhosphor": "Фосфор",
-  "appIconFailed": "Не удалось сменить иконку приложения",
   "noticeAgentUnavailable": "Сервер ещё не готов для агентов",
   "noticeTerminalFailed": "Терминал не открыл агента",
   "noticeKeyNotStored": "Не удалось сохранить API-ключ в связке ключей, поэтому агент не запущен",

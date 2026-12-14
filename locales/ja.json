@@ -1,10 +1,5 @@
 {
   "@@locale": "ja",
-  "appIcon": "アプリアイコン",
-  "iconMoonlight": "月明かり",
-  "iconLilac": "薄紫の霧",
-  "iconPhosphor": "夜光",
-  "appIconFailed": "アプリアイコンを変更できませんでした",
   "noticeAgentUnavailable": "サーバーはまだエージェントを受け付けられません",
   "noticeTerminalFailed": "ターミナルでエージェントを開けませんでした",
   "noticeKeyNotStored": "API キーをキーチェーンに保存できなかったため、エージェントは起動しませんでした",

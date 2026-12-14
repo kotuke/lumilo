@@ -1,10 +1,5 @@
 {
   "@@locale": "de",
-  "appIcon": "App-Symbol",
-  "iconMoonlight": "Mondlicht",
-  "iconLilac": "Fliedernebel",
-  "iconPhosphor": "Phosphor",
-  "appIconFailed": "Das App-Symbol konnte nicht geändert werden",
   "noticeAgentUnavailable": "Der Server ist noch nicht bereit für Agenten",
   "noticeTerminalFailed": "Das Terminal hat den Agenten nicht geöffnet",
   "noticeKeyNotStored": "Der API-Schlüssel konnte nicht im Schlüsselbund gesichert werden, daher startete der Agent nicht",
