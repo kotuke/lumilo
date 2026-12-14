@@ -16,23 +16,22 @@ const (
 	breathDepth    = 55 // the mark fades to 45 % opacity
 )
 
-// For maps the supervisor's view to an icon. loc is the app locale
-// (mygo.App.Locale()); tps is the speed to show (Speed.Shown), 0 for none.
+// For maps the supervisor's view to an icon.
 //
 // The mark is the engine's logo (SetLogo), Lumilo's spark in a ring when
 // the logo cannot be read; a state shows as its opacity and a badge:
 //
-//	state                                       logo                      Lumilo's mark       value
-//	stopped, stopping                           faded                     spark, faded        —
-//	loading, installing, updating, restoring    faded; pulses (Frame)     loader              —
-//	ready, external                             full                      spark               speed "41 T/S" while tps > 0 (held), else memory "17 GB"
-//	generating                                  full; breathes (Frame)    spark, breathing    speed "41 T/S"; memory until a speed is known
-//	released                                    faded, pause badge        hollow spark        —
-//	unresponsive, error, install failed         full, "!" badge           alert               —
-//	not installed, no Homebrew                  faded, download badge     download, faded     —
+//	state                                       logo                      Lumilo's mark
+//	stopped, stopping                           faded                     spark, faded
+//	loading, installing, updating, restoring    faded; pulses (Frame)     loader
+//	ready, external                             full                      spark
+//	generating                                  full; breathes (Frame)    spark, breathing
+//	released                                    faded, pause badge        hollow spark
+//	unresponsive, error, install failed         full, "!" badge           alert
+//	not installed, no Homebrew                  faded, download badge     download, faded
 //
-// An update that is running overrides the state: loading look, no text.
-func For(v core.View, loc string, tps float64) (ic Icon) {
+// An update that is running overrides the state: loading look.
+func For(v core.View) (ic Icon) {
 	SetLogo(v.Engine, v.Logo)
 	ic.Engine = v.Engine
 	if v.Update == core.UpdateUpdating {
@@ -44,11 +43,6 @@ func For(v core.View, loc string, tps float64) (ic Icon) {
 		ic.Faded = true
 	case core.PhaseLoading, core.PhaseInstalling, core.PhaseRestoring:
 		ic.Mark, ic.Faded = MarkLoader, true
-	case core.PhaseReady, core.PhaseExternal, core.PhaseGenerating:
-		ic.Text = format.TrayGB(loc, v.Snapshot.MemoryUsed)
-		if tps > 0 {
-			ic.Text = format.TrayTPS(loc, tps)
-		}
 	case core.PhaseReleased:
 		ic.Mark, ic.Faded = MarkHollow, true
 	case core.PhaseUnresponsive, core.PhaseError, core.PhaseInstallFailed:

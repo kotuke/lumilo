@@ -710,26 +710,6 @@
       }
     }
   },
-  "trayGb": "{value} GB",
-  "@trayGb": {
-    "description": "Menu bar value in gigabytes. {value} is a whole number.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "17"
-      }
-    }
-  },
-  "trayTps": "{value} T/S",
-  "@trayTps": {
-    "description": "Menu bar value in tokens per second. {value} is a whole number.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "41"
-      }
-    }
-  },
   "queue": "{n, number, ::group-off} queued",
   "@queue": {
     "description": "Chip with the number of queued requests.",
@@ -1215,9 +1195,29 @@
   "@menuBar": {
     "description": "Title of the Settings card about the menu bar icon."
   },
-  "trayValue": "Show speed and memory",
-  "@trayValue": {
-    "description": "Label of the switch that shows the live speed or the memory beside the menu bar icon; off, the icon shows alone."
+  "thermalAlerts": "Warn when Mac gets hot",
+  "@thermalAlerts": {
+    "description": "Settings switch for thermal alerts."
+  },
+  "thermalBlocked": "Allow notifications for Lumilo in System Settings → Notifications",
+  "@thermalBlocked": {
+    "description": "Instructions when macOS denies notifications."
+  },
+  "thermalSeriousTitle": "Mac is running hot",
+  "@thermalSeriousTitle": {
+    "description": "High thermal state notification title."
+  },
+  "thermalSeriousBody": "Generation may slow down.",
+  "@thermalSeriousBody": {
+    "description": "High thermal state notification body."
+  },
+  "thermalCriticalTitle": "Mac has reached a critical thermal state",
+  "@thermalCriticalTitle": {
+    "description": "Critical thermal state notification title."
+  },
+  "thermalCriticalBody": "Pause generation to let your Mac cool down.",
+  "@thermalCriticalBody": {
+    "description": "Critical thermal state notification body."
   },
   "general": "General",
   "@general": {

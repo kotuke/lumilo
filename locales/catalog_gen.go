@@ -1595,34 +1595,6 @@ func (msgs Messages) SpeedTps(value string) string {
 	return Catalog.Format(msgs.locale, "speedTps", map[string]any{"value": value})
 }
 
-// TrayGb says "{value} GB"
-// in the language the app shows.
-//
-// Menu bar value in gigabytes. {value} is a whole number.
-func TrayGb(value string) string { return In(i18n.Locale()).TrayGb(value) }
-
-// TrayGb says "{value} GB"
-// in the language of msgs.
-//
-// Menu bar value in gigabytes. {value} is a whole number.
-func (msgs Messages) TrayGb(value string) string {
-	return Catalog.Format(msgs.locale, "trayGb", map[string]any{"value": value})
-}
-
-// TrayTps says "{value} T/S"
-// in the language the app shows.
-//
-// Menu bar value in tokens per second. {value} is a whole number.
-func TrayTps(value string) string { return In(i18n.Locale()).TrayTps(value) }
-
-// TrayTps says "{value} T/S"
-// in the language of msgs.
-//
-// Menu bar value in tokens per second. {value} is a whole number.
-func (msgs Messages) TrayTps(value string) string {
-	return Catalog.Format(msgs.locale, "trayTps", map[string]any{"value": value})
-}
-
 // Queue says "{n, number, ::group-off} queued"
 // in the language the app shows.
 //
@@ -2775,20 +2747,88 @@ func (msgs Messages) MenuBar() string {
 	return Catalog.Format(msgs.locale, "menuBar", nil)
 }
 
-// TrayValue says "Show speed and memory"
+// ThermalAlerts says "Warn when Mac gets hot"
 // in the language the app shows.
 //
-// Label of the switch that shows the live speed or the memory beside the
-// menu bar icon; off, the icon shows alone.
-func TrayValue() string { return In(i18n.Locale()).TrayValue() }
+// Settings switch for thermal alerts.
+func ThermalAlerts() string { return In(i18n.Locale()).ThermalAlerts() }
 
-// TrayValue says "Show speed and memory"
+// ThermalAlerts says "Warn when Mac gets hot"
 // in the language of msgs.
 //
-// Label of the switch that shows the live speed or the memory beside the
-// menu bar icon; off, the icon shows alone.
-func (msgs Messages) TrayValue() string {
-	return Catalog.Format(msgs.locale, "trayValue", nil)
+// Settings switch for thermal alerts.
+func (msgs Messages) ThermalAlerts() string {
+	return Catalog.Format(msgs.locale, "thermalAlerts", nil)
+}
+
+// ThermalBlocked says "Allow notifications for Lumilo in System Settings → Notifications"
+// in the language the app shows.
+//
+// Instructions when macOS denies notifications.
+func ThermalBlocked() string { return In(i18n.Locale()).ThermalBlocked() }
+
+// ThermalBlocked says "Allow notifications for Lumilo in System Settings → Notifications"
+// in the language of msgs.
+//
+// Instructions when macOS denies notifications.
+func (msgs Messages) ThermalBlocked() string {
+	return Catalog.Format(msgs.locale, "thermalBlocked", nil)
+}
+
+// ThermalSeriousTitle says "Mac is running hot"
+// in the language the app shows.
+//
+// High thermal state notification title.
+func ThermalSeriousTitle() string { return In(i18n.Locale()).ThermalSeriousTitle() }
+
+// ThermalSeriousTitle says "Mac is running hot"
+// in the language of msgs.
+//
+// High thermal state notification title.
+func (msgs Messages) ThermalSeriousTitle() string {
+	return Catalog.Format(msgs.locale, "thermalSeriousTitle", nil)
+}
+
+// ThermalSeriousBody says "Generation may slow down."
+// in the language the app shows.
+//
+// High thermal state notification body.
+func ThermalSeriousBody() string { return In(i18n.Locale()).ThermalSeriousBody() }
+
+// ThermalSeriousBody says "Generation may slow down."
+// in the language of msgs.
+//
+// High thermal state notification body.
+func (msgs Messages) ThermalSeriousBody() string {
+	return Catalog.Format(msgs.locale, "thermalSeriousBody", nil)
+}
+
+// ThermalCriticalTitle says "Mac has reached a critical thermal state"
+// in the language the app shows.
+//
+// Critical thermal state notification title.
+func ThermalCriticalTitle() string { return In(i18n.Locale()).ThermalCriticalTitle() }
+
+// ThermalCriticalTitle says "Mac has reached a critical thermal state"
+// in the language of msgs.
+//
+// Critical thermal state notification title.
+func (msgs Messages) ThermalCriticalTitle() string {
+	return Catalog.Format(msgs.locale, "thermalCriticalTitle", nil)
+}
+
+// ThermalCriticalBody says "Pause generation to let your Mac cool down."
+// in the language the app shows.
+//
+// Critical thermal state notification body.
+func ThermalCriticalBody() string { return In(i18n.Locale()).ThermalCriticalBody() }
+
+// ThermalCriticalBody says "Pause generation to let your Mac cool down."
+// in the language of msgs.
+//
+// Critical thermal state notification body.
+func (msgs Messages) ThermalCriticalBody() string {
+	return Catalog.Format(msgs.locale, "thermalCriticalBody", nil)
 }
 
 // General says "General"

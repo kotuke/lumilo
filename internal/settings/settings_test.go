@@ -13,7 +13,7 @@ import (
 func TestDefaults(t *testing.T) {
 	d := Defaults("Mac")
 	if d.Access != engine.AccessLocal || d.Port != 8000 || d.IdleMinutes != 10 ||
-		d.ModelUpdates || d.Language != "" || d.Terminal != "com.apple.Terminal" || !d.OpenAtLogin || d.StillIcon ||
+		d.ModelUpdates || d.Language != "" || d.Terminal != "com.apple.Terminal" || !d.OpenAtLogin || d.StillIcon || d.ThermalAlerts ||
 		d.Engine != "splash" || len(d.Models) != 0 || len(d.Contexts) != 0 || len(d.Options) != 0 {
 		t.Errorf("defaults: %+v", d)
 	}
@@ -170,7 +170,7 @@ func TestRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", "settings.json")
 	want := Settings{
 		Access: engine.AccessNetwork, Port: 9100, IdleMinutes: 0, ModelUpdates: true,
-		Language: "de", OpenAtLogin: false, StillIcon: true,
+		Language: "de", OpenAtLogin: false, StillIcon: true, ThermalAlerts: true,
 		AllowedHosts: []string{}, LoginApplied: true, Terminal: "com.mitchellh.ghostty",
 		Engine:   "llamacpp",
 		Models:   map[string]string{"splash": "a/b:c", "llamacpp": "/m/x.gguf"},

@@ -1,5 +1,5 @@
-// Package trayicon draws Lumilo's menu-bar icon: the app's mark, a spark
-// in a ring, and the value next to it (memory, speed).
+// Package trayicon draws the active engine’s logo in the menu bar,
+// falling back to Lumilo’s spark in a ring.
 //
 // The icon is a template image: black with alpha, so macOS tints it for
 // the menu bar's appearance, for a selected item and for Increase
@@ -26,9 +26,8 @@ import (
 // Sizes in points (menu-bar icons are 18 pt tall).
 const (
 	height   = 18
-	maxWidth = 80
+	maxWidth = logoMaxWidth + 4 // badge and side padding
 	markSize = 16
-	textSize = 13
 	faded    = 0.4 // the opacity of a faded mark
 )
 
@@ -55,8 +54,6 @@ type Icon struct {
 	// Engine names the engine whose logo (SetLogo) is the mark; empty, or
 	// a logo that cannot be read, draws Lumilo's spark in a ring.
 	Engine string
-	// Text is the value next to the mark; empty for none.
-	Text string
 	// Dim fades the mark (Lumilo's: its spark) by this many percent (0 to
 	// 100): the breathing frames.
 	Dim uint8
@@ -179,7 +176,7 @@ func render(ic Icon, bg ui.Color) *image.RGBA {
 	view := func(c *ui.Context) {
 		// The icon stays left to right in every language.
 		ui.Row(c).Direction(ui.LeftToRight).Fill().Background(bg).
-			AlignItems(ui.Center).Gap(4).PaddingX(1).Children(func() {
+			AlignItems(ui.Center).PaddingX(1).Children(func() {
 			if logo != nil {
 				opacity := 1 - float32(ic.Dim)/100
 				if ic.Faded {
@@ -196,13 +193,6 @@ func render(ic Icon, bg ui.Color) *image.RGBA {
 				if ic.Faded && ic.Mark != MarkLoader {
 					m.Opacity(faded)
 				}
-			}
-			if ic.Text != "" {
-				// Regular and on the baseline of the menu-bar clock, 1 pt
-				// above the icon's centre; tabular figures keep the width
-				// while the speed eases.
-				ui.Text(c, ic.Text).FontSize(textSize).FontFeatures("tnum").
-					TextColor(ink).NoWrap().Margin(0, 0, 2, 0)
 			}
 		})
 	}

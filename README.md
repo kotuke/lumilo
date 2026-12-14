@@ -34,7 +34,7 @@ Settings. Engines are pluggable; [mlx-serve](https://github.com/ddalcu/mlx-serve
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img src="docs/images/demo-light.gif" width="379" alt="Lumilo starts Splash with Qwen3.8-27B: the model loads, requests come in, the speed rises in the menu-bar icon and joins the chart">
+    <img src="docs/images/demo-light.gif" width="379" alt="Lumilo starts Splash with Qwen3.8-27B. The model loads and each request adds a bar to the speed chart in the panel.">
   </picture>
 </p>
 
@@ -51,7 +51,7 @@ brew install --cask kotuke/tap/lumilo
 - **One click to serve.** Start, stop and restart the server; see whether it
   is loading, ready, generating or unloaded, and why a start failed.
 - **Live numbers.** Memory against the engine's budget, tokens per second,
-  time to first token, the last 20 requests as a chart, in the menu bar too.
+  time to first token and a chart of the last 20 requests in the panel.
 - **Models from Hugging Face.** Search as you type, see each variant's size
   and whether it fits in memory, download beside a running server, delete
   with the space it frees.
@@ -73,22 +73,24 @@ The icon tells the state without opening the panel. It is the engine's logo,
 drawn in one colour like the system's own icons: it breathes while the model
 answers, pulses while it loads and fades when it stops; a badge in its corner
 shows a pause when the model sleeps, "!" when it fails and an arrow when the
-engine is not installed. Beside it is the live speed while it generates or the
-memory while it waits. The icon animates by default. To keep it still, turn off
+engine is not installed. Open the panel to see memory use and generation
+speed. The icon animates by default. To keep it still, turn off
 “Animate the icon while busy” in Settings → Menu bar. The system’s Reduce Motion
 setting also keeps it still.
-
-llama.cpp counts a request's tokens when it ends, so under llama.cpp the icon
-shows memory while it generates. TensorFold does too, but it reports the
-tokens in flight, so Lumilo times them itself and the speed shows live. The
-speed is that of the last three seconds, and the number glides to a new one
-when the icon is animated; it stays for 15 seconds after an answer, while a
-coding agent runs its tools between two of them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/menubar-dark.png">
   <img src="docs/images/menubar-light.png" alt="The menu-bar icon: generating, ready, loading, unloaded when idle, stopped, failed to start">
 </picture>
+
+## Thermal alerts
+
+Turn on “Warn when Mac gets hot” in Settings → General and allow notifications
+from Lumilo in macOS. Alerts are off by default. While an engine runs, Lumilo
+warns after 30 continuous seconds at the system’s serious thermal state and
+immediately at critical, even if it already warned at serious. Five continuous
+minutes at nominal or fair allow a new round of alerts. Lumilo does not pause
+generation or change the model.
 
 ## Light and dark
 
@@ -143,8 +145,8 @@ which prints `accepted` and `source=Notarized Developer ID`.
   model. Lumilo runs it as a child process in its own process group and
   stops it when you quit. A server started elsewhere (for example in a
   terminal) is detected and shown as running outside the panel.
-- **State at a glance.** The menu-bar icon shows memory in use or the live
-  generation speed. The panel shows loading, ready, generating, unloaded,
+- **State at a glance.** The menu-bar icon shows the active engine and
+  its state. The panel shows loading, ready, generating, unloaded,
   not responding, stopping and error states, with the reason and the last
   log line when a start fails (port in use, missing model, not enough
   memory). Beside the address, a chip shows the model's context ("↔ 64K"):
@@ -227,9 +229,9 @@ which prints `accepted` and `source=Notarized Developer ID`.
   size, image input and draft, per model of each engine. Server: access from
   this computer or from the network, port, idle unload, API key (kept in the
   macOS Keychain; the network access never starts without one) and the
-  allowed host names a tunnel needs (Splash). Menu bar: the speed and memory
-  beside the icon, or the icon alone; its animation. General: language,
-  terminal for agents, launch at login. Updates: Lumilo and the engine, each
+  allowed host names a tunnel needs (Splash). Menu bar: icon animation.
+  General: language, terminal for agents, launch at login, thermal alerts.
+  Updates: Lumilo and the engine, each
   with its version and a check, automatic downloads, model updates (off
   starts the server offline).
 - **Look.** Liquid Glass cards; light and dark themes follow the system until

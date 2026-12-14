@@ -62,7 +62,7 @@ THEMES = {
 # The menu-bar icon in each state, with its caption; Splash and llama.cpp
 # take turns.
 TRAY = [
-    ("generating", "Generating: live speed"), ("ready-llamacpp", "Ready: memory in use"),
+    ("generating", "Generating"), ("ready-llamacpp", "Ready"),
     ("loading", "Loading"), ("released-llamacpp", "Unloaded when idle"),
     ("stopped", "Stopped"), ("error-llamacpp", "Failed to start"),
 ]
@@ -252,7 +252,7 @@ def shoot_demo(dir):
 
 def demo(dir, theme):
     """The demo: the panel hangs from its icon in the menu bar while Lumilo
-    starts Splash and serves requests, the speed live in the icon. The
+    starts Splash and serves requests. The
     frames come from TestDemo in internal/panel; ffmpeg makes the GIF."""
     t = THEMES[theme]
     frames = json.load(open(os.path.join(dir, f"frames-{theme}.json")))

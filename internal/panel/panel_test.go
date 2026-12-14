@@ -181,7 +181,7 @@ func llamaView() core.View {
 
 func defaultPrefs() Prefs {
 	return Prefs{Access: engine.AccessLocal, Port: 8000, IdleRelease: 10 * time.Minute,
-		AllowedHosts: []string{"computer.local"}, OpenAtLogin: true, TrayValue: true}
+		AllowedHosts: []string{"computer.local"}, OpenAtLogin: true}
 }
 
 // bench is one panel in a tester, with a clock of its own.
@@ -790,7 +790,7 @@ func boards() []board {
 				"The server listens on 127.0.0.1:8000. Only apps on this computer can reach it", "Port",
 				en.IdleUnload(), "After 10 minutes", "Check for model updates", "1.4.0",
 				"Check for updates", "Language", "System default", "Launch at login",
-				en.MenuBar(), en.TrayValue(), en.Blink())
+				en.MenuBar(), en.ThermalAlerts(), en.Blink())
 			b.none("API key", "Allowed host names")
 			b.click("Check for updates")
 			b.called("CheckUpdate")
@@ -798,10 +798,10 @@ func boards() []board {
 			if n := len(b.rec.prefs); n == 0 || !b.rec.prefs[n-1].ModelUpdates {
 				b.t.Errorf("the switch stored %+v", b.rec.prefs)
 			}
-			// Off, the icon shows alone.
-			b.click(en.TrayValue())
-			if n := len(b.rec.prefs); n == 0 || b.rec.prefs[n-1].TrayValue {
-				b.t.Errorf("the value switch stored %+v", b.rec.prefs)
+			// Alerts require an explicit opt-in.
+			b.click(en.ThermalAlerts())
+			if n := len(b.rec.prefs); n == 0 || !b.rec.prefs[n-1].ThermalAlerts {
+				b.t.Errorf("the thermal alert switch stored %+v", b.rec.prefs)
 			}
 			b.click("Back")
 			b.want("Generation speed")

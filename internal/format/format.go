@@ -88,19 +88,6 @@ func TokPerSec(loc string, v float64) string {
 	return Messages(loc).SpeedTps(Number(loc, v, 1))
 }
 
-// TrayGB writes the menu bar memory value: a whole number of decimal
-// gigabytes (rounded half away from zero) and the unit, "17 GB", "17 ГБ",
-// "17 Go". It is never isolated, because the tray item reads left to right.
-func TrayGB(loc string, bytes int64) string {
-	return Messages(loc).TrayGb(Number(loc, float64(bytes)/bytesPerGB, 0))
-}
-
-// TrayTPS writes the menu bar speed: a whole number and the upper-case
-// unit, "41 T/S", "41 Т/С". It is never isolated.
-func TrayTPS(loc string, v float64) string {
-	return Messages(loc).TrayTps(Number(loc, v, 0))
-}
-
 // Duration writes how long something lasted in the words of the locale,
 // built from the plural messages of the catalog.
 //

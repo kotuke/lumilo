@@ -65,14 +65,14 @@ type app struct {
 	area mygo.Rectangle
 
 	// Main thread only.
-	view       core.View
-	shown      trayicon.Icon // the icon and tooltip set last
-	shownTip   string
-	haveShown  bool
-	step       int            // breathing frame
-	stopBreath chan struct{}  // non-nil while the breathing ticker runs
-	tps        trayicon.Speed // the speed the icon shows, eased and held
-	stopSpeed  chan struct{}  // non-nil while the speed ticker runs
+	thermal        thermalMonitor
+	thermalBlocked bool
+	view           core.View
+	shown          trayicon.Icon // the icon and tooltip set last
+	shownTip       string
+	haveShown      bool
+	step           int           // breathing frame
+	stopBreath     chan struct{} // non-nil while the breathing ticker runs
 
 	path string // settings file
 
@@ -198,10 +198,7 @@ func (a *app) ready() {
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
 		a.quitting.Store(true)
 		a.stopBreathing()
-		if a.stopSpeed != nil {
-			close(a.stopSpeed)
-			a.stopSpeed = nil
-		}
+		a.thermal.close()
 		a.upd.Close()
 		a.sup.Close() // stops our server; a foreign one is never touched
 		a.tray.Destroy()
@@ -380,20 +377,21 @@ func (a *app) prefs() panel.Prefs {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return panel.Prefs{
-		Access:       a.st.Access,
-		Port:         a.st.Port,
-		APIKey:       a.key,
-		AllowedHosts: append([]string(nil), a.st.AllowedHosts...),
-		IdleRelease:  a.st.IdleRelease(),
-		ModelUpdates: a.st.ModelUpdates,
-		Language:     a.st.Language,
-		Terminal:     a.st.Terminal,
-		OpenAtLogin:  a.st.OpenAtLogin,
-		AnimateIcon:  !a.st.StillIcon,
-		TrayValue:    !a.st.IconOnly,
-		AppUpdates:   !a.st.ManualUpdates,
-		Contexts:     maps.Clone(a.st.Contexts[a.st.Engine]),
-		Options:      maps.Clone(a.st.Options[a.st.Engine]),
+		Access:         a.st.Access,
+		Port:           a.st.Port,
+		APIKey:         a.key,
+		AllowedHosts:   append([]string(nil), a.st.AllowedHosts...),
+		IdleRelease:    a.st.IdleRelease(),
+		ModelUpdates:   a.st.ModelUpdates,
+		Language:       a.st.Language,
+		Terminal:       a.st.Terminal,
+		OpenAtLogin:    a.st.OpenAtLogin,
+		AnimateIcon:    !a.st.StillIcon,
+		ThermalAlerts:  a.st.ThermalAlerts,
+		ThermalBlocked: a.thermalBlocked,
+		AppUpdates:     !a.st.ManualUpdates,
+		Contexts:       maps.Clone(a.st.Contexts[a.st.Engine]),
+		Options:        maps.Clone(a.st.Options[a.st.Engine]),
 	}
 }
 
@@ -501,6 +499,10 @@ func (a *app) onChange(v core.View) {
 func (a *app) applyView(v core.View) {
 	a.view = v
 	a.panel.SetView(v)
+	a.mu.Lock()
+	enabled := a.st.ThermalAlerts
+	a.mu.Unlock()
+	a.syncThermal(enabled)
 	a.drawTray()
 }
 
@@ -605,16 +607,8 @@ func (a *app) drawTray() {
 	if a.tray == nil {
 		return
 	}
-	loc := mygo.App.Locale()
-	a.tps.Target(a.view, time.Now())
-	a.mu.Lock()
-	iconOnly := a.st.IconOnly
-	a.mu.Unlock()
-	ic := trayicon.For(a.view, loc, a.tps.Shown())
-	if iconOnly {
-		ic.Text = ""
-	}
-	tip := trayicon.ToolTip(a.view, loc)
+	ic := trayicon.For(a.view)
+	tip := trayicon.ToolTip(a.view, mygo.App.Locale())
 	if !a.haveShown || ic != a.shown {
 		a.setIcon(ic)
 	}
@@ -623,51 +617,6 @@ func (a *app) drawTray() {
 	}
 	a.shown, a.shownTip, a.haveShown = ic, tip, true
 	a.syncBreathing()
-	a.syncSpeed()
-}
-
-// syncSpeed starts or stops the ticker of the speed the icon shows
-// (trayicon.Speed): it eases the number toward the live speed, when the
-// user wants the icon animated and the system does not ask for less
-// motion, and ends the hold after a request; it runs only while a speed
-// shows.
-func (a *app) syncSpeed() {
-	a.mu.Lock()
-	animate := !a.st.StillIcon
-	a.mu.Unlock()
-	a.tps.Ease = animate && !mygo.Theme.Preferences().ReduceMotion
-	want := a.tps.Active()
-	switch {
-	case want && a.stopSpeed == nil:
-		stop := make(chan struct{})
-		a.stopSpeed = stop
-		go func() {
-			tk := time.NewTicker(trayicon.SpeedTick)
-			defer tk.Stop()
-			for {
-				select {
-				case <-stop:
-					return
-				case now := <-tk.C:
-					if a.quitting.Load() {
-						return
-					}
-					a.win.Update(func() {
-						select {
-						case <-stop:
-							return
-						default:
-						}
-						a.tps.Step(now)
-						a.drawTray()
-					})
-				}
-			}
-		}()
-	case !want && a.stopSpeed != nil:
-		close(a.stopSpeed)
-		a.stopSpeed = nil
-	}
 }
 
 func (a *app) setIcon(ic trayicon.Icon) {

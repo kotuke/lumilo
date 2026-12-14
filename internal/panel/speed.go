@@ -56,8 +56,7 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	// Between two requests of an agent the server is ready for a moment:
 	// the live line keeps the request that just ended, its bar now the
 	// last of the history, until the next one starts or liveHold passes,
-	// as the menu-bar number does, instead of falling back to the average
-	// and coming back.
+	// instead of falling back to the average and coming back.
 	held := false
 	switch {
 	case generating:
@@ -170,14 +169,10 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	})
 }
 
-// liveHold is how long the live line outlasts its request: as long as
-// the menu-bar number holds its speed (trayicon.SpeedHold), which covers
-// the tools an agent runs between two answers.
+// liveHold keeps the live line visible while an agent runs tools between answers.
 const liveHold = 15 * time.Second
 
-// liveSpring is the spring of the live speed: about as slow as
-// the menu-bar number's easing (trayicon.speedEase), which covers most of
-// a change in the second until the next probe.
+// liveSpring covers most of a speed change in the second until the next probe.
 var liveSpring = ui.SpringOptions{Duration: 2 * time.Second}
 
 // tokenCatchUp is about how long the shown token count takes to reach

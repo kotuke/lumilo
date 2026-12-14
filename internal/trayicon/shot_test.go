@@ -38,23 +38,16 @@ func TestTrayShot(t *testing.T) {
 		sp := view(ph)
 		sp.Logo = splashLogo
 		views[name] = sp
-		// The same under llama.cpp, as the README's hero shows it:
-		// llama-server counts a request's tokens when it ends, so a
-		// generating icon shows memory.
 		llama := view(ph)
-		llama.Engine, llama.Speed.Current, llama.Snapshot.MemoryUsed = "llama.cpp", 0, 20_600_000_000
-		llama.Logo = llamaLogo
+		llama.Engine, llama.Logo = "llama.cpp", llamaLogo
 		views[name+"-llamacpp"] = llama
-		// And under TensorFold, which the hero's middle panel runs: its
-		// speed is live.
 		tf := view(ph)
-		tf.Engine, tf.Speed.Current, tf.Snapshot.MemoryUsed = "TensorFold", 47, 22_400_000_000
-		tf.Logo = tfLogo
+		tf.Engine, tf.Logo = "TensorFold", tfLogo
 		views[name+"-tensorfold"] = tf
 	}
 	for name, v := range views {
 		for theme, dark := range map[string]bool{"dark": true, "light": false} {
-			b := Shot(For(v, "en", liveTPS(v)), dark)
+			b := Shot(For(v), dark)
 			if err := os.WriteFile(filepath.Join(dir, name+"-"+theme+".png"), b, 0o644); err != nil {
 				t.Fatal(err)
 			}
