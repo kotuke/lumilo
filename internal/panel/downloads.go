@@ -245,6 +245,41 @@ func downloadedTag(c *ui.Context, f *frame) {
 	})
 }
 
+// ngramTag is the mark of a model whose N-gram table the engine reads
+// from the disk rather than memory: the table's size by a disk icon, and
+// on hover what that means and how much the model takes on the disk.
+func ngramTag(c *ui.Context, f *frame, table, total int64) {
+	t, m := f.pal, f.m
+	size := format.GB(f.loc, table)
+	title := m.NgramTitle(size)
+	tip := m.NgramTip(format.GB(f.loc, total))
+	tag := ui.Row(c).Gap(3).AlignItems(ui.Center).Shrink(0).PaddingX(6).Height(16).Radius(8).
+		Background(t.chip).TextColor(t.soft).Description(title + ". " + tip)
+	tag.Children(func() {
+		ico(c, "database", 2.2, 10)
+		txt(c, size, 10.5).FontWeight(500).NoWrap()
+	})
+	// The tip has the look of the theme's own (Element.Tooltip), which
+	// shows a single string: this one has a title.
+	th := c.Theme()
+	fill, ink := th.Inverse, th.InverseText
+	if fill == ui.Transparent {
+		fill = th.Text
+	}
+	if ink == ui.Transparent {
+		ink = th.Background
+	}
+	ui.TooltipBase(c, tag, func(el ui.Element) {
+		el.Width(226).Padding(8, 10).Radius(8).Gap(2).Background(fill).TextColor(ink).
+			Shadow(0, 6, 18, 0, ui.RGBA(0, 0, 0, 0.18))
+		el.AttachTo(tag, ui.AnchorBottom, ui.AnchorTop).Margin(6, 0, 0, 0)
+		el.Children(func() {
+			txt(c, title, 11).FontWeight(600)
+			txt(c, tip, 11).Opacity(0.8)
+		})
+	})
+}
+
 // adoptable are the models on disk the engine can install from those
 // files (core.View.Adoptable), less those already on their way.
 func adoptable(v core.View) []engine.Model {
