@@ -76,6 +76,9 @@ func Estimate(m Model, cfg Config, mc MemoryCaps) Need {
 	if n.Context <= 0 {
 		n.Context = m.ContextLength
 	}
+	if m.MaxContext > 0 && n.Context > m.MaxContext {
+		n.Context = m.MaxContext // the engine serves no more (Inkling 2 Mini: 1,010,000)
+	}
 	if m.Features.Vision && !cfg.NoVision {
 		n.Vision = m.Features.VisionBytes
 	}

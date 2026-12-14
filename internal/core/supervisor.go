@@ -497,10 +497,15 @@ func (s *Supervisor) KillExternal() {
 func (s *Supervisor) Release() { s.goBG(func() { s.weights(s.engine().Release, false) }) }
 func (s *Supervisor) Restore() { s.goBG(func() { s.weights(s.engine().Restore, true) }) }
 
+// SelectModel picks id. A download that installed it leaves the view: its
+// "Downloaded" mark has done its job once the model is chosen.
 func (s *Supervisor) SelectModel(id string) {
 	s.do(func() {
 		s.mu.Lock()
 		s.settings.Model, s.dl = id, ""
+		s.jobs = slices.DeleteFunc(s.jobs, func(j *job) bool {
+			return j.State == DownloadDone && (j.Installed == id || j.Model.ID == id)
+		})
 		if s.proc != nil && !s.stopReq && s.runCfg.Model != id {
 			s.restartAfter = true
 			s.stopLocked(false)

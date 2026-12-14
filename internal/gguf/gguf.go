@@ -50,8 +50,17 @@ type Meta struct {
 	KVHeadsPerLayer []int
 	Recurrent       []bool
 	// SlidingWindow is <arch>.attention.sliding_window; such layers keep
-	// only the window. Not used for the estimate (it errs high).
+	// only the window. Sliding marks them (attention.sliding_window_pattern,
+	// Inkling 2: five of every six layers): with it the estimate counts the
+	// other layers only, as the window of the sliding ones is small and
+	// fixed. Without it no layer is taken for sliding (it errs high).
 	SlidingWindow int
+	Sliding       []bool
+	// LoopStart, LoopEnd and LoopCount: layers [LoopStart, LoopEnd) run
+	// LoopCount times, each pass with its own KV cache (loop.start,
+	// loop.end, loop.count of llama.cpp's inkling2_loop layout; Unsloth's
+	// inkling2 layout states its arrays per pass and needs none of them).
+	LoopStart, LoopEnd, LoopCount int
 	// PLE is set by a model with per-layer n-gram embeddings (<arch>.ple.*
 	// keys: Qwen4-35B-A3B), whose table per_layer_token_embd.weight an
 	// engine may stream from the SSD.
@@ -123,6 +132,28 @@ func (m Meta) KVElements() int64 {
 	}
 	if key <= 0 {
 		return 0
+	}
+	if len(m.Sliding) > 0 {
+		// The layers that attend to the whole context, each pass of a loop
+		// apart. Inkling 2 Mini: 4 of 24 layers, 2 of them in the loop's 3
+		// passes, 8 × 8 heads × (128 + 128) = 16384, as Splash 1.8.1's
+		// kv_page_bytes says (540,672 per 32 tokens at 1 + 4/128 bytes).
+		var n int64
+		for i := 0; i < m.Blocks-m.NextN; i++ {
+			if i < len(m.Sliding) && m.Sliding[i] {
+				continue
+			}
+			h := m.KVHeads
+			if i < len(m.KVHeadsPerLayer) {
+				h = m.KVHeadsPerLayer[i]
+			}
+			passes := 1
+			if m.LoopCount > 1 && m.LoopStart <= i && i < m.LoopEnd {
+				passes = m.LoopCount
+			}
+			n += int64(h * passes)
+		}
+		return n * int64(key+val)
 	}
 	if len(m.KVHeadsPerLayer) > 0 {
 		var n int64
@@ -373,6 +404,9 @@ func (m *Meta) archKey(r *bufio.Reader, k string, typ uint32) (done bool, err er
 		"embedding_length":         &m.Embed,
 		"full_attention_interval":  &m.FullAttentionInterval,
 		"attention.sliding_window": &m.SlidingWindow,
+		"loop.start":               &m.LoopStart,
+		"loop.end":                 &m.LoopEnd,
+		"loop.count":               &m.LoopCount,
 	}
 	if p, ok := ints[k]; ok && typ != typeArray {
 		v, err := readInt(r, typ)
@@ -385,7 +419,8 @@ func (m *Meta) archKey(r *bufio.Reader, k string, typ uint32) (done bool, err er
 		}
 		return true, nil
 	}
-	if typ != typeArray || (k != "attention.head_count_kv" && k != "attention.recurrent_layers") {
+	if typ != typeArray || (k != "attention.head_count_kv" && k != "attention.recurrent_layers" &&
+		k != "attention.sliding_window_pattern") {
 		return false, nil
 	}
 	var elem uint32
@@ -400,12 +435,16 @@ func (m *Meta) archKey(r *bufio.Reader, k string, typ uint32) (done bool, err er
 		return true, errors.New("gguf: array too long")
 	}
 	for i := uint64(0); i < count; i++ {
-		if k == "attention.recurrent_layers" && elem == typeBool {
+		if elem == typeBool {
 			b, err := r.ReadByte()
 			if err != nil {
 				return true, err
 			}
-			m.Recurrent = append(m.Recurrent, b != 0)
+			if k == "attention.recurrent_layers" {
+				m.Recurrent = append(m.Recurrent, b != 0)
+			} else if k == "attention.sliding_window_pattern" {
+				m.Sliding = append(m.Sliding, b != 0)
+			}
 			continue
 		}
 		v, err := readInt(r, elem)

@@ -149,6 +149,19 @@ func engineBoards() []board {
 				b.t.Errorf("context %d after 1000K", got)
 			}
 		}},
+		// Installed under Splash, Inkling 2 Mini's header says 1,048,576 but
+		// Splash serves 1,010,000: that is its window, 986K, not 1,024K.
+		{name: "settings-context-inkling-header", build: func(b *bench) {
+			v := withNative()
+			v.Model.ContextLength, v.Model.MaxContext = 1<<20, 1_010_000
+			v.Models = []engine.Model{v.Model}
+			b.show(v, time.Hour)
+			b.click("Settings")
+			b.click("Auto")
+		}, check: func(b *bench) {
+			b.want("512K", "986K", "The model’s native context is 986K")
+			b.none("1,024K")
+		}},
 		// Qwen3.8-27B: 256K native, 1,010,000 with YaRN; past that, no.
 		{name: "settings-context-yarn", build: func(b *bench) {
 			v := withNative()

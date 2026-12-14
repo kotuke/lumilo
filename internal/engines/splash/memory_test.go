@@ -184,3 +184,50 @@ func TestEstimateQwen4(t *testing.T) {
 		t.Errorf("256K: %.2f GB", float64(n)/1e9)
 	}
 }
+
+// TestEstimateInkling holds engine.Estimate to what Splash 1.8.1 planned
+// for ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF:IQ3_XXS on a 48 GB Mac
+// (testdata/inkling/status.json): its whole 1,010,000-token window, of
+// which only the full layers' passes take a cache that grows (the sliding
+// ones keep 1024 tokens). Counting every layer, Lumilo said about 66 GB.
+func TestEstimateInkling(t *testing.T) {
+	data, err := os.ReadFile("testdata/inkling/status.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var st struct {
+		Plan struct {
+			Max   int `json:"maximum_context_tokens"`
+			Model struct {
+				PageTok  int64 `json:"kv_page_tokens"`
+				PageByte int64 `json:"kv_page_bytes"`
+			} `json:"model"`
+			Budget struct {
+				Fixed int64 `json:"fixed_runtime_bytes"`
+				Hard  int64 `json:"hard_budget_bytes"`
+			} `json:"budget"`
+		} `json:"memory_plan"`
+	}
+	if err := json.Unmarshal(data, &st); err != nil {
+		t.Fatal(err)
+	}
+	pm, pb := st.Plan.Model, st.Plan.Budget
+	// As Models lists it: the header's 1,048,576 tokens, the family's
+	// 1,010,000 (engine/splash families) and the cache of its full layers
+	// (gguf.TestKVElementsSlidingLoop).
+	m := engine.Model{
+		SizeBytes:     10_608_205_952,
+		ContextLength: 1 << 20,
+		MaxContext:    1_010_000,
+		KVElements:    16384,
+		Features: engine.Features{Vision: true, VisionBytes: 641_806_176, Drafts: []engine.Draft{{
+			Kind: engine.DraftDFlash, Name: "incoai/Inkling-2-Mini-DFlash2", ID: "incoai/Inkling-2-Mini-DFlash2",
+			SizeBytes: 428_015_616, Always: true}}},
+	}
+	mc := New().Info().Caps.Memory
+	need, fit := engine.Judge(m, engine.Config{}, mc, pb.Hard)
+	want := pb.Fixed + int64(st.Plan.Max)*pm.PageByte/pm.PageTok
+	if d := math.Abs(float64(need.Total()-want)) / float64(want); d > 0.03 || fit != engine.Fits || need.Context != st.Plan.Max {
+		t.Errorf("full window: %.2f GB at %d (%v), Splash %.2f GB", float64(need.Total())/1e9, need.Context, fit, float64(want)/1e9)
+	}
+}
