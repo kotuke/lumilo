@@ -34,7 +34,7 @@ Settings. Engines are pluggable; [mlx-serve](https://github.com/ddalcu/mlx-serve
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img src="docs/images/demo-light.gif" width="379" alt="Lumilo starts Splash with Qwen3.8-27B. The model loads and each request adds a bar to the speed chart in the panel.">
+    <img src="docs/images/demo-light.gif" width="379" alt="Lumilo starts Splash with Qwen3.8-27B. The model loads and each request extends the speed line in the panel.">
   </picture>
 </p>
 
@@ -153,10 +153,12 @@ which prints `accepted` and `source=Notarized Developer ID`.
   memory). Beside the address, a chip shows the model's context ("↔ 64K"):
   the server's while it runs, else the one chosen in Settings.
 - **Metrics.** Memory against the engine's budget, conversation state on
-  disk, average speed over the last 10 requests, the last 20 requests as a
-  chart with a line at the average, time to first token and prompt speed.
-  While a request runs, the card shows its live speed against the average
-  ("47 tok/s now ↑ 7%") and counts its tokens.
+  disk, average speed over the last 10 requests, time to first token and
+  how fast the prompt is read. The last 20 requests make a smooth line
+  along the bottom of the speed card, with a dashed line at the average;
+  pointing at it tells one request's speed. While a request runs, the
+  card shows its live speed with the average beside it ("47 tok/s, now ·
+  average 44") and a point at its end of the line.
 - **Unload and reload** the model weights without stopping the server, and
   unload automatically when idle. llama.cpp and TensorFold unload only when
   idle.

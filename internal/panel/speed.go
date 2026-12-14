@@ -14,7 +14,7 @@ import (
 func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	t, m, v := f.pal, f.m, p.view
 	sp := v.Speed
-	// The bar of the request in progress needs counters that grow while it
+	// The point of the request in progress needs counters that grow while it
 	// runs (Caps.LiveSpeed); without them the chart waits for its end.
 	generating := v.Phase == core.PhaseGenerating && v.Caps.LiveSpeed
 	// A foreign server may have answered before Lumilo saw it: its counters
@@ -23,7 +23,7 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	if len(sp.History) == 0 && !generating && !answered {
 		// No request has finished: there is nothing to average or draw. The
 		// card is a title and one muted line until the first answer; the
-		// first generation brings the full card with its live bar.
+		// first generation brings the full card with its live point.
 		p.hoverBar, p.barSel = -1, -1
 		card(c, f, 4).Children(func() {
 			txt(c, m.SpeedTitle(), 12.5).FontWeight(600)
@@ -38,7 +38,7 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	current := -1
 	if generating {
 		// Between the probes that time it (a long prompt read, a burst of a
-		// draft model) the request has no speed: the bar and the number keep
+		// draft model) the request has no speed: the point and the number keep
 		// the last one, as the menu-bar icon does.
 		cur := sp.Current
 		if cur > 0 {
@@ -54,15 +54,14 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 		series = series[len(series)-20:]
 	}
 	// Between two requests of an agent the server is ready for a moment:
-	// the live line keeps the request that just ended, its bar now the
+	// the live speed keeps the request that just ended, its point now the
 	// last of the history, until the next one starts or liveHold passes,
 	// instead of falling back to the average and coming back.
-	held := false
 	switch {
 	case generating:
 		p.liveUntil = f.now.Add(liveHold)
 	case v.Caps.LiveSpeed && v.Phase == core.PhaseReady && len(series) > 0 && f.now.Before(p.liveUntil):
-		held, current = true, len(series)-1
+		current = len(series) - 1
 		c.After(p.liveUntil.Sub(f.now))
 	case v.Phase != core.PhaseReady:
 		p.liveUntil = time.Time{} // stopped, unloaded: the next start shows no old request
@@ -77,24 +76,19 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	}
 	isCur := func(i int) bool { return i == current }
 	tps := func(x float64) string { return format.TokPerSec(f.loc, x) }
-	el := card(c, f, 8).Key("speed-card")
-	// While a request runs, the card leads with its live speed, how it
-	// stands to the average and the tokens it has generated. The speed and
-	// its bar follow the probes with a slow spring (liveSpring), so they
-	// glide through the second between two probes rather than step at
-	// each; at once with Reduce Motion. The live speed is a whole number,
-	// as in the menu bar: its tenths only flicker. The tokens count on at
-	// the live speed (tokenCount).
-	live, tokens := 0.0, int64(0)
+	// The card is clipped to its corners: the chart runs under its edges
+	// and is its bottom.
+	el := card(c, f, 6).Key("speed-card").Clip()
+	// While a request runs, the card leads with its live speed and the
+	// average beside it. The speed and its point follow the probes with a
+	// slow spring (liveSpring), so they glide through the second between
+	// two probes rather than step at each; at once with Reduce Motion. The
+	// live speed is a whole number, as in the menu bar: its tenths only
+	// flicker.
+	live := 0.0
 	if current >= 0 {
 		series[current] = float64(el.Spring("live", float32(series[current]), liveSpring))
 		live = series[current]
-		if held {
-			tokens = p.liveTokens
-		} else {
-			tokens = p.tokenCount(c, f, sp.Tokens, live)
-			p.liveTokens = tokens
-		}
 	}
 	tpsLive := func(x float64) string { return m.SpeedTps(format.Number(f.loc, x, 0)) }
 	barText := func(i int) string {
@@ -112,111 +106,75 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 					Radius(999).Padding(3, 8).NoWrap()
 			}
 		})
-		ui.Row(c).AlignItems(ui.Baseline).Gap(6).Children(func() {
-			if live > 0 {
-				txt(c, tpsLive(live), 17).FontWeight(650).TextColor(t.okText).FontFeatures("tnum").NoWrap()
-				txt(c, m.LiveNote(), 11.5).TextColor(t.muted).NoWrap()
-				// How the live speed stands to the average: "↑ 12 %".
-				if d := live/sp.Average - 1; sp.Average > 0 && math.Abs(d) >= 0.005 {
-					arrow, col := "↑", t.okText
-					if d < 0 {
-						arrow, col = "↓", t.warnText
+		// The speed on the start side, what it is made of on the end side:
+		// the time to the first token and the reading of the prompt, or,
+		// while the model sleeps, when the last request was. Under the
+		// pointer, the end side tells the request it points at.
+		ui.Row(c).Wrap().AlignItems(ui.End).GapX(8).GapY(2).Children(func() {
+			ui.Column(c).Gap(1).Grow(1).Children(func() {
+				if live > 0 {
+					txt(c, tpsLive(live), 20).FontWeight(650).TextColor(t.okText).FontFeatures("tnum").NoWrap()
+					note := m.LiveNote()
+					if sp.Average > 0 {
+						note = m.LiveAvg(format.Number(f.loc, sp.Average, 0))
 					}
-					txt(c, arrow+" "+format.Percent(f.loc, math.Abs(d)), 11.5).FontWeight(600).TextColor(col).FontFeatures("tnum").NoWrap()
-				}
-				ui.Box(c).Grow(1)
-			} else {
-				avg := "—"
-				if sp.Average > 0 {
-					avg = tps(sp.Average)
-				}
-				txt(c, avg, 17).FontWeight(650).NoWrap()
-				txt(c, m.AvgNote(), 11.5).TextColor(t.muted).Grow(1)
-			}
-			if h := p.hoverBar; h >= 0 && h < n {
-				col := t.text
-				if isCur(h) {
-					col = t.okText
-				}
-				txt(c, barText(h), 11.5).FontWeight(600).TextColor(col).NoWrap()
-			} else if tokens > 0 {
-				txt(c, m.LiveTokens(int(tokens)), 11.5).TextColor(t.muted).FontFeatures("tnum").NoWrap()
-			}
-		})
-		p.chart(c, f, series, current, dim, sp.Average, barText)
-		var foot1, foot2 string
-		if dim {
-			if !sp.LastRequest.IsZero() {
-				foot1 = m.LastReq(format.Duration(f.loc, f.now.Sub(sp.LastRequest)))
-			}
-			foot2 = m.LoadsOnFirst()
-		} else {
-			if sp.FirstToken > 0 {
-				foot1 = m.FirstToken(format.Seconds(sp.FirstToken))
-			}
-			if sp.Read > 0 {
-				foot2 = m.PromptSpeed(tps(sp.Read))
-			}
-		}
-		if foot1 != "" || foot2 != "" {
-			ui.Row(c).Wrap().AlignItems(ui.Baseline).GapX(6).GapY(2).TextColor(t.muted).Children(func() {
-				txt(c, foot1, 11.5).Grow(1).NoWrap()
-				if foot2 != "" {
-					txt(c, foot2, 11.5).NoWrap()
+					txt(c, note, 11.5).TextColor(t.muted).NoWrap()
+				} else {
+					avg := "—"
+					if sp.Average > 0 {
+						avg = tps(sp.Average)
+					}
+					txt(c, avg, 20).FontWeight(650).FontFeatures("tnum").NoWrap()
+					txt(c, m.AvgNote(), 11.5).TextColor(t.muted).NoWrap()
 				}
 			})
-		}
+			ui.Column(c).Gap(1).AlignItems(ui.End).Children(func() {
+				if h := p.hoverBar; h >= 0 && h < n {
+					col := t.focus
+					if isCur(h) {
+						col = t.okText
+					}
+					txt(c, barText(h), 11.5).FontWeight(600).TextColor(col).FontFeatures("tnum").NoWrap()
+					return
+				}
+				if dim {
+					if !sp.LastRequest.IsZero() {
+						txt(c, m.LastReq(format.Duration(f.loc, f.now.Sub(sp.LastRequest))), 11.5).TextColor(t.muted).NoWrap()
+					}
+					txt(c, m.LoadsOnFirst(), 11.5).TextColor(t.muted).NoWrap()
+					return
+				}
+				metric := func(label, value string) {
+					ui.Row(c).AlignItems(ui.Baseline).Gap(4).Children(func() {
+						txt(c, label, 11.5).TextColor(t.muted).NoWrap()
+						txt(c, value, 11.5).FontWeight(600).FontFeatures("tnum").NoWrap()
+					})
+				}
+				if sp.FirstToken > 0 {
+					metric(m.FirstTokenLabel(), m.SecondsShort(format.Seconds(sp.FirstToken)))
+				}
+				if sp.Read > 0 {
+					metric(m.ReadLabel(), tps(sp.Read))
+				}
+			})
+		})
+		p.chart(c, f, series, current, dim, sp.Average, barText)
 	})
 }
 
-// liveHold keeps the live line visible while an agent runs tools between answers.
+// liveHold keeps the live speed visible while an agent runs tools between answers.
 const liveHold = 15 * time.Second
 
 // liveSpring covers most of a speed change in the second until the next probe.
 var liveSpring = ui.SpringOptions{Duration: 2 * time.Second}
 
-// tokenCatchUp is about how long the shown token count takes to reach
-// the count it runs toward.
-const tokenCatchUp = 500 * time.Millisecond
-
-// tokenCount is the token count to show for n, the count of the last
-// probe, at the live speed rate. It counts on from n at rate since the
-// probe (tokAt) and catches up with that estimate in about tokenCatchUp,
-// never backwards: a counter that runs, not one that steps once a second
-// as the probes do. With Reduce Motion it is n.
-func (p *Panel) tokenCount(c *ui.Context, f *frame, n int64, rate float64) int64 {
-	switch {
-	case n <= 0:
-		p.tokShown = 0
-		return 0
-	case p.measured: // a layout pass: no time goes by
-		return int64(max(p.tokShown, float64(n)))
-	case f.still || rate <= 0 || p.tokShown <= 0:
-		p.tokShown, p.tokStep = float64(n), f.now
-		if !f.still && rate > 0 {
-			c.AnimationFrame()
-		}
-		return n
-	}
-	// Past a second and a half without a probe the estimate stops: the
-	// server may have stalled.
-	est := float64(n) + rate*min(f.now.Sub(p.tokAt).Seconds(), 1.5)
-	dt := f.now.Sub(p.tokStep).Seconds()
-	p.tokStep = f.now
-	if dt > 0 && dt < 0.5 {
-		p.tokShown = max(p.tokShown, p.tokShown+dt*(rate+(est-p.tokShown)/tokenCatchUp.Seconds()))
-	}
-	c.AnimationFrame()
-	return int64(p.tokShown)
-}
-
 // chartRange is the speeds the chart's bottom and top stand for. The
-// chart starts below the slowest bar, not at zero, so that requests of
-// close speeds differ at a glance: of bars from 30 to 45 tok/s, the
+// chart starts below the slowest request, not at zero, so that requests
+// of close speeds differ at a glance: of requests from 30 to 45 tok/s, the
 // slowest stands at a third of the height. The range spans at least half
 // the top speed, so that requests of about one speed do not read as wild
 // swings; both ends are multiples of 5 tok/s, so they hold still while
-// the bars change a little.
+// the speeds change a little.
 func chartRange(series []float64) (lo, hi float64) {
 	if len(series) == 0 {
 		return 0, 50
@@ -230,23 +188,26 @@ func chartRange(series []float64) (lo, hi float64) {
 	return max(0, math.Floor(lo/5)*5), hi
 }
 
-// chart is the 20-bar speed chart, with a dashed line at avg (none when
-// 0). It reads left to right in every language, and so do its keys.
+// chartHeight is the height of the chart, which is the card's bottom.
+const chartHeight = 52
+
+// chart is the speed chart: the last 20 requests as a smoothed line over
+// a light fill, with a dashed line at avg (none when 0) and a point at
+// the request in progress. It runs under the card's sides and bottom,
+// which clip it. It reads left to right in every language, and so do its
+// keys. Each request has a cell of the chart's width under the line: the
+// pointer or the focus on it marks its point and says its speed.
 func (p *Panel) chart(c *ui.Context, f *frame, series []float64, current int, dim bool, avg float64, barText func(int) string) {
 	t, m := f.pal, f.m
 	n := len(series)
 	hover := -1
-	group := ui.Row(c).Key("speed-chart").Direction(ui.LeftToRight).Height(40).Gap(3).AlignItems(ui.End).Role(ui.RoleGroup)
-	// The range glides as the live bar does, so a new slowest or fastest
-	// request rescales the bars smoothly.
+	group := ui.Row(c).Key("speed-chart").Direction(ui.LeftToRight).Height(chartHeight).
+		Margin(2, -12, -10, -12).Role(ui.RoleGroup)
+	// The range glides as the live point does, so a new slowest or fastest
+	// request rescales the line smoothly.
 	lo, hi := chartRange(series)
 	lo = float64(group.Spring("lo", float32(lo), liveSpring))
 	hi = float64(group.Spring("hi", float32(hi), liveSpring))
-	// height is how high the bar of speed x stands, from 2 DIP (seen)
-	// to the chart's 40.
-	height := func(x float64) float32 {
-		return min(40, max(2, float32(math.Round((x-lo)/(hi-lo)*100))/100*40))
-	}
 	if n > 0 {
 		lo, hi := series[0], series[0]
 		for _, x := range series {
@@ -254,35 +215,26 @@ func (p *Panel) chart(c *ui.Context, f *frame, series []float64, current int, di
 		}
 		group.Label(m.ChartLabel(n, format.Number(f.loc, lo, 1), format.TokPerSec(f.loc, hi)))
 	}
-	if avg > 0 {
-		// Over the bars, so that each reads above or below the average.
-		ah := height(avg)
-		line := t.muted
-		group.DrawOver(func(pt *ui.Painter, r ui.Rect) {
-			y := r.Y + r.H - ah
-			for x := r.X; x < r.X+r.W; x += 6 {
-				pt.Fill(ui.Rect{X: x, Y: y, W: min(3, r.X+r.W-x), H: 1}, line, 0)
-			}
-		})
+	line := t.barHi
+	if dim {
+		line = t.barLo
 	}
+	group.Draw(func(pt *ui.Painter, r ui.Rect) {
+		drawSpeedLine(pt, r, speedLine{
+			series: series, current: current, hover: hover, lo: lo, hi: hi, avg: avg,
+			line: line, dash: t.dash, live: t.ok, mark: t.focus, ring: t.card,
+		})
+	})
 	sel := p.barSel
 	if sel < 0 {
 		sel = n - 1
 	}
 	group.Children(func() {
 		for i := range 20 - n {
-			ui.Box(c).Key(-1 - i).Grow(1).Basis(0).Height(40)
+			ui.Box(c).Key(-1 - i).Grow(1).Basis(0).Height(chartHeight)
 		}
-		for i, x := range series {
-			h := height(x)
-			bg := t.barLo
-			if !dim && i >= n-10 {
-				bg = t.barHi
-			}
-			if i == current {
-				bg = t.ok
-			}
-			cell := ui.Column(c).Key(i).Grow(1).Basis(0).Height(40).Justify(ui.End).Bind(&p.bars[i]).Label(barText(i))
+		for i := range series {
+			cell := ui.Box(c).Key(i).Grow(1).Basis(0).Height(chartHeight).Bind(&p.bars[i]).Label(barText(i)).FocusRing(false)
 			if i == sel {
 				cell.Focusable()
 				move := func(to int) func() {
@@ -296,13 +248,7 @@ func (p *Panel) chart(c *ui.Context, f *frame, series []float64, current int, di
 			}
 			if cell.Hovered() || cell.Focused() {
 				hover = i
-				if i != current {
-					bg = t.strong
-				}
 			}
-			cell.Children(func() {
-				ui.Box(c).Height(max(h, 0)).Radius(2).Background(bg)
-			})
 		}
 	})
 	if p.barFocus && !p.measured && sel >= 0 && sel < n {
@@ -312,5 +258,87 @@ func (p *Panel) chart(c *ui.Context, f *frame, series []float64, current int, di
 	if hover != p.hoverBar && !p.measured {
 		p.hoverBar = hover
 		c.AnimationFrame()
+	}
+}
+
+// speedLine is what drawSpeedLine draws: the speeds, the request in
+// progress (-1: none) and the one under the pointer (-1: none), the
+// speeds the chart's bottom and top stand for, the average (0: none) and
+// the colours.
+type speedLine struct {
+	series                 []float64
+	current, hover         int
+	lo, hi, avg            float64
+	line, dash, live, mark ui.Color
+	ring                   ui.Color
+}
+
+// drawSpeedLine draws the chart in r. Request i of n stands at the middle
+// of the (20-n+i)th of 20 cells, as its cell for the pointer does. A full
+// chart starts at the left edge; the line ends at the right edge, except
+// at a request in progress, whose point stops it a cell's half short.
+func drawSpeedLine(pt *ui.Painter, r ui.Rect, s speedLine) {
+	n := len(s.series)
+	if n == 0 || s.hi <= s.lo {
+		return
+	}
+	// 6 DIP above the line keep the point whole, 2 below it the fill.
+	top, bottom := r.Y+6, r.Y+r.H-2
+	y := func(v float64) float32 {
+		f := float32((v - s.lo) / (s.hi - s.lo))
+		return min(bottom, max(r.Y+2, bottom-f*(bottom-top)))
+	}
+	step := r.W / 20
+	xs := make([]float32, n)
+	ys := make([]float32, n)
+	for i, v := range s.series {
+		xs[i] = r.X + (float32(20-n+i)+0.5)*step
+		ys[i] = y(v)
+	}
+	right := r.X + r.W
+	first := xs[0]
+	if n == 20 {
+		first = r.X
+	}
+	// trace runs the line from its start to its end, through every
+	// request, as a Catmull-Rom spline: smooth, and through each point.
+	trace := func(path *ui.Path) {
+		path.MoveTo(first, ys[0]).LineTo(xs[0], ys[0])
+		for i := range n - 1 {
+			p0, p3 := max(i-1, 0), min(i+2, n-1)
+			c1x, c1y := xs[i]+(xs[i+1]-xs[p0])/6, ys[i]+(ys[i+1]-ys[p0])/6
+			c2x, c2y := xs[i+1]-(xs[p3]-xs[i])/6, ys[i+1]-(ys[p3]-ys[i])/6
+			path.CubeTo(c1x, min(bottom, max(r.Y+2, c1y)), c2x, min(bottom, max(r.Y+2, c2y)), xs[i+1], ys[i+1])
+		}
+	}
+	var fill ui.Path
+	trace(&fill)
+	fill.LineTo(right, ys[n-1]).LineTo(right, r.Y+r.H).LineTo(first, r.Y+r.H).Close()
+	pt.FillPath(&fill, s.line.Alpha(0.1))
+	if s.avg > 0 {
+		ay := float32(math.Round(float64(y(s.avg))))
+		for x := r.X; x < right; x += 6 {
+			pt.Fill(ui.Rect{X: x, Y: ay, W: min(3, right-x), H: 1}, s.dash, 0)
+		}
+	}
+	var stroke ui.Path
+	trace(&stroke)
+	if s.current != n-1 {
+		stroke.LineTo(right, ys[n-1])
+	}
+	pt.StrokePath(&stroke, 1.6, s.line)
+	dot := func(i int, col ui.Color) {
+		var ring, core ui.Path
+		pt.FillPath(ring.Circle(xs[i], ys[i], 5.1), s.ring)
+		pt.FillPath(core.Circle(xs[i], ys[i], 3.6), col)
+	}
+	if h := s.hover; h >= 0 && h < n {
+		pt.Fill(ui.Rect{X: float32(math.Round(float64(xs[h]))) - 0.5, Y: r.Y, W: 1, H: r.H}, s.mark.Alpha(0.6), 0)
+		if h != s.current {
+			dot(h, s.mark)
+		}
+	}
+	if s.current >= 0 && s.current < n {
+		dot(s.current, s.live)
 	}
 }
