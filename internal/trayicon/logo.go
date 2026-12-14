@@ -26,7 +26,7 @@ type logoMark struct {
 	aspect float32 // width / height
 }
 
-// size is the mark's size in the icon: as tall as the ring, unless that
+// size is the mark's size in the icon: as tall as logoHeight, unless that
 // makes it wider than logoMaxWidth.
 func (l *logoMark) size() (w, h float32) {
 	w, h = logoHeight*l.aspect, logoHeight
@@ -135,8 +135,7 @@ func logoMask(l engine.Logo) *logoMark {
 		}
 	}
 
-	// Crop to the shape: render draws it as tall as the ring of Lumilo's
-	// mark, or as wide as logoMaxWidth.
+	// Crop to the visible shape before fitting it into the menu bar.
 	b := image.Rectangle{}
 	for y := 0; y < logoSize; y++ {
 		for x := 0; x < logoSize; x++ {
@@ -170,7 +169,7 @@ const (
 
 // badgeGlyph is the glyph cut out of the badge for a state, centred on 0, 0.
 var badgeGlyph = map[Mark]string{
-	MarkHollow:   "M-1.1 -1.8v3.6M1.1 -1.8v3.6",        // pause: weights released
+	MarkPause:    "M-1.1 -1.8v3.6M1.1 -1.8v3.6",        // pause: weights released
 	MarkAlert:    "M0 -2.1v2.4M0 1.7v.01",              // !
 	MarkDownload: "M0 -2.2v3.9M-1.7 0l1.7 1.8l1.7-1.8", // download
 }

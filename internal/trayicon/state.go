@@ -18,19 +18,8 @@ const (
 
 // For maps the supervisor's view to an icon.
 //
-// The mark is the engine's logo (SetLogo), Lumilo's spark in a ring when
-// the logo cannot be read; a state shows as its opacity and a badge:
-//
-//	state                                       logo                      Lumilo's mark
-//	stopped, stopping                           faded                     spark, faded
-//	loading, installing, updating, restoring    faded; pulses (Frame)     loader
-//	ready, external                             full                      spark
-//	generating                                  full; breathes (Frame)    spark, breathing
-//	released                                    faded, pause badge        hollow spark
-//	unresponsive, error, install failed         full, "!" badge           alert
-//	not installed, no Homebrew                  faded, download badge     download, faded
-//
-// An update that is running overrides the state: loading look.
+// The active engine's logo and Lumilo's fallback spark share the same
+// state badges. A running update takes precedence over the server state.
 func For(v core.View) (ic Icon) {
 	SetLogo(v.Engine, v.Logo)
 	ic.Engine = v.Engine
@@ -44,7 +33,7 @@ func For(v core.View) (ic Icon) {
 	case core.PhaseLoading, core.PhaseInstalling, core.PhaseRestoring:
 		ic.Mark, ic.Faded = MarkLoader, true
 	case core.PhaseReleased:
-		ic.Mark, ic.Faded = MarkHollow, true
+		ic.Mark, ic.Faded = MarkPause, true
 	case core.PhaseUnresponsive, core.PhaseError, core.PhaseInstallFailed:
 		ic.Mark = MarkAlert
 	case core.PhaseNotInstalled, core.PhaseNoInstaller:

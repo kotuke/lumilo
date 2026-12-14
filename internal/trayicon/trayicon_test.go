@@ -48,7 +48,7 @@ func TestEveryState(t *testing.T) {
 				t.Fatal(err)
 			}
 			w, h := img.Bounds().Dx(), img.Bounds().Dy()
-			if h != height*scale || w < markSize*scale || w > maxWidth*scale {
+			if h != height*scale || w < 16*scale || w > maxWidth*scale {
 				t.Errorf("%s phase %d: size %dx%d", name, p, w, h)
 			}
 			if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
@@ -99,7 +99,7 @@ func TestStates(t *testing.T) {
 	if got, want := ToolTip(view(core.PhaseRestoring), "en"), ToolTip(view(core.PhaseLoading), "en"); got != want {
 		t.Errorf("restoring tooltip %q, loading %q", got, want)
 	}
-	want("released", For(view(core.PhaseReleased)), Icon{Mark: MarkHollow, Faded: true, Engine: "Splash"})
+	want("released", For(view(core.PhaseReleased)), Icon{Mark: MarkPause, Faded: true, Engine: "Splash"})
 	want("stopped", For(view(core.PhaseStopped)), Icon{Mark: MarkSpark, Engine: "Splash", Faded: true})
 	want("no brew", For(view(core.PhaseNoInstaller)), Icon{Mark: MarkDownload, Faded: true, Engine: "Splash"})
 	// A running update overrides any state.
@@ -153,7 +153,7 @@ func TestCacheAndLooks(t *testing.T) {
 		t.Error("identical icons must come from the cache")
 	}
 	seen := map[string]Icon{}
-	for _, ic := range []Icon{{}, {Faded: true}, {Mark: MarkLoader}, {Mark: MarkHollow}, {Mark: MarkAlert}, {Mark: MarkDownload, Faded: true}} {
+	for _, ic := range []Icon{{}, {Faded: true}, {Mark: MarkLoader, Faded: true}, {Mark: MarkPause, Faded: true}, {Mark: MarkAlert}, {Mark: MarkDownload, Faded: true}} {
 		if prev, ok := seen[string(PNG(ic))]; ok {
 			t.Errorf("%+v looks like %+v", ic, prev)
 		}
@@ -283,6 +283,34 @@ func TestLogoPulseKeepsPlace(t *testing.T) {
 			if got := ink(Frame(loading, i)); got != want {
 				t.Errorf("%s pulse frame %d: ink %v, ready %v", name, i, got, want)
 			}
+		}
+	}
+}
+
+func TestFallbackSpark(t *testing.T) {
+	SetLogo("broken", engine.Logo{Kind: engine.LogoSVG, Light: []byte("invalid")})
+	plain := PNG(Icon{})
+	if !bytes.Equal(plain, PNG(Icon{Engine: "broken"})) {
+		t.Fatal("unreadable logo did not fall back to Lumilo")
+	}
+	img, err := png.Decode(bytes.NewReader(plain))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The new spark is solid across its centre, without the old ring's gap.
+	b := img.Bounds()
+	for x := b.Dx() / 4; x < 3*b.Dx()/4; x++ {
+		if _, _, _, a := img.At(x, b.Dy()/2).RGBA(); a < 0x8000 {
+			t.Fatalf("gap in spark at x=%d", x)
+		}
+	}
+	for _, m := range []Mark{MarkPause, MarkAlert, MarkDownload} {
+		badged, err := png.Decode(bytes.NewReader(PNG(Icon{Mark: m})))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if badged.Bounds().Dx() <= b.Dx() || !blackOnly(badged) {
+			t.Errorf("missing or non-template badge for %v", m)
 		}
 	}
 }
