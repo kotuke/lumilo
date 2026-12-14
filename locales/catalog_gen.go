@@ -3977,6 +3977,40 @@ func (msgs Messages) Downloaded() string {
 	return Catalog.Format(msgs.locale, "downloaded", nil)
 }
 
+// NgramTitle says "N-gram table · {size}"
+// in the language the app shows.
+//
+// Model list: title of the tooltip of the disk mark of a model whose N-gram
+// table the engine reads from the disk instead of keeping it in memory.
+// {size} is the table's size.
+func NgramTitle(size string) string { return In(i18n.Locale()).NgramTitle(size) }
+
+// NgramTitle says "N-gram table · {size}"
+// in the language of msgs.
+//
+// Model list: title of the tooltip of the disk mark of a model whose N-gram
+// table the engine reads from the disk instead of keeping it in memory.
+// {size} is the table's size.
+func (msgs Messages) NgramTitle(size string) string {
+	return Catalog.Format(msgs.locale, "ngramTitle", map[string]any{"size": size})
+}
+
+// NgramTip says "Stays on the disk and takes no memory: the engine reads it as it works. {total} on the disk in all"
+// in the language the app shows.
+//
+// Model list: text of that tooltip under its title. {total} is the model's
+// size on the disk with the table.
+func NgramTip(total string) string { return In(i18n.Locale()).NgramTip(total) }
+
+// NgramTip says "Stays on the disk and takes no memory: the engine reads it as it works. {total} on the disk in all"
+// in the language of msgs.
+//
+// Model list: text of that tooltip under its title. {total} is the model's
+// size on the disk with the table.
+func (msgs Messages) NgramTip(total string) string {
+	return Catalog.Format(msgs.locale, "ngramTip", map[string]any{"total": total})
+}
+
 // DlPreparing says "Checking the model…"
 // in the language the app shows.
 //

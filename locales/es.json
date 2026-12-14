@@ -448,6 +448,8 @@
   "adopt": "Añadir",
   "adoptNote": "Encontrado en la caché de Hugging Face, por ejemplo descargado para llama.cpp. Añadir lo instala para {engine} con estos archivos y descarga solo lo que falta.",
   "downloaded": "Descargado",
+  "ngramTitle": "Tabla de N-gramas · {size}",
+  "ngramTip": "Se queda en el disco y no ocupa memoria: el motor la lee mientras trabaja. {total} en el disco en total",
   "dlPreparing": "Comprobando el modelo…",
   "addModelWait": "No disponible mientras {engine} se actualiza",
   "dlQueued": "En cola",

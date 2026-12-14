@@ -164,7 +164,10 @@ which prints `accepted` and `source=Notarized Developer ID`.
   (`owner/repo:variant`). Changes made outside Lumilo show up on their own:
   opening the panel looks for the engines and models again, and while it is
   open the model list is re-read every 3 seconds; the refresh button beside
-  "Add model…" looks again at once. It downloads in the model list, apart from the
+  "Add model…" looks again at once. Each model shows the size it takes in
+  memory; a model whose N-gram table the engine reads from the disk
+  (Qwen4-35B-A3B under Splash) marks the table's size with a disk icon, and
+  pointing at the mark tells the model's size on the disk. It downloads in the model list, apart from the
   server, which keeps serving its model: a progress bar with the speed and
   the time left, Pause and Cancel buttons, the reason and Retry or Remove
   when it fails. A paused download shows "Paused" with what it fetched,

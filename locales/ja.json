@@ -448,6 +448,8 @@
   "adopt": "追加",
   "adoptNote": "Hugging Face のキャッシュにあります（llama.cpp 用にダウンロード済みなど）。追加すると、これらのファイルから {engine} 用にインストールし、足りないものだけをダウンロードします。",
   "downloaded": "ダウンロード済み",
+  "ngramTitle": "N-gram テーブル · {size}",
+  "ngramTip": "ディスクに置かれ、メモリは使いません。エンジンが動作中に読み込みます。ディスク上の合計は {total}",
   "dlPreparing": "モデルを確認しています…",
   "addModelWait": "{engine} の更新中は利用できません",
   "dlQueued": "待機中",

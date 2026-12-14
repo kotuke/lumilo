@@ -448,6 +448,8 @@
   "adopt": "Hinzufügen",
   "adoptNote": "Im Hugging-Face-Cache gefunden, etwa für llama.cpp geladen. Hinzufügen richtet das Modell aus diesen Dateien für {engine} ein und lädt nur, was fehlt.",
   "downloaded": "Heruntergeladen",
+  "ngramTitle": "N-Gramm-Tabelle · {size}",
+  "ngramTip": "Bleibt auf dem Datenträger und belegt keinen Arbeitsspeicher: Die Engine liest sie während der Arbeit. Insgesamt {total} auf dem Datenträger",
   "dlPreparing": "Modell wird geprüft…",
   "addModelWait": "Nicht verfügbar, während {engine} aktualisiert wird",
   "dlQueued": "In der Warteschlange",
