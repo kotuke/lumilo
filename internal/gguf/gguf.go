@@ -52,6 +52,10 @@ type Meta struct {
 	// SlidingWindow is <arch>.attention.sliding_window; such layers keep
 	// only the window. Not used for the estimate (it errs high).
 	SlidingWindow int
+	// PLE is set by a model with per-layer n-gram embeddings (<arch>.ple.*
+	// keys: Qwen4-35B-A3B), whose table per_layer_token_embd.weight an
+	// engine may stream from the SSD.
+	PLE bool
 }
 
 // NonTextArchs are architectures llama.cpp loads that do not generate text:
@@ -225,6 +229,9 @@ func Read(src io.Reader) (Meta, error) {
 				}
 				continue
 			}
+		}
+		if m.Arch != "" && strings.HasPrefix(key, m.Arch+".ple.") {
+			m.PLE = true
 		}
 		if m.Arch != "" && strings.HasPrefix(key, m.Arch+".") {
 			done, err := m.archKey(r, strings.TrimPrefix(key, m.Arch+"."), typ)

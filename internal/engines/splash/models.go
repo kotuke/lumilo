@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/kotuke/lumilo/internal/engine"
 	"github.com/kotuke/lumilo/internal/gguf"
@@ -124,15 +126,65 @@ func readModel(dir, id string) (engine.Model, bool) {
 		// The tag both engines derive from the file name (gguf.Tag),
 		// not the one typed: "Mix-15.7G" and "AI-Defense-Mix-15.7G"
 		// name the same file.
-		if meta, err := gguf.ReadFile(a.gguf); err == nil {
-			m.Variant = gguf.Tag(a.gguf, repo, meta.DisplayName())
-			if kv := meta.KVElements(); kv > 0 {
+		if h, ok := readHeader(a.gguf, a.parts); ok {
+			m.Variant = gguf.Tag(a.gguf, repo, h.meta.DisplayName())
+			if kv := h.meta.KVElements(); kv > 0 {
 				m.KVElements = kv
 			}
+			m.StreamedBytes = h.table
 		}
-		m.StreamedBytes = pleTable(a.parts)
 	}
 	return m, true
+}
+
+// targetHeader is what readModel takes from a target's GGUF parts: the first
+// part's header and the size of its PLE table (pleTable).
+type targetHeader struct {
+	meta  gguf.Meta
+	table int64
+}
+
+// headers keeps each target's header by its first part, its size and its
+// time: the models are read again every few seconds while the panel is
+// open, and a model whose header comes after its tokenizer (gguf.Read) or
+// whose table is measured would read megabytes of header each time.
+var headers struct {
+	sync.Mutex
+	m map[string]headerEntry
+}
+
+type headerEntry struct {
+	size int64
+	mod  time.Time
+	h    targetHeader
+}
+
+func readHeader(first string, parts []string) (targetHeader, bool) {
+	st, err := os.Stat(first)
+	if err != nil {
+		return targetHeader{}, false
+	}
+	headers.Lock()
+	e, ok := headers.m[first]
+	headers.Unlock()
+	if ok && e.size == st.Size() && e.mod.Equal(st.ModTime()) {
+		return e.h, true
+	}
+	meta, err := gguf.ReadFile(first)
+	if err != nil {
+		return targetHeader{}, false
+	}
+	h := targetHeader{meta: meta}
+	if meta.PLE {
+		h.table = pleTable(parts)
+	}
+	headers.Lock()
+	if headers.m == nil {
+		headers.m = map[string]headerEntry{}
+	}
+	headers.m[first] = headerEntry{st.Size(), st.ModTime(), h}
+	headers.Unlock()
+	return h, true
 }
 
 // pleTable is what the PLE n-gram table (per_layer_token_embd.weight) of a
