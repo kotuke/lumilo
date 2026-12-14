@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engines/tensorfold"
+	"github.com/kotuke/lumilo/internal/engines/llamacpp"
 	"github.com/kotuke/lumilo/internal/format"
 	"github.com/kotuke/lumilo/locales"
 )
@@ -293,25 +293,6 @@ func TestHeaderEngineSwitchFits(t *testing.T) {
 	}
 }
 
-// TensorFold has no chat page: the header has no chat button, and the
-// engine list shows it beside the others.
-func TestHeaderTensorFold(t *testing.T) {
-	m := locales.In("en")
-	b := newBench(t, "en")
-	v := withPhase(core.PhaseReady)
-	e := tensorfold.New()
-	core.Describe(&v, e)
-	v.Version, v.ChatURL = "1.1.9", ""
-	info := e.Info()
-	v.Engines = append(engineList(), core.EngineInfo{ID: info.ID, Name: info.Name, Logo: info.Logo,
-		Installed: true, Version: "1.1.9", Install: e.Installer().Describe()})
-	b.show(v, time.Hour)
-	b.none(m.Chat()) // no chat page
-	b.want(m.Log(), m.Settings())
-	b.openEngines("TensorFold 1.1.9")
-	b.want("Splash", "llama.cpp", "TensorFold")
-}
-
 // Claude Code needs a context of 100K or more: against a server of 32K
 // its chip is off and says why; the other agents launch.
 func TestAgentNeedsContext(t *testing.T) {
@@ -320,8 +301,8 @@ func TestAgentNeedsContext(t *testing.T) {
 	}
 	b := newBench(t, "en")
 	v := withPhase(core.PhaseReady)
-	core.Describe(&v, tensorfold.New())
-	v.Version, v.ChatURL = "1.1.9", ""
+	core.Describe(&v, llamacpp.New())
+	v.Version = "0.7.0"
 	v.Snapshot.ContextTokens = 32768
 	b.show(v, time.Hour)
 	// The reason is the chip's tooltip and description, which the tester

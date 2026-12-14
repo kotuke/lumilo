@@ -267,9 +267,6 @@ type Features struct {
 	// Config.NoVision; VisionBytes is its size.
 	Vision      bool
 	VisionBytes int64
-	// NoJPEG: the engine refuses JPEG images on this computer (a decoder
-	// it needs is missing); other images serve.
-	NoJPEG bool
 	// Drafts are the speculative decoding drafts the engine can run with
 	// the model, in the order to offer them.
 	Drafts []Draft
