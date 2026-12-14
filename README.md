@@ -166,7 +166,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   open the model list is re-read every 3 seconds; the refresh button beside
   "Add model…" looks again at once. Each model shows the size it takes in
   memory; a model whose N-gram table the engine reads from the disk
-  (Qwen4-35B-A3B under Splash) marks the table's size with a disk icon, and
+  (Qwen4-35B-A3B) marks the table's size with a disk icon, and
   pointing at the mark tells the model's size on the disk. It downloads in the model list, apart from the
   server, which keeps serving its model: a progress bar with the speed and
   the time left, Pause and Cancel buttons, the reason and Retry or Remove
@@ -200,9 +200,11 @@ which prints `accepted` and `source=Notarized Developer ID`.
   `owner/repo`), and after a GGUF repository and
   `:` it lists the variants with their sizes, 4-bit first, and warns when one
   does not fit in memory. A split GGUF whose last part is the repository's
-  shared n-gram table (`ngram/`, Qwen4-35B-A3B) is offered under Splash with
-  that table, which counts in the download but, streamed from the SSD, not
-  in memory; so does the table inside an MLX checkpoint. Arrows move, Enter or Tab take, Esc closes; it says
+  shared n-gram table (`ngram/`, Qwen4-35B-A3B) is offered with that
+  table, which counts in the download but, read from the disk, not in
+  memory; so does the table inside an MLX checkpoint (Splash). Splash links
+  the table in as the split's last part; llama.cpp (1.0.0 or later) gets it
+  by `--ple`, from the folder where the download leaves it. Arrows move, Enter or Tab take, Esc closes; it says
   when nothing was found, when a repository has no variant the engine runs,
   and when Hugging Face is unreachable (the field still works without the
   list). With no model
@@ -233,8 +235,9 @@ which prints `accepted` and `source=Notarized Developer ID`.
   size (Auto, 32K to 1024K up to the model's native window, that window
   itself when it is no such size, as Inkling 2 Mini's 986K, or any other up
   to the most Splash serves the model's family, YaRN included), image input and draft, per model of each engine, with what it needs in
-  memory. A table Splash streams from the SSD (the PLE n-gram table of
-  Qwen4-35B-A3B) counts only as its row cache. Server: access from
+  memory. A table the engine reads from the disk (the PLE n-gram table of
+  Qwen4-35B-A3B) counts only as Splash's row cache, and not at all under
+  llama.cpp, which maps the file. Server: access from
   this computer or from the network, port, idle unload, API key (kept in the
   macOS Keychain; the network access never starts without one) and the
   allowed host names a tunnel needs (Splash). Menu bar: icon animation.

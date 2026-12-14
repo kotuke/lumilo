@@ -11,6 +11,7 @@ import (
 
 	"github.com/kotuke/lumilo/internal/engine"
 	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/lumilo/internal/hf"
 )
 
 // Model.ID is the absolute path of the GGUF file (of its first part when it
@@ -182,21 +183,31 @@ func ggufModels(dir string) []engine.Model {
 		if !ok {
 			continue
 		}
+		var streamed int64
 		if m := splitRe.FindStringSubmatch(name); m != nil {
 			if m[2] != "00001" {
 				continue
 			}
-			total, ok := splitSize(dir, m[1], m[3])
+			parts, table, ok := splitFiles(dir, m[1], m[3])
 			if !ok {
 				continue
 			}
-			size = total
+			size = 0
+			for _, p := range parts {
+				n, _ := fileSize(p)
+				size += n
+			}
+			if table != "" {
+				// llama-server maps the table and reads its rows as tokens
+				// need them: it stays on the disk (Model.StreamedBytes).
+				streamed, _ = fileSize(table)
+			}
 		}
 		meta, err := gguf.ReadFile(path)
 		if err != nil || !meta.TextModel() {
 			continue
 		}
-		out = append(out, engine.Model{ID: path, SizeBytes: size, ContextLength: meta.Context,
+		out = append(out, engine.Model{ID: path, SizeBytes: size, StreamedBytes: streamed, ContextLength: meta.Context,
 			KVElements: meta.KVElements(), Features: features(path, meta), Name: meta.DisplayName()})
 	}
 	return out
@@ -241,21 +252,66 @@ func fileSize(path string) (int64, bool) {
 	return st.Size(), true
 }
 
-// splitSize sums <base>-0000k-of-<n>.gguf for k = 1..n.
-func splitSize(dir, base, n string) (int64, bool) {
+// splitFiles are the files of the split GGUF <base>-0000k-of-<n>.gguf in
+// dir, k = 1..n, in part order. A split that lacks only its last part takes
+// the repository's shared n-gram table in its place (sharedTable), as
+// ISTA-DASLab publishes Qwen4-35B-A3B: then the last file is that table,
+// and table names it too. ok is false when a part is missing otherwise.
+func splitFiles(dir, base, n string) (parts []string, table string, ok bool) {
 	var count int
 	if _, err := fmt.Sscanf(n, "%d", &count); err != nil || count < 1 {
-		return 0, false
+		return nil, "", false
 	}
-	var total int64
 	for k := 1; k <= count; k++ {
-		size, ok := fileSize(filepath.Join(dir, fmt.Sprintf("%s-%05d-of-%s.gguf", base, k, n)))
-		if !ok {
-			return 0, false
+		p := filepath.Join(dir, fmt.Sprintf("%s-%05d-of-%s.gguf", base, k, n))
+		if _, ok := fileSize(p); !ok {
+			if k < count || count < 2 {
+				return nil, "", false
+			}
+			if table = sharedTable(dir); table == "" {
+				return nil, "", false
+			}
+			p = table
 		}
-		total += size
+		parts = append(parts, p)
 	}
-	return total, true
+	return parts, table, true
+}
+
+// sharedTable is the n-gram table a split GGUF of the snapshot dir takes
+// as its missing last part: the one of its ngram/ folder that
+// hf.SharedTable picks, as Download fetches it; "" for none.
+func sharedTable(dir string) string {
+	entries, err := os.ReadDir(filepath.Join(dir, "ngram"))
+	if err != nil {
+		return ""
+	}
+	var files []hf.File
+	for _, e := range entries {
+		if size, ok := fileSize(filepath.Join(dir, "ngram", e.Name())); ok && !strings.HasPrefix(e.Name(), ".") {
+			files = append(files, hf.File{Path: "ngram/" + e.Name(), Size: size})
+		}
+	}
+	t, ok := hf.SharedTable(files)
+	if !ok {
+		return ""
+	}
+	return filepath.Join(dir, filepath.FromSlash(t.Path))
+}
+
+// tableOf is the shared table the split GGUF whose first part is model
+// takes as its last part (splitFiles), which llama-server loads with
+// --ple; "" for none.
+func tableOf(model string) string {
+	if !filepath.IsAbs(model) {
+		return ""
+	}
+	m := splitRe.FindStringSubmatch(filepath.Base(model))
+	if m == nil {
+		return ""
+	}
+	_, table, _ := splitFiles(filepath.Dir(model), m[1], m[3])
+	return table
 }
 
 // variantOf is the variant tag of a GGUF file of repo whose general.name is

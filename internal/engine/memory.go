@@ -17,10 +17,13 @@ type MemoryCaps struct {
 	// size is not known yet (a model still to download, whose Features say
 	// DraftsUnknown); 0 = no such draft. Estimate counts it.
 	DefaultDraft int64
-	// StreamCache is what the engine keeps in memory of a table it streams
-	// from the SSD (Model.StreamedBytes): Splash's PLE row cache, at most
+	// StreamCache is what the engine keeps in memory of a table it reads
+	// from the disk (Model.StreamedBytes): Splash's PLE row cache, at most
 	// the rows a 128K-token prompt stages ("splash serve --help",
-	// --ple-memory auto). 0 = the engine streams nothing.
+	// --ple-memory auto). 0 for llama.cpp, which maps the file: the rows it
+	// reads stay in the page cache, which macOS takes back as it needs
+	// (Qwen4-35B-A3B IQ3_XXS: 52.6 GB mapped, a physical footprint of 0.57
+	// GB, vmmap).
 	StreamCache int64
 	// Share is the part of the computer's memory the engine keeps within
 	// when it reports no budget of its own (Snapshot.MemoryLimit); 0 = the
@@ -70,7 +73,7 @@ func ActiveDraft(m Model, draft string) *Draft {
 // kv_page_bytes / kv_page_tokens of its /status (1,064,960 / 32).
 func Estimate(m Model, cfg Config, mc MemoryCaps) Need {
 	n := Need{Weights: m.SizeBytes, Reserve: mc.Reserve, Context: cfg.ContextTokens}
-	if s := min(m.StreamedBytes, m.SizeBytes); s > 0 && mc.StreamCache > 0 {
+	if s := min(m.StreamedBytes, m.SizeBytes); s > 0 {
 		n.Weights += min(s, mc.StreamCache) - s
 	}
 	if n.Context <= 0 {

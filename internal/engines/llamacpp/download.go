@@ -25,6 +25,10 @@ var _ engine.Downloader = (*LlamaCpp)(nil)
 //     (hf.Client.Manifest) names the GGUF, its first part for a split one,
 //     and the vision projector; without an answer, hf.VariantFiles and
 //     hf.Projector pick them from the file names;
+//   - a root split that lacks only its last part takes the repository's
+//     shared n-gram table in its place (hf.WithSharedTable): the table is
+//     fetched into ngram/, where Models finds it and ServeCommand passes it
+//     by --ple;
 //   - NoVision leaves the projector out;
 //   - the commit main points at and the files' checksums come from one
 //     request (hf.Client.Revision); every blob is checked against its
@@ -48,7 +52,7 @@ func (l *LlamaCpp) Download(ctx context.Context, req engine.DownloadRequest, pro
 	if err != nil {
 		return "", hubFailure(ctx, err)
 	}
-	files := rev.FileList()
+	files, tables := hf.WithSharedTable(rev.FileList())
 	model, proj, merr := c.Manifest(ctx, repo, tag)
 	if merr != nil {
 		if ctx.Err() != nil {
@@ -74,7 +78,10 @@ func (l *LlamaCpp) Download(ctx context.Context, req engine.DownloadRequest, pro
 		byPath[f.Path] = f
 	}
 	var want []enginekit.HubFile
-	for _, n := range names {
+	for i, n := range names {
+		if t, ok := tables[n]; ok {
+			n, names[i] = t, t
+		}
 		f, ok := byPath[n]
 		if !ok {
 			return "", engine.Failure{Kind: engine.FailModel, Line: fmt.Sprintf("%s has no file %s", repo, n)}

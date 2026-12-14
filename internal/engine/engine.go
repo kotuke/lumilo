@@ -236,8 +236,9 @@ type Model struct {
 	Variant   string // e.g. "Mix-15.7G"; may be ""
 	SizeBytes int64  // size on disk; 0 when unknown
 	// StreamedBytes is the part of SizeBytes the engine leaves on the SSD
-	// and reads as it needs it instead of loading: Splash's PLE n-gram
-	// table (Qwen4-35B-A3B: 41 GB in BF16 of a 56.5 GB model). 0 = none.
+	// and reads as it needs it instead of loading: the PLE n-gram table,
+	// which Splash streams and llama.cpp maps (Qwen4-35B-A3B: 41 GB in BF16
+	// of a 56.5 GB model). 0 = none.
 	StreamedBytes int64
 	// ContextLength is the model's native context window in tokens (the
 	// one it was trained for); 0 when unknown.
@@ -399,8 +400,8 @@ type SearchSpec struct {
 	// checkpoint with another one, or none, is refused.
 	MLX *MLXQuants
 	// SharedTables: a root split GGUF that lacks only its last part takes
-	// the repository's shared PLE n-gram table (ngram/) as that part, as
-	// Splash does (hf.Rules.SharedTables).
+	// the repository's shared PLE n-gram table (ngram/) as that part:
+	// Splash links it in, llama.cpp loads it by --ple (hf.Rules.SharedTables).
 	SharedTables bool
 }
 

@@ -178,3 +178,40 @@ func TestRepoMLXTable(t *testing.T) {
 		t.Errorf("%+v", info)
 	}
 }
+
+// WithSharedTable lends each root split of ISTA-DASLab's Qwen4-35B-A3B its
+// BF16 table as part 2, so that VariantFiles and SplitParts take it whole,
+// as llama.cpp's Download does.
+func TestWithSharedTable(t *testing.T) {
+	var tree []struct {
+		Path string `json:"path"`
+		Size int64  `json:"size"`
+	}
+	if err := json.Unmarshal(testdata(t, "tree-ista-daslab-qwen4-35b-a3b-gsq-rco.json"), &tree); err != nil {
+		t.Fatal(err)
+	}
+	var files []File
+	for _, f := range tree {
+		files = append(files, File{Path: f.Path, Size: f.Size})
+	}
+	all, tables := WithSharedTable(files)
+	if len(tables) != 4 || len(all) != len(files)+4 {
+		t.Fatalf("tables %v", tables)
+	}
+	const table = "ngram/Qwen4-35B-A3B-ngram-BF16.gguf"
+	parts := SplitParts(all, VariantFiles(all, "IQ3_XXS")[0])
+	if len(parts) != 2 || parts[0] != "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" || tables[parts[1]] != table {
+		t.Errorf("IQ3_XXS: %q, %v", parts, tables)
+	}
+	if SplitParts(files, parts[0]) != nil {
+		t.Error("the files passed in changed")
+	}
+	// Without a table, or with whole splits, nothing is added.
+	plain := []File{{Path: "M-Q4-00001-of-00002.gguf"}, {Path: "M-Q4-00002-of-00002.gguf"}, {Path: table}}
+	if got, tables := WithSharedTable(plain); len(got) != 3 || tables != nil {
+		t.Errorf("whole split: %v, %v", got, tables)
+	}
+	if got, tables := WithSharedTable(files[:1]); len(got) != 1 || tables != nil {
+		t.Errorf("no table: %v, %v", got, tables)
+	}
+}

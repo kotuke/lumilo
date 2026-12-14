@@ -61,5 +61,6 @@ func suggestions() []engine.Suggestion {
 // lists Q1_0 to BF16, TQ1_0 and TQ2_0 among them); Prism ML's PQ2_0, a type
 // of Splash's (install/gguf.py TENSOR_TYPES 142), is not one of ggml's.
 func modelSearch() engine.SearchSpec {
-	return engine.SearchSpec{Sources: []engine.SearchSource{{Filter: "gguf"}}, RefuseGGUF: []string{"PQ2_0"}}
+	return engine.SearchSpec{Sources: []engine.SearchSource{{Filter: "gguf"}}, RefuseGGUF: []string{"PQ2_0"},
+		SharedTables: true} // passed by --ple (serve.go)
 }

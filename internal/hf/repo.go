@@ -26,8 +26,8 @@ type Rules struct {
 	// checkpoint without one (unquantized) is refused.
 	MLX *MLXRules
 	// SharedTables: a root split GGUF that lacks only its last part takes
-	// the repository's shared PLE n-gram table as that part (Splash;
-	// Variant.Table).
+	// the repository's shared PLE n-gram table as that part (Splash and
+	// llama.cpp; Variant.Table).
 	SharedTables bool
 }
 
