@@ -140,8 +140,9 @@ func TestDownloadJobSucceeds(t *testing.T) {
 		t.Errorf("the server restarted: %d starts", n)
 	}
 
-	h.s.DismissDownload("hf/new:Q4")
-	h.wait("dismissed", func(v View) bool { return len(v.Downloads) == 0 })
+	// Choosing the model takes its Downloaded mark away; its files stay.
+	h.s.SelectModel("/cache/new-Q4.gguf")
+	h.wait("chosen", func(v View) bool { return len(v.Downloads) == 0 })
 	if d := eng.droppedList(); len(d) != 0 {
 		t.Errorf("a finished download's files were dropped: %v", d)
 	}

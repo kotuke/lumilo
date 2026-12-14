@@ -202,6 +202,12 @@ func (p *Panel) contextRow(c *ui.Context, f *frame) {
 		return
 	}
 	native, most := v.Model.ContextLength, v.Model.MaxContext
+	if most > 0 && native > most {
+		// The header says more than the engine serves: Inkling 2 Mini's
+		// GGUF states 1,048,576, Splash serves it 1,010,000. Its window here
+		// is what it gets.
+		native = most
+	}
 	cur := p.pref.Contexts[model]
 	switch {
 	case s.ctxModel != model: // another model: its own size, no field

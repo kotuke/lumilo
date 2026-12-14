@@ -567,9 +567,11 @@ func (p *Panel) modelRow(c *ui.Context, f *frame, md engine.Model) {
 	if removing {
 		row.Cursor(ui.CursorDefault).Opacity(0.6).Description(m.RmDeleting())
 	} else {
+		fresh := downloaded(v, md.ID)
 		row.Cursor(ui.CursorPointer).OnClick(func() {
 			p.modelsOpen = false
-			if !sel {
+			// Chosen again while it is marked Downloaded: the mark goes.
+			if !sel || fresh {
 				p.act.SelectModel(md.ID)
 			}
 		})

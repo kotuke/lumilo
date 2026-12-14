@@ -245,3 +245,36 @@ func TestTensorBytes(t *testing.T) {
 		}
 	}
 }
+
+// Inkling 2 Mini (llama.cpp's inkling2_loop layout): of its 24 layers, every
+// sixth attends to the whole context and the rest slide over 1024 tokens;
+// layers 6–17 run three times. The cache of a token is the full layers'
+// passes only: 5, 11 (×3), 17 (×3), 23 = 8 × 8 heads × 256 = 16384, Splash
+// 1.8.1's kv_page_bytes over 1 + 4/128 bytes an element.
+func TestKVElementsSlidingLoop(t *testing.T) {
+	sliding := make([]bool, 24)
+	heads := make([]int32, 24)
+	for i := range sliding {
+		sliding[i] = i%6 != 5
+		heads[i] = 8
+	}
+	m, err := Read(bytes.NewReader(header([]kv{
+		{"general.architecture", "inkling2_loop"},
+		{"inkling2_loop.block_count", uint32(24)},
+		{"inkling2_loop.context_length", uint32(1 << 20)},
+		{"inkling2_loop.attention.head_count_kv", heads},
+		{"inkling2_loop.attention.key_length", uint32(128)},
+		{"inkling2_loop.attention.value_length", uint32(128)},
+		{"inkling2_loop.attention.sliding_window", uint32(1024)},
+		{"inkling2_loop.attention.sliding_window_pattern", sliding},
+		{"inkling2_loop.loop.start", uint32(6)},
+		{"inkling2_loop.loop.end", uint32(18)},
+		{"inkling2_loop.loop.count", uint32(3)},
+	})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := m.KVElements(); got != 16384 {
+		t.Errorf("KV elements %d, want 16384 (%+v)", got, m)
+	}
+}

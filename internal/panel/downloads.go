@@ -97,7 +97,8 @@ func jobReason(f *frame, j core.DownloadJob) (text string, noVision bool) {
 
 // jobRow is the row of a download job that is not done. logo is the
 // maker's logo of a suggested model, nil for none; inset pads the row as
-// the model list's rows, while among the suggestions it lines up with them.
+// the model list's rows and leaves their check column empty, so the name
+// lines up with theirs, while among the suggestions it lines up with them.
 func (p *Panel) jobRow(c *ui.Context, f *frame, j core.DownloadJob, logo []byte, inset bool) {
 	t, m := f.pal, f.m
 	id, opts := j.Model.ID, j.Options
@@ -109,6 +110,8 @@ func (p *Panel) jobRow(c *ui.Context, f *frame, j core.DownloadJob, logo []byte,
 	row.Children(func() {
 		if src := f.brands.image(logo, engine.LogoSVG); src != nil {
 			ui.Image(c, src).Size(22, 22).Shrink(0).AlignSelf(ui.Start).Margin(2, 0, 0, 0)
+		} else if inset {
+			choiceLead(c, f, false)
 		}
 		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 			ui.Column(c).Gap(1).Children(func() {
@@ -265,13 +268,16 @@ func (p *Panel) adoptList(c *ui.Context, f *frame, ms []engine.Model, inPopup bo
 	}
 	head := txt(c, m.AdoptTitle(), 11).TextColor(t.muted).SingleLine().Tooltip(m.AdoptNote(v.Engine))
 	if inPopup {
-		head.Padding(8, 8, 2, 8)
+		head.Padding(8, 0, 2, 0).PaddingStart(8 + choiceLeadWidth + 10).PaddingEnd(8)
 	} else {
 		head.Padding(6, 0, 2, 0)
 	}
 	for _, md := range ms {
 		sub := []string{md.Owner, md.Variant, format.GB(f.loc, md.SizeBytes)}
 		row := ui.Row(c).Key("adopt-" + md.ID).Gap(10).MinHeight(40).Children(func() {
+			if inPopup {
+				choiceLead(c, f, false) // the model list's check column
+			}
 			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 				txt(c, modelName(md), 12.5).FontWeight(600).SingleLine().Direction(ui.LeftToRight).AlignSelf(ui.Start)
 				txt(c, strings.Join(sub, " · "), 11).TextColor(t.muted).SingleLine().Direction(ui.LeftToRight).AlignSelf(ui.Start)
