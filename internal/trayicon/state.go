@@ -18,11 +18,8 @@ const (
 
 // For maps the supervisor's view to an icon.
 //
-// The active engine's logo and Lumilo's fallback spark share the same
-// state badges. A running update takes precedence over the server state.
+// A running update takes precedence over the server state.
 func For(v core.View) (ic Icon) {
-	SetLogo(v.Engine, v.Logo)
-	ic.Engine = v.Engine
 	if v.Update == core.UpdateUpdating {
 		ic.Mark, ic.Faded = MarkLoader, true
 		return ic

@@ -8,8 +8,6 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo/ui"
-
-	"github.com/kotuke/lumilo/internal/engine"
 )
 
 // logoSize is the side, in pixels, of the square the logo is read at;
@@ -20,7 +18,7 @@ const (
 	logoMaxWidth = 26
 )
 
-// logoMark is an engine's logo as a template mask and its aspect ratio.
+// logoMark is the spark as a template mask and its aspect ratio.
 type logoMark struct {
 	bitmap *ui.Bitmap
 	aspect float32 // width / height
@@ -36,125 +34,39 @@ func (l *logoMark) size() (w, h float32) {
 	return w, h
 }
 
-// logos keeps the engines' logos as template masks by engine name: black
-// with the logo's shape in alpha, cropped to the shape.
-var logos = struct {
-	sync.Mutex
-	m map[string]*logoMark
-}{m: map[string]*logoMark{}}
-
-// SetLogo makes the template mask of the logo of the engine name once;
-// For then shows it in place of Lumilo's spark (Icon.Engine).
-func SetLogo(name string, l engine.Logo) {
-	logos.Lock()
-	_, ok := logos.m[name]
-	logos.Unlock()
-	if ok || name == "" {
-		return
-	}
-	mask := logoMask(l)
-	logos.Lock()
-	logos.m[name] = mask
-	logos.Unlock()
-}
-
-func logoFor(name string) *logoMark {
-	logos.Lock()
-	defer logos.Unlock()
-	return logos.m[name]
-}
-
-// logoMask reads the logo in its own colours and keeps its silhouette:
-// the alpha of a mark (llama.cpp) or how far a pixel is from the
-// background of a tile (Splash: a light mark on coral). A soft edge (a
-// glow) is cut to a crisp one, and Logo.Cuts are cut out.
-// nil when the logo cannot be read.
-func logoMask(l engine.Logo) *logoMark {
-	data := l.Light
-	if len(data) == 0 {
-		data = l.Dark
-	}
-	var src ui.ImageSource
-	switch l.Kind {
-	case engine.LogoPNG:
-		bm, err := ui.DecodeBitmap(data)
-		if err != nil {
-			return nil
-		}
-		src = bm
-	default:
-		svg, err := ui.ParseSVG(data)
-		if err != nil {
-			return nil
-		}
-		src = svg
-	}
-	draw := func(src ui.ImageSource, bg ui.Color) *image.RGBA {
+var spark = sync.OnceValue(func() *logoMark {
+	svg := ui.MustParseSVG(sparkSVG)
+	draw := func(bg ui.Color) *image.RGBA {
 		t := ui.NewTester(func(c *ui.Context) {
 			ui.Row(c).Fill().Background(bg).Children(func() {
-				ui.Image(c, src).Size(logoSize, logoSize)
+				ui.Image(c, svg).Size(logoSize, logoSize)
 			})
 		}, logoSize, logoSize)
 		t.Frame()
 		return t.Image()
 	}
-	img := unmatte(draw(src, ui.RGB(0, 0, 0)), draw(src, ui.RGB(255, 255, 255)))
-
-	alpha := image.NewAlpha(img.Rect)
-	if l.Tile {
-		bg := img.NRGBAAt(2, 2)
-		far := 0.0
-		dist := func(c color.NRGBA) float64 {
-			dr, dg, db := float64(c.R)-float64(bg.R), float64(c.G)-float64(bg.G), float64(c.B)-float64(bg.B)
-			return math.Sqrt(dr*dr+dg*dg+db*db) * float64(c.A) / 255
-		}
-		for i := 0; i < len(img.Pix); i += 4 {
-			far = max(far, dist(color.NRGBA{img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3]}))
-		}
-		if far == 0 {
-			return nil
-		}
-		for i := 0; i < len(img.Pix); i += 4 {
-			d := dist(color.NRGBA{img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3]})
-			alpha.Pix[i/4] = uint8(clamp(int(math.Round(d * 255 / far))))
-		}
-	} else {
-		for i := 3; i < len(img.Pix); i += 4 {
-			a := int(img.Pix[i])
-			if l.Bare {
-				// The glow around the shape goes; its edge stays smooth.
-				a = clamp((a - 96) * 4)
-			}
-			alpha.Pix[i/4] = uint8(a)
-		}
-	}
-	if cuts, err := ui.ParseSVG(l.Cuts); len(l.Cuts) > 0 && err == nil {
-		cut := unmatte(draw(cuts, ui.RGB(0, 0, 0)), draw(cuts, ui.RGB(255, 255, 255)))
-		for i := range alpha.Pix {
-			alpha.Pix[i] = uint8(int(alpha.Pix[i]) * (255 - int(cut.Pix[i*4+3])) / 255)
-		}
-	}
+	img := unmatte(draw(ui.RGB(0, 0, 0)), draw(ui.RGB(255, 255, 255)))
 
 	// Crop to the visible shape before fitting it into the menu bar.
 	b := image.Rectangle{}
 	for y := 0; y < logoSize; y++ {
 		for x := 0; x < logoSize; x++ {
-			if alpha.AlphaAt(x, y).A > 24 {
+			if img.NRGBAAt(x, y).A > 24 {
 				b = b.Union(image.Rect(x, y, x+1, y+1))
 			}
 		}
 	}
 	if b.Empty() {
-		return nil
+		panic("empty Lumilo spark")
 	}
 	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
 	for y := 0; y < b.Dy(); y++ {
 		for x := 0; x < b.Dx(); x++ {
-			out.SetNRGBA(x, y, color.NRGBA{A: alpha.AlphaAt(b.Min.X+x, b.Min.Y+y).A})
+			out.SetNRGBA(x, y, color.NRGBA{A: img.NRGBAAt(b.Min.X+x, b.Min.Y+y).A})
 		}
 	}
 	return &logoMark{ui.NewBitmap(out), float32(b.Dx()) / float32(b.Dy())}
-}
+})
 
 // The badge in the logo's bottom right corner, in points: a disc with the
 // state's glyph cut out of it, and a gap cut out of the logo around it, as

@@ -1,5 +1,4 @@
-// Package trayicon draws the active engine’s logo in the menu bar,
-// falling back to Lumilo’s spark.
+// Package trayicon draws Lumilo’s spark in the menu bar.
 //
 // The icon is a template image: black with alpha, so macOS tints it for
 // the menu bar's appearance, for a selected item and for Increase
@@ -20,8 +19,6 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo/ui"
-
-	"github.com/kotuke/lumilo/internal/engine"
 )
 
 // Sizes in points (menu-bar icons are 18 pt tall).
@@ -51,22 +48,15 @@ type Icon struct {
 	Mark Mark
 	// Faded dims the mark while the engine is idle or loading.
 	Faded bool
-	// Engine names the engine whose logo (SetLogo) is the mark; empty, or
-	// a logo that cannot be read, draws Lumilo's spark.
-	Engine string
 	// Dim controls the breathing animation, in percent.
 	Dim uint8
 }
 
 // The silhouette of the app icon, without its background, glow or
-// gradients. Use the same badges as the engine logos.
+// gradients.
 //
 //go:embed spark.svg
 var sparkSVG []byte
-
-var fallbackLogo = sync.OnceValue(func() *logoMark {
-	return logoMask(engine.Logo{Kind: engine.LogoSVG, Light: sparkSVG})
-})
 
 // cache keeps encoded icons by content, so the same state is drawn once.
 var cache = struct {
@@ -124,19 +114,15 @@ func encode(img *image.NRGBA) []byte {
 }
 
 func render(ic Icon, bg ui.Color) *image.RGBA {
-	logo := logoFor(ic.Engine)
 	opacity := 1 - float32(ic.Dim)/100
 	if ic.Faded {
 		opacity = faded
 	}
-	if logo == nil {
-		logo = fallbackLogo()
-		// Keep a still loader distinct from the stopped spark with Reduce Motion.
-		if ic.Mark == MarkLoader && ic.Faded {
-			opacity = 0.63
-		}
+	// Keep a still loader distinct from the stopped spark with Reduce Motion.
+	if ic.Mark == MarkLoader && ic.Faded {
+		opacity = 0.63
 	}
-	bm, w, h, fade := logo.image(ic.Mark, opacity)
+	bm, w, h, fade := spark().image(ic.Mark, opacity)
 	view := func(c *ui.Context) {
 		ui.Row(c).Direction(ui.LeftToRight).Fill().Background(bg).
 			AlignItems(ui.Center).PaddingX(1).Children(func() {

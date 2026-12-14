@@ -37,10 +37,13 @@ func view(p core.Phase) core.View {
 // transparent corner, and only black ink, as a template image must.
 func TestEveryState(t *testing.T) {
 	dir := os.Getenv("LUMILO_ICON_DIR")
-	for _, name := range []string{"Splash", "llama.cpp"} {
+	for name, logo := range map[string]engine.Logo{"Splash": splash.New().Info().Logo, "llama.cpp": llamacpp.New().Info().Logo} {
 		for _, p := range phases {
 			v := view(p)
-			v.Engine = name
+			v.Engine, v.Logo = name, logo
+			if For(v) != For(core.View{Phase: p}) {
+				t.Errorf("%s phase %d: engine changed the spark", name, p)
+			}
 			data := PNG(For(v))
 			img, err := png.Decode(bytes.NewReader(data))
 			if err != nil {
@@ -84,30 +87,30 @@ func TestStates(t *testing.T) {
 		}
 	}
 	v := view(core.PhaseReady)
-	want("ready", For(v), Icon{Mark: MarkSpark, Engine: "Splash"})
-	want("external", For(view(core.PhaseExternal)), Icon{Mark: MarkSpark, Engine: "Splash"})
+	want("ready", For(v), Icon{Mark: MarkSpark})
+	want("external", For(view(core.PhaseExternal)), Icon{Mark: MarkSpark})
 	g := view(core.PhaseGenerating)
-	want("generating", For(g), Icon{Mark: MarkSpark, Engine: "Splash"})
+	want("generating", For(g), Icon{Mark: MarkSpark})
 	g.Speed.Current = 0
-	want("generating without speed", For(g), Icon{Mark: MarkSpark, Engine: "Splash"})
-	want("loading", For(view(core.PhaseLoading)), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
-	want("error", For(view(core.PhaseError)), Icon{Mark: MarkAlert, Engine: "Splash"})
-	want("unresponsive", For(view(core.PhaseUnresponsive)), Icon{Mark: MarkAlert, Engine: "Splash"})
+	want("generating without speed", For(g), Icon{Mark: MarkSpark})
+	want("loading", For(view(core.PhaseLoading)), Icon{Mark: MarkLoader, Faded: true})
+	want("error", For(view(core.PhaseError)), Icon{Mark: MarkAlert})
+	want("unresponsive", For(view(core.PhaseUnresponsive)), Icon{Mark: MarkAlert})
 	// Weights on their way back look like loading, not like ready or released.
-	want("restoring", For(view(core.PhaseRestoring)), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
+	want("restoring", For(view(core.PhaseRestoring)), Icon{Mark: MarkLoader, Faded: true})
 	if got, want := ToolTip(view(core.PhaseRestoring), "en"), ToolTip(view(core.PhaseLoading), "en"); got != want {
 		t.Errorf("restoring tooltip %q, loading %q", got, want)
 	}
-	want("released", For(view(core.PhaseReleased)), Icon{Mark: MarkPause, Faded: true, Engine: "Splash"})
-	want("stopped", For(view(core.PhaseStopped)), Icon{Mark: MarkSpark, Engine: "Splash", Faded: true})
-	want("no brew", For(view(core.PhaseNoInstaller)), Icon{Mark: MarkDownload, Faded: true, Engine: "Splash"})
+	want("released", For(view(core.PhaseReleased)), Icon{Mark: MarkPause, Faded: true})
+	want("stopped", For(view(core.PhaseStopped)), Icon{Mark: MarkSpark, Faded: true})
+	want("no brew", For(view(core.PhaseNoInstaller)), Icon{Mark: MarkDownload, Faded: true})
 	// A running update overrides any state.
 	u := view(core.PhaseReady)
 	u.Update = core.UpdateUpdating
-	want("updating", For(u), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
+	want("updating", For(u), Icon{Mark: MarkLoader, Faded: true})
 	// An available update changes nothing.
 	u.Update = core.UpdateAvailable
-	want("update available", For(u), Icon{Mark: MarkSpark, Engine: "Splash"})
+	want("update available", For(u), Icon{Mark: MarkSpark})
 }
 
 // Changing metrics must leave the icon and the tooltip alone.
@@ -214,84 +217,40 @@ func TestMarkCentred(t *testing.T) {
 	}
 }
 
-// With an engine's logo every state still has its own look, the badges
-// widen the icon, and the icon stays a template image.
-func TestLogoStates(t *testing.T) {
-	SetLogo("Square", engine.Logo{Kind: engine.LogoSVG,
-		Light: []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/></svg>`)})
-	seen := map[string]core.Phase{}
-	plain := 0
-	for _, p := range []core.Phase{core.PhaseReady, core.PhaseStopped, core.PhaseReleased, core.PhaseError, core.PhaseNotInstalled} {
-		ic := For(view(p))
-		ic.Engine = "Square"
-		img, err := png.Decode(bytes.NewReader(PNG(ic)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !blackOnly(img) {
-			t.Errorf("phase %d: not a template image", p)
-		}
-		if prev, ok := seen[string(PNG(ic))]; ok {
-			t.Errorf("phase %d looks like phase %d", p, prev)
-		}
-		seen[string(PNG(ic))] = p
-		if p == core.PhaseReady {
-			plain = img.Bounds().Dx()
-		} else if ic.Mark != MarkSpark && img.Bounds().Dx() <= plain {
-			t.Errorf("phase %d: a badge must widen the icon", p)
-		}
-	}
-	l := For(view(core.PhaseLoading))
-	l.Engine = "Square"
-	if bytes.Equal(PNG(Frame(l, 0)), PNG(l)) {
-		t.Error("a pulsing logo must start from full")
-	}
-}
-
 // A pulsing logo keeps its place: every frame of the loading pulse and the
 // full logo of Ready cover the same pixels, so the icon does not jump when
 // the pulse comes back to full.
 func TestLogoPulseKeepsPlace(t *testing.T) {
-	for name, l := range map[string]engine.Logo{
-		"Splash": splash.New().Info().Logo, "llama.cpp": llamacpp.New().Info().Logo,
-	} {
-		key := "pulse-" + name
-		SetLogo(key, l)
-		ink := func(ic Icon) image.Rectangle {
-			img, err := png.Decode(bytes.NewReader(PNG(ic)))
-			if err != nil {
-				t.Fatal(err)
-			}
-			r := image.Rectangle{}
-			b := img.Bounds()
-			for y := b.Min.Y; y < b.Max.Y; y++ {
-				for x := b.Min.X; x < b.Max.X; x++ {
-					if _, _, _, a := img.At(x, y).RGBA(); a > 0x0800 {
-						r = r.Union(image.Rect(x, y, x+1, y+1))
-					}
+	ink := func(ic Icon) image.Rectangle {
+		img, err := png.Decode(bytes.NewReader(PNG(ic)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := image.Rectangle{}
+		b := img.Bounds()
+		for y := b.Min.Y; y < b.Max.Y; y++ {
+			for x := b.Min.X; x < b.Max.X; x++ {
+				if _, _, _, a := img.At(x, y).RGBA(); a > 0x0800 {
+					r = r.Union(image.Rect(x, y, x+1, y+1))
 				}
 			}
-			return r
 		}
-		want := ink(Icon{Engine: key})
-		loading := Icon{Engine: key, Mark: MarkLoader, Faded: true}
-		if got := ink(loading); got != want {
-			t.Errorf("%s still loading: ink %v, ready %v", name, got, want)
-		}
-		for i := range BreathSteps {
-			if got := ink(Frame(loading, i)); got != want {
-				t.Errorf("%s pulse frame %d: ink %v, ready %v", name, i, got, want)
-			}
+		return r
+	}
+	want := ink(Icon{})
+	loading := Icon{Mark: MarkLoader, Faded: true}
+	if got := ink(loading); got != want {
+		t.Errorf("still loading: ink %v, ready %v", got, want)
+	}
+	for i := range BreathSteps {
+		if got := ink(Frame(loading, i)); got != want {
+			t.Errorf("pulse frame %d: ink %v, ready %v", i, got, want)
 		}
 	}
 }
 
-func TestFallbackSpark(t *testing.T) {
-	SetLogo("broken", engine.Logo{Kind: engine.LogoSVG, Light: []byte("invalid")})
+func TestSpark(t *testing.T) {
 	plain := PNG(Icon{})
-	if !bytes.Equal(plain, PNG(Icon{Engine: "broken"})) {
-		t.Fatal("unreadable logo did not fall back to Lumilo")
-	}
 	img, err := png.Decode(bytes.NewReader(plain))
 	if err != nil {
 		t.Fatal(err)
