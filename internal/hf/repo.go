@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/lumilo/internal/safetensors"
 )
 
 // Rules are what the caller's engine loads of a repository's quantizations.
@@ -24,6 +25,10 @@ type Rules struct {
 	// MLX, when set, are the MLX quantizations the engine loads; an MLX
 	// checkpoint without one (unquantized) is refused.
 	MLX *MLXRules
+	// SharedTables: a root split GGUF that lacks only its last part takes
+	// the repository's shared PLE n-gram table as that part (Splash;
+	// Variant.Table).
+	SharedTables bool
 }
 
 // MLXRules are the MLX quantizations an engine loads: "affine" (the mode
@@ -45,8 +50,11 @@ type RepoInfo struct {
 	// them; Refused counts the ones left out by Rules.RefuseGGUF.
 	Variants []Variant
 	Refused  int
-	// Weights is the size of the safetensors checkpoint (MLX).
+	// Weights is the size of the safetensors checkpoint (MLX); Table is
+	// the part of it that is a PLE n-gram table (safetensors.PLETable),
+	// which an engine may stream from the SSD.
 	Weights int64
+	Table   int64
 	// Vision is the size of the vision projector an engine would load
 	// (the BF16 or F16 mmproj, else the first); 0 when there is none.
 	Vision int64
@@ -98,8 +106,13 @@ func (c *Client) tree(ctx context.Context, repo string) ([]File, error) {
 
 // headerBytes is how much of a GGUF Repo reads for its header: the
 // architecture's keys come before the tokenizer's, within the first few
-// kilobytes of every file seen (OrcaCyber-Nano: 3 KB).
-const headerBytes = 512 << 10
+// kilobytes of most files (OrcaCyber-Nano: 3 KB). Where block_count comes
+// after the tokenizer (ISTA-DASLab's Qwen4-35B-A3B: its keys end at 10.9
+// MB), Header reads again up to lateHeaderBytes.
+const (
+	headerBytes     = 512 << 10
+	lateHeaderBytes = 32 << 20
+)
 
 // fileURL is the download address of a repository file.
 func (c *Client) fileURL(repo, file string) string {
@@ -111,27 +124,109 @@ func (c *Client) fileURL(repo, file string) string {
 	return c.base() + "/" + url.PathEscape(owner) + "/" + url.PathEscape(name) + "/resolve/main/" + strings.Join(parts, "/")
 }
 
-// Header reads the GGUF header of a repository file with one ranged
-// request.
+// Header reads the GGUF header of a repository file with a ranged request,
+// and with a longer one when the first ends before block_count of a text
+// model (gguf.Read reads on past the tokenizer for it).
 func (c *Client) Header(ctx context.Context, repo, file string) (gguf.Meta, error) {
+	meta, err := c.headerUpTo(ctx, repo, file, headerBytes)
+	if err == nil && meta.Blocks == 0 && meta.Arch != "" && !gguf.NonTextArchs[meta.Arch] {
+		if late, err := c.headerUpTo(ctx, repo, file, lateHeaderBytes); err == nil {
+			return late, nil
+		}
+	}
+	return meta, err
+}
+
+// headerUpTo reads the header from the first n bytes of file.
+func (c *Client) headerUpTo(ctx context.Context, repo, file string, n int64) (gguf.Meta, error) {
+	body, err := c.ranged(ctx, repo, file, 0, n)
+	if err != nil {
+		return gguf.Meta{}, err
+	}
+	defer body.Close()
+	return gguf.Read(io.LimitReader(body, n))
+}
+
+// ranged asks for n bytes of file from offset from.
+func (c *Client) ranged(ctx context.Context, repo, file string, from, n int64) (io.ReadCloser, error) {
 	hc := c.HTTP
 	if hc == nil {
 		hc = defaultHTTP
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.fileURL(repo, file), nil)
 	if err != nil {
-		return gguf.Meta{}, err
+		return nil, err
 	}
-	req.Header.Set("Range", fmt.Sprintf("bytes=0-%d", headerBytes-1))
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", from, from+n-1))
 	resp, err := hc.Do(req)
 	if err != nil {
-		return gguf.Meta{}, err
+		return nil, err
 	}
-	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
-		return gguf.Meta{}, fmt.Errorf("hf: %s: %s", resp.Status, file)
+		resp.Body.Close()
+		return nil, fmt.Errorf("hf: %s: %s", resp.Status, file)
 	}
-	return gguf.Read(io.LimitReader(resp.Body, headerBytes))
+	return resp.Body, nil
+}
+
+// pleTable is what the PLE n-gram table (safetensors.PLETable) of an MLX
+// checkpoint takes: the shards model.safetensors.index.json names for its
+// tensors, measured by their headers (three of seven, 40 KB each, for
+// unsloth's Qwen4-35B-A3B-MLX-4bit: 11,520,258,048 bytes).
+func (c *Client) pleTable(ctx context.Context, repo string) (int64, error) {
+	body, err := c.get(ctx, c.fileURL(repo, "model.safetensors.index.json"))
+	if err != nil {
+		return 0, err
+	}
+	var idx struct {
+		Map map[string]string `json:"weight_map"`
+	}
+	if err := json.Unmarshal(body, &idx); err != nil {
+		return 0, err
+	}
+	shards := map[string]bool{}
+	for name, shard := range idx.Map {
+		if strings.Contains(name, safetensors.PLETable) && !strings.Contains(shard, "/") {
+			shards[shard] = true
+		}
+	}
+	var total int64
+	for shard := range shards {
+		n, err := c.tensorBytes(ctx, repo, shard)
+		if err != nil {
+			return 0, err
+		}
+		total += n
+	}
+	return total, nil
+}
+
+// tensorBytes reads the header of a safetensors shard and measures its
+// PLE table tensors.
+func (c *Client) tensorBytes(ctx context.Context, repo, shard string) (int64, error) {
+	body, err := c.ranged(ctx, repo, shard, 0, 8)
+	if err != nil {
+		return 0, err
+	}
+	var first [8]byte
+	_, err = io.ReadFull(body, first[:])
+	body.Close()
+	if err != nil {
+		return 0, err
+	}
+	n, err := safetensors.HeaderLen(first[:])
+	if err != nil {
+		return 0, err
+	}
+	if body, err = c.ranged(ctx, repo, shard, 8, n); err != nil {
+		return 0, err
+	}
+	defer body.Close()
+	header, err := io.ReadAll(io.LimitReader(body, n))
+	if err != nil {
+		return 0, err
+	}
+	return safetensors.Bytes(header, safetensors.PLETable)
 }
 
 // Repo looks at a repository for the "Add model…" field: the variants of
@@ -144,7 +239,7 @@ func (c *Client) Repo(ctx context.Context, repo string, rules Rules) (RepoInfo, 
 	if err != nil {
 		return info, err
 	}
-	all := ParseVariants(repo, files)
+	all := parseVariants(repo, files, "", rules.SharedTables)
 	if len(all) == 0 {
 		return c.checkpoint(ctx, info, files, rules)
 	}
@@ -158,7 +253,7 @@ func (c *Client) Repo(ctx context.Context, repo string, rules Rules) (RepoInfo, 
 			info.Context, info.KVElements, info.NextN = meta.Context, meta.KVElements(), meta.NextN
 			if len(all) == 1 && all[0].Parts == 1 {
 				all[0].Tag = tagOfLone(repo, first, meta.DisplayName(), all[0].Tag)
-			} else if named := parseVariants(repo, files, meta.DisplayName()); len(named) == len(all) {
+			} else if named := parseVariants(repo, files, meta.DisplayName(), rules.SharedTables); len(named) == len(all) {
 				all = named
 			}
 		}
@@ -255,6 +350,13 @@ func (c *Client) checkpoint(ctx context.Context, info RepoInfo, files []File, ru
 	if rules.MLX != nil {
 		info.Unsupported = !rules.MLX.allows(cfg)
 	}
+	if cfg.PLE && slices.ContainsFunc(files, func(f File) bool { return f.Path == "model.safetensors.index.json" }) {
+		// Without the table's size the model counts whole: an answer
+		// that errs high.
+		if n, err := c.pleTable(ctx, info.ID); err == nil && n < info.Weights {
+			info.Table = n
+		}
+	}
 	return info, nil
 }
 
@@ -269,6 +371,9 @@ type Config struct {
 	Mode  string
 	Bits  int
 	Group int
+	// PLE: the model has per-layer n-gram embeddings (ngram_size in its
+	// text config: Qwen4-35B-A3B), a table an engine may stream.
+	PLE bool
 }
 
 // ParseConfig reads a Transformers or MLX config.json: the text model's
@@ -285,6 +390,7 @@ func ParseConfig(data []byte) Config {
 		Hidden   int      `json:"hidden_size"`
 		Interval int      `json:"full_attention_interval"`
 		Types    []string `json:"layer_types"`
+		NGram    int      `json:"ngram_size"`
 	}
 	type quant struct {
 		Group  int    `json:"group_size"`
@@ -306,7 +412,7 @@ func ParseConfig(data []byte) Config {
 	if c.Text != nil {
 		t = *c.Text
 	}
-	out.Context = t.Max
+	out.Context, out.PLE = t.Max, t.NGram > 0
 	dim := t.HeadDim
 	if dim == 0 && t.Heads > 0 {
 		dim = t.Hidden / t.Heads

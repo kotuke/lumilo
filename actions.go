@@ -160,7 +160,7 @@ func (a *app) SearchModels(text string) {
 // the GGUF variants it runs, or whether it runs an MLX checkpoint.
 func (a *app) ModelVariants(repo string) {
 	spec := a.sup.ModelSearch()
-	rules := hf.Rules{RefuseGGUF: spec.RefuseGGUF}
+	rules := hf.Rules{RefuseGGUF: spec.RefuseGGUF, SharedTables: spec.SharedTables}
 	if q := spec.MLX; q != nil {
 		rules.MLX = &hf.MLXRules{Bits: q.Bits, Groups: q.Groups, Modes: q.Modes}
 	}

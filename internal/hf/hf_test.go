@@ -367,7 +367,7 @@ func TestParseVariants(t *testing.T) {
 				f("Q8_0/Ling-3.0-flash-Q8_0-00003-of-00003.gguf", 40),
 				f("README.md", 1),
 			},
-			want: []Variant{{"Q4_K_M", 77, 2}, {"Q8_0", 120, 3}},
+			want: []Variant{{"Q4_K_M", 77, 2, 0}, {"Q8_0", 120, 3, 0}},
 		},
 		{
 			name: "an incomplete split is not offered",
@@ -376,13 +376,13 @@ func TestParseVariants(t *testing.T) {
 				f("r-Q4_K_M.gguf", 4),
 				f("r-Q8_0-00001-of-00002.gguf", 8),
 			},
-			want: []Variant{{"Q4_K_M", 4, 1}},
+			want: []Variant{{"Q4_K_M", 4, 1, 0}},
 		},
 		{
 			name:  "one GGUF: the words after the repository's name",
 			repo:  "ggml-org/Qwen3-0.6B-GGUF",
 			files: []File{f("Qwen3-0.6B-Q8_0.gguf", 600), f("mmproj-Qwen3-0.6B-f16.gguf", 9)},
-			want:  []Variant{{"Q8_0", 600, 1}},
+			want:  []Variant{{"Q8_0", 600, 1, 0}},
 		},
 		{
 			name:  "one GGUF named alone has no tag",
@@ -394,19 +394,19 @@ func TestParseVariants(t *testing.T) {
 			name:  "quantization after a dot, as TheBloke names it",
 			repo:  "TheBloke/Llama-2-7B-Chat-GGUF",
 			files: []File{f("llama-2-7b-chat.Q4_K_M.gguf", 4), f("llama-2-7b-chat.Q5_K_M.gguf", 5), f("llama-2-7b-chat.Q2_K.gguf", 2)},
-			want:  []Variant{{"Q4_K_M", 4, 1}, {"Q2_K", 2, 1}, {"Q5_K_M", 5, 1}},
+			want:  []Variant{{"Q4_K_M", 4, 1, 0}, {"Q2_K", 2, 1, 0}, {"Q5_K_M", 5, 1, 0}},
 		},
 		{
 			name:  "a name that is the start of the others keeps all its words",
 			repo:  "o/m-GGUF",
 			files: []File{f("m.gguf", 9), f("m-Q8_0.gguf", 8)},
-			want:  []Variant{{"m-Q8_0", 8, 1}, {"m", 9, 1}},
+			want:  []Variant{{"m-Q8_0", 8, 1, 0}, {"m", 9, 1, 0}},
 		},
 		{
 			name:  "folders other than splits, and deep ones, are not variants",
 			repo:  "o/m-GGUF",
 			files: []File{f("m-Q4_K_M.gguf", 4), f("old/m-Q5_K_M.gguf", 5), f("a/b/m-Q6_K-00001-of-00001.gguf", 6), f("m-Q8_0.gguf", 8)},
-			want:  []Variant{{"Q4_K_M", 4, 1}, {"Q8_0", 8, 1}},
+			want:  []Variant{{"Q4_K_M", 4, 1, 0}, {"Q8_0", 8, 1, 0}},
 		},
 		{name: "no GGUF", repo: "o/m", files: []File{f("model.safetensors", 1), f("config.json", 1)}, want: nil},
 	}

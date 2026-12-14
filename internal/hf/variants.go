@@ -18,6 +18,10 @@ type Variant struct {
 	Tag   string // e.g. "UD-Q4_K_M"
 	Bytes int64  // all the files of the variant
 	Parts int    // 1, or the number of parts of a split GGUF
+	// Table is the part of Bytes that is the repository's shared PLE
+	// n-gram table, which the split takes as its last part
+	// (Rules.SharedTables); 0 = none.
+	Table int64
 }
 
 // File is a file of a repository.
@@ -51,15 +55,53 @@ var splitRe = regexp.MustCompile(`^(.*)-(\d{5})-of-(\d{5})$`)
 // ("Qwen3.8-27B-UD-Q4_K_M" among "Qwen3.8-27B-…" is "UD-Q4_K_M"); a lone GGUF
 // has the words of its name after the repository's name. The 4-bit ones come
 // first, Q4_K_M before the rest, then by size.
-func ParseVariants(repo string, files []File) []Variant { return parseVariants(repo, files, "") }
+func ParseVariants(repo string, files []File) []Variant { return parseVariants(repo, files, "", false) }
+
+// tablesDir is the folder of the n-gram tables a repository stores once for
+// all of its root split GGUFs, each one's last part, as ISTA-DASLab
+// publishes Qwen4-35B-A3B (MODEL-VARIANT-00001-of-00002.gguf at the root,
+// the table in BF16 and Q8_0 in ngram/). Splash takes it so
+// (install/upstream.py SHARED_TABLES, root_targets, Splash 1.8.1).
+const tablesDir = "ngram/"
+
+// sharedTable is the table a root split GGUF that lacks only its last part
+// takes (install/upstream.py shared_table): the only GGUF of tablesDir,
+// else its only BF16 one, else its only Q8_0 one; ok is false for none.
+func sharedTable(files []File) (File, bool) {
+	var tables []File
+	for _, f := range files {
+		rest, in := strings.CutPrefix(f.Path, tablesDir)
+		if in && !strings.Contains(rest, "/") && strings.HasSuffix(strings.ToLower(rest), ".gguf") {
+			tables = append(tables, f)
+		}
+	}
+	if len(tables) == 1 {
+		return tables[0], true
+	}
+	for _, kind := range []string{"BF16", "Q8_0"} {
+		var typed []File
+		for _, t := range tables {
+			stem := gguf.Stem(path.Base(t.Path))
+			if strings.EqualFold(stem[strings.LastIndexByte(stem, '-')+1:], kind) {
+				typed = append(typed, t)
+			}
+		}
+		if len(typed) == 1 {
+			return typed[0], true
+		}
+	}
+	return File{}, false
+}
 
 // parseVariants is ParseVariants for a model whose general.name, spelled
 // with dashes, is model: when every file name starts with it, the tags keep
 // the words after it, even those the names share ("Mix-13G" and
 // "Mix-15.7G" for OrcaCyber-Nano-1.0-AI-Defense-Mix-*.gguf, not "13G" and
 // "15.7G"). Splash takes either: "owner/repo:VARIANT" picks the only GGUF
-// whose name ends in -VARIANT (install/upstream.py select_gguf).
-func parseVariants(repo string, files []File, model string) []Variant {
+// whose name ends in -VARIANT (install/upstream.py select_gguf). With
+// shared, a root split GGUF that lacks only its last part takes the
+// repository's shared table as that part (sharedTable).
+func parseVariants(repo string, files []File, model string, shared bool) []Variant {
 	type group struct {
 		stem   string // the name without .gguf and the split suffix
 		bytes  int64
@@ -103,13 +145,22 @@ func parseVariants(repo string, files []File, model string) []Variant {
 		g.parts++
 	}
 
+	table, hasTable := sharedTable(files)
 	var names []string
 	var done []*group
+	tabled := map[*group]bool{}
 	for _, k := range order {
-		if g := groups[k]; g.parts == g.total {
-			names = append(names, g.stem)
-			done = append(done, g)
+		g := groups[k]
+		switch {
+		case g.parts == g.total:
+		case shared && hasTable && g.isRoot && g.total > 1 && g.parts == g.total-1 && !g.seen[g.total]:
+			g.bytes += table.Size
+			tabled[g] = true
+		default:
+			continue
 		}
+		names = append(names, g.stem)
+		done = append(done, g)
 	}
 	tags := tagsOf(repo, names, model)
 	var out []Variant
@@ -122,7 +173,11 @@ func parseVariants(repo string, files []File, model string) []Variant {
 			continue
 		}
 		seen[strings.ToLower(tag)] = true
-		out = append(out, Variant{Tag: tag, Bytes: g.bytes, Parts: g.total})
+		v := Variant{Tag: tag, Bytes: g.bytes, Parts: g.total}
+		if tabled[g] {
+			v.Table = table.Size
+		}
+		out = append(out, v)
 	}
 	slices.SortStableFunc(out, func(a, b Variant) int {
 		if ra, rb := rank(a.Tag), rank(b.Tag); ra != rb {
