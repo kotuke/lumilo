@@ -329,7 +329,9 @@ request: the strings are in `locales/<language>.json`.
 | `locales`, `internal/format` | Message catalogs and locale-aware number formatting |
 
 The app icon is `AppIcon.icon`, an Icon Composer document (`macos.icon`
-in `mygo.json`). `mygo build` compiles it with Xcode 26 or later. Earlier
+in `mygo.json`). The same glass shape appears in white on cornflower blue
+in light mode and in pale blue on graphite in dark mode.
+`mygo build` compiles it with Xcode 26 or later. Earlier
 versions could set another icon in Finder metadata at the bundle root;
 `internal/appicon` clears it once at launch when the settings still name
 one (`app_icon`).
