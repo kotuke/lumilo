@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"os"
 	"testing"
 )
 
@@ -163,5 +164,84 @@ func TestTagAndSidecar(t *testing.T) {
 	}
 	if RepoBase("unsloth/Qwen3.8-27B-GGUF") != "Qwen3.8-27B" {
 		t.Error("RepoBase")
+	}
+}
+
+// ISTA-DASLab's Qwen4-35B-A3B GGUFs write block_count, the MTP layer and
+// recurrent_layers after the tokenizer: Read goes on for them, and a stream
+// cut inside the tokenizer still gives what came before.
+func TestReadPastTokenizer(t *testing.T) {
+	recurrent := make([]bool, 41)
+	for i := range recurrent {
+		recurrent[i] = i%4 != 3 && i != 40
+	}
+	data := header([]kv{
+		{"general.architecture", "qwen4exp"},
+		{"qwen4exp.context_length", uint32(1 << 20)},
+		{"qwen4exp.attention.head_count", uint32(16)},
+		{"qwen4exp.attention.head_count_kv", uint32(2)},
+		{"qwen4exp.attention.key_length", uint32(256)},
+		{"qwen4exp.attention.value_length", uint32(256)},
+		{"qwen4exp.full_attention_interval", uint32(4)},
+		{"tokenizer.ggml.tokens", []string{"a", "b", "c"}},
+		{"qwen4exp.block_count", uint32(41)},
+		{"qwen4exp.nextn_predict_layers", uint32(1)},
+		{"qwen4exp.attention.recurrent_layers", recurrent},
+	})
+	m, err := Read(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 10 attention layers of the 40 loaded × 2 heads × (256 + 256), as
+	// Splash 1.8.1's memory_plan says (attention_layers 10).
+	if m.Blocks != 41 || m.NextN != 1 || m.AttentionLayers() != 10 || m.KVElements() != 10240 {
+		t.Errorf("meta %+v: %d layers, %d elements", m, m.AttentionLayers(), m.KVElements())
+	}
+	cut, err := Read(bytes.NewReader(data[:bytes.Index(data, []byte("tokenizer."))+30]))
+	if err != nil || cut.Context != 1<<20 || cut.Blocks != 0 {
+		t.Errorf("cut: %+v, %v", cut, err)
+	}
+	// With block_count before the tokenizer, the read stops there.
+	early := header([]kv{{"general.architecture", "qwen35"}, {"qwen35.block_count", uint32(65)},
+		{"tokenizer.ggml.tokens", []string{"a"}}, {"qwen35.context_length", uint32(9)}})
+	if m, err := Read(bytes.NewReader(early)); err != nil || m.Blocks != 65 || m.Context != 0 {
+		t.Errorf("early: %+v, %v", m, err)
+	}
+}
+
+// TensorBytes measures a tensor between its offset and the next one's, or
+// the end of the file, past the aligned start of the data.
+func TestTensorBytes(t *testing.T) {
+	var b bytes.Buffer
+	le := func(v any) { _ = binary.Write(&b, binary.LittleEndian, v) }
+	str := func(s string) { le(uint64(len(s))); b.WriteString(s) }
+	b.WriteString("GGUF")
+	le(uint32(3))
+	le(uint64(2))
+	le(uint64(1))
+	str("general.alignment")
+	le(uint32(typeUint32))
+	le(uint32(64))
+	for _, tn := range []struct {
+		name string
+		off  uint64
+	}{{"per_layer_token_embd.weight", 128}, {"output.weight", 0}} {
+		str(tn.name)
+		le(uint32(2))
+		le(uint64(4))
+		le(uint64(8))
+		le(uint32(30))
+		le(tn.off)
+	}
+	data := (b.Len() + 63) / 64 * 64
+	b.Write(make([]byte, data-b.Len()+128+300))
+	path := t.TempDir() + "/m.gguf"
+	if err := os.WriteFile(path, b.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]int64{"per_layer_token_embd.weight": 300, "output.weight": 128, "none": 0} {
+		if n, err := TensorBytes(path, name); err != nil || n != want {
+			t.Errorf("%s: %d, %v; want %d", name, n, err, want)
+		}
 	}
 }

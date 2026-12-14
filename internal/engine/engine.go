@@ -235,6 +235,10 @@ type Model struct {
 	Owner     string // e.g. "orcarouter"
 	Variant   string // e.g. "Mix-15.7G"; may be ""
 	SizeBytes int64  // size on disk; 0 when unknown
+	// StreamedBytes is the part of SizeBytes the engine leaves on the SSD
+	// and reads as it needs it instead of loading: Splash's PLE n-gram
+	// table (Qwen4-35B-A3B: 41 GB in BF16 of a 56.5 GB model). 0 = none.
+	StreamedBytes int64
 	// ContextLength is the model's native context window in tokens (the
 	// one it was trained for); 0 when unknown.
 	ContextLength int

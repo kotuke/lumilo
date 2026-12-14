@@ -93,8 +93,9 @@ var logo = func() engine.Logo {
 }()
 
 // maxContext is the largest --max-context (serve_options.py
-// MAX_YARN_CONTEXT_TOKENS, "up to 1010000" in "splash serve --help").
-const maxContext = 1_010_000
+// MAX_CONTEXT_TOKENS of Splash 1.8.1, "at most 1048576" in "splash serve
+// --help"): 1024K, Qwen4-35B-A3B's native window.
+const maxContext = 1 << 20
 
 // caps: Splash has a chat page (ChatURL), releases weights on request
 // (POST /v1/memory/release, see probe.go), checks the Host header against
@@ -108,7 +109,9 @@ const maxContext = 1_010_000
 // (19,993,572,224 - 15,598,206,976 - 1,266,647,040 - 930,250,752 =
 // 2,198,467,456: batch state, prefill and decode buffers, pipelines, the
 // runtime's own reserve); the memory plan serves a shorter context when the
-// native one does not fit.
+// native one does not fit. A PLE n-gram table streams from the SSD through a
+// row cache: streamed_table_bytes 624,721,920 for ISTA-DASLab's
+// Qwen4-35B-A3B IQ3_XXS with its BF16 table (Splash 1.8.1, 48 GB Mac).
 func caps() engine.Caps {
 	// VisionNeedsProjector: a GGUF repository of a vision family without a
 	// BF16, F32 or F16 mmproj is refused unless --language-only
@@ -118,7 +121,7 @@ func caps() engine.Caps {
 		Memory: engine.MemoryCaps{KVBytesPerElement: 1 + 4.0/256, Reserve: 2_200_000_000, ShrinksContext: true,
 			// The DFlash2 draft of a model to download, before its family
 			// is known: Qwen3.8-27B's takes 1.27 GB (draft_weights_bytes).
-			DefaultDraft: 1_300_000_000}}
+			DefaultDraft: 1_300_000_000, StreamCache: 625_000_000}}
 }
 
 // ChatURL is the web UI at the root: we never pass --no-webui.

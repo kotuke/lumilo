@@ -17,6 +17,11 @@ type MemoryCaps struct {
 	// size is not known yet (a model still to download, whose Features say
 	// DraftsUnknown); 0 = no such draft. Estimate counts it.
 	DefaultDraft int64
+	// StreamCache is what the engine keeps in memory of a table it streams
+	// from the SSD (Model.StreamedBytes): Splash's PLE row cache, at most
+	// the rows a 128K-token prompt stages ("splash serve --help",
+	// --ple-memory auto). 0 = the engine streams nothing.
+	StreamCache int64
 	// Share is the part of the computer's memory the engine keeps within
 	// when it reports no budget of its own (Snapshot.MemoryLimit); 0 = the
 	// default, three quarters (Budget).
@@ -30,7 +35,7 @@ const MinFitContext = 32 * 1024
 
 // Need is what a model takes in memory, by part.
 type Need struct {
-	Weights int64 // the model's own weights (Model.SizeBytes)
+	Weights int64 // the model's own weights (Model.SizeBytes) as loaded
 	Vision  int64 // the vision projector, when loaded
 	Draft   int64 // the speculative decoding draft, when one runs
 	KV      int64 // the KV cache for Context tokens
@@ -52,7 +57,8 @@ func ActiveDraft(m Model, draft string) *Draft {
 	return nil
 }
 
-// Estimate is what m takes with the options of cfg: its weights, its vision
+// Estimate is what m takes with the options of cfg: its weights (of a table
+// the engine streams, only its cache), its vision
 // projector unless NoVision, its draft (the engine's default one when the
 // drafts are not known yet), the KV cache of the context
 // (ContextTokens, else the native window) and the engine's reserve.
@@ -64,6 +70,9 @@ func ActiveDraft(m Model, draft string) *Draft {
 // kv_page_bytes / kv_page_tokens of its /status (1,064,960 / 32).
 func Estimate(m Model, cfg Config, mc MemoryCaps) Need {
 	n := Need{Weights: m.SizeBytes, Reserve: mc.Reserve, Context: cfg.ContextTokens}
+	if s := min(m.StreamedBytes, m.SizeBytes); s > 0 && mc.StreamCache > 0 {
+		n.Weights += min(s, mc.StreamCache) - s
+	}
 	if n.Context <= 0 {
 		n.Context = m.ContextLength
 	}

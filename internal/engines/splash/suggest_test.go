@@ -28,7 +28,7 @@ func TestParseModel(t *testing.T) {
 
 func TestContextArg(t *testing.T) {
 	e := New()
-	for n, want := range map[int]string{32768: "32K", 262144: "256K", 100000: "100000", 2_000_000: "1010000"} {
+	for n, want := range map[int]string{32768: "32K", 262144: "256K", 100000: "100000", 1 << 20: "1024K", 2_000_000: "1024K"} {
 		argv, _ := e.ServeCommand(engine.Config{Model: "a/b", Port: 18300, ContextTokens: n})
 		i := slices.Index(argv, "--max-context")
 		if i < 0 || argv[i+1] != want {

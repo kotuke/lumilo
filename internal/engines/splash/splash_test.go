@@ -47,7 +47,7 @@ func TestInfo(t *testing.T) {
 		!bytes.Equal(logo.Dark, logo.Light) {
 		t.Errorf("logo kind %v tile %v", logo.Kind, logo.Tile)
 	}
-	if c := info.Caps; !c.Release || !c.AllowedHosts || !c.LiveSpeed || !c.DiskCache || c.MaxContext != 1_010_000 ||
+	if c := info.Caps; !c.Release || !c.AllowedHosts || !c.LiveSpeed || !c.DiskCache || c.MaxContext != 1<<20 ||
 		c.Memory.DefaultDraft != 1_300_000_000 || !c.Memory.ShrinksContext {
 		t.Errorf("caps %+v", c)
 	}

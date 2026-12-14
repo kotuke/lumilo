@@ -110,7 +110,7 @@ func TestEstimateOrcaCyber(t *testing.T) {
 	if _, fit := engine.Judge(m, engine.Config{}, mc, pb.Hard); fit != engine.Fits {
 		t.Errorf("256K: %v", fit)
 	}
-	if _, fit := engine.Judge(m, engine.Config{ContextTokens: 1_010_000}, mc, pb.Hard); fit != engine.FitsNot {
+	if _, fit := engine.Judge(m, engine.Config{ContextTokens: 1 << 20}, mc, pb.Hard); fit != engine.FitsNot {
 		t.Errorf("1M: %v", fit)
 	}
 	if _, fit := engine.Judge(m, engine.Config{}, mc, 24e9); fit != engine.FitsShorter {
@@ -119,5 +119,68 @@ func TestEstimateOrcaCyber(t *testing.T) {
 	// Text only drops the projector; the draft cannot be turned off.
 	if n := engine.Estimate(m, engine.Config{NoVision: true, Draft: engine.DraftOff}, mc); n.Vision != 0 || n.Draft == 0 {
 		t.Errorf("no vision: %+v", n)
+	}
+}
+
+// TestEstimateQwen4 holds engine.Estimate to what Splash 1.8.1 planned for
+// ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF:IQ3_XXS on a 48 GB Mac with Auto
+// (testdata/qwen4/status.json, memory_plan): the whole 1024K window, with
+// its 41 GB PLE table streamed from the SSD through a 0.62 GB row cache.
+// Counting the table as weights, Lumilo put 256K at 70.8 GB.
+func TestEstimateQwen4(t *testing.T) {
+	data, err := os.ReadFile("testdata/qwen4/status.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var st struct {
+		Plan struct {
+			Max   int `json:"maximum_context_tokens"`
+			Model struct {
+				Layers   int   `json:"attention_layers"`
+				KVHeads  int   `json:"kv_heads"`
+				HeadDim  int   `json:"head_dimension"`
+				PageTok  int64 `json:"kv_page_tokens"`
+				PageByte int64 `json:"kv_page_bytes"`
+			} `json:"model"`
+			Budget struct {
+				Fixed    int64 `json:"fixed_runtime_bytes"`
+				Streamed int64 `json:"streamed_table_bytes"`
+				Hard     int64 `json:"hard_budget_bytes"`
+			} `json:"budget"`
+		} `json:"memory_plan"`
+	}
+	if err := json.Unmarshal(data, &st); err != nil {
+		t.Fatal(err)
+	}
+	pm, pb := st.Plan.Model, st.Plan.Budget
+	// As Models lists it: both target parts (the IQ3_XXS GGUF and the BF16
+	// table Splash links as its second part) and the header's shape
+	// (gguf.TestReadPastTokenizer).
+	m := engine.Model{
+		SizeBytes:     15_537_914_144 + 40_960_917_696,
+		StreamedBytes: 40_960_917_504,
+		ContextLength: 1 << 20,
+		KVElements:    10 * 2 * 2 * 256,
+		Features: engine.Features{Vision: true, VisionBytes: 902_822_048, Drafts: []engine.Draft{{
+			Kind: engine.DraftDFlash, Name: "incoai/Qwen4-35B-A3B-DFlash2", ID: "incoai/Qwen4-35B-A3B-DFlash2",
+			SizeBytes: draftMemory(790_326_328), Always: true}}},
+	}
+	mc := New().Info().Caps.Memory
+	if int64(pm.Layers*pm.KVHeads*2*pm.HeadDim) != m.KVElements || st.Plan.Max != maxContext {
+		t.Fatalf("shape %+v, context %d", pm, st.Plan.Max)
+	}
+	if d := mc.StreamCache - pb.Streamed; d < 0 || d > 1e6 {
+		t.Errorf("row cache %d, Splash %d", mc.StreamCache, pb.Streamed)
+	}
+	// Splash's page also holds the sparse attention's index keys (640 of
+	// its 11,040 bytes a token), and its weights 0.87 GB more than the
+	// GGUF: the estimate stays within 8 %.
+	need, fit := engine.Judge(m, engine.Config{}, mc, pb.Hard)
+	want := pb.Fixed + int64(st.Plan.Max)*pm.PageByte/pm.PageTok
+	if d := math.Abs(float64(need.Total()-want)) / float64(want); d > 0.08 || fit != engine.Fits {
+		t.Errorf("1024K: %.2f GB (%v), Splash %.2f GB", float64(need.Total())/1e9, fit, float64(want)/1e9)
+	}
+	if n := engine.Estimate(m, engine.Config{ContextTokens: 256 << 10}, mc).Total(); n > 25e9 {
+		t.Errorf("256K: %.2f GB", float64(n)/1e9)
 	}
 }
