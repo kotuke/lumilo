@@ -130,8 +130,25 @@ func readModel(dir, id string) (engine.Model, bool) {
 				m.KVElements = kv
 			}
 		}
+		m.StreamedBytes = pleTable(a.parts)
 	}
 	return m, true
+}
+
+// pleTable is what the PLE n-gram table (per_layer_token_embd.weight) of a
+// GGUF target takes on disk, whichever of its parts holds it: Splash streams
+// it from the SSD ("Table per_layer_token_embd.weight streams from its
+// file", its log). ISTA-DASLab's Qwen4-35B-A3B keeps it in ngram/, which
+// Splash links as the split's last part (install/upstream.py
+// SHARED_TABLES): 40,960,917,696 bytes in BF16.
+func pleTable(parts []string) int64 {
+	var n int64
+	for _, p := range parts {
+		if b, err := gguf.TensorBytes(p, "per_layer_token_embd.weight"); err == nil {
+			n += b
+		}
+	}
+	return n
 }
 
 // textOnlyLink is the selection link of id served text only ("splash
@@ -153,12 +170,13 @@ func plainLink(root, id string) string { return filepath.Join(root, filepath.Fro
 // (install/upstream.py assembly_record); "sources" names the target's and
 // the draft's repositories.
 type assembly struct {
-	target int64  // target/: the model's weights (GGUF parts or MLX shards)
-	vision int64  // vision/: the vision tower or projector; 0 = none
-	draft  int64  // draft/: the DFlash2 draft, as stored (BF16)
-	gguf   string // the first target GGUF, "" for an MLX target
-	drafts string // the draft's repository, e.g. "incoai/Qwen3.8-27B-DFlash2"
-	model  string // the model ID the assembly was installed for
+	target int64    // target/: the model's weights (GGUF parts or MLX shards)
+	vision int64    // vision/: the vision tower or projector; 0 = none
+	draft  int64    // draft/: the DFlash2 draft, as stored (BF16)
+	gguf   string   // the first target GGUF, "" for an MLX target
+	parts  []string // the target's GGUF files
+	drafts string   // the draft's repository, e.g. "incoai/Qwen3.8-27B-DFlash2"
+	model  string   // the model ID the assembly was installed for
 }
 
 // draftShrink is what Splash keeps in memory of its BF16 DFlash2 draft: it
@@ -207,8 +225,11 @@ func readAssembly(dir string) (assembly, bool) {
 				}
 			}
 			a.target += f.Bytes
-			if strings.HasSuffix(name, ".gguf") && (first == "" || name < first) {
-				first, a.gguf = name, f.Path
+			if strings.HasSuffix(name, ".gguf") {
+				a.parts = append(a.parts, f.Path)
+				if first == "" || name < first {
+					first, a.gguf = name, f.Path
+				}
 			}
 		case strings.HasPrefix(name, "vision/") && name != "vision/config.json":
 			a.vision += f.Bytes

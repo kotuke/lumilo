@@ -1,9 +1,13 @@
 // Package gguf reads what Lumilo needs from the header of a GGUF file: the
 // architecture, the trained context, the model's name and the shape of its
-// attention, which sizes the KV cache. It reads the metadata only up to the
+// attention, which sizes the KV cache. It reads the metadata up to the
 // first tokenizer.* key: converters write general.* first, then the
 // architecture's keys, then the tokenizer with its large vocabulary arrays
 // (llama.cpp gguf-py GGUFWriter), so a few hundred kilobytes hold all of it.
+// Some write architecture keys after the tokenizer (ISTA-DASLab's
+// Qwen4-35B-A3B GGUFs: block_count and recurrent_layers come last); without
+// block_count by then the reader goes on past the tokenizer, as far as the
+// stream reaches.
 //
 // The package knows no engine: llama.cpp's model list, Splash's assemblies
 // and the Hugging Face variant list all read headers through it.
@@ -163,8 +167,9 @@ var scalarSize = map[uint32]int{0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 
 
 // Read reads the metadata of a GGUF stream (format v2/v3: magic "GGUF",
 // uint32 version, uint64 tensor count, uint64 KV count, then the KVs, all
-// little-endian) up to the first tokenizer.* key. A stream cut after that
-// point is fine: the rest is never read.
+// little-endian) up to the first tokenizer.* key, or past it while
+// block_count is still unread. A stream cut past that key is fine: Read
+// returns what it found before the cut.
 func Read(src io.Reader) (Meta, error) {
 	var m Meta
 	r := bufio.NewReaderSize(src, 64<<10)
@@ -180,24 +185,35 @@ func Read(src io.Reader) (Meta, error) {
 	if string(head.Magic[:]) != "GGUF" || head.Version < 2 {
 		return m, errors.New("gguf: not a GGUF v2+ file")
 	}
+	// past: the tokenizer was reached, so a cut stream only ends the read.
+	past := false
+	end := func(err error) error {
+		if past {
+			return nil
+		}
+		return err
+	}
 	for i := uint64(0); i < head.KVs; i++ {
 		key, err := readString(r, maxKeyLen)
 		if err != nil {
-			return m, err
+			return m, end(err)
 		}
 		var typ uint32
 		if err := binary.Read(r, binary.LittleEndian, &typ); err != nil {
-			return m, err
+			return m, end(err)
 		}
-		if strings.HasPrefix(key, "tokenizer.") {
-			break
+		if strings.HasPrefix(key, "tokenizer.") && !past {
+			if m.Blocks > 0 {
+				break
+			}
+			past = true
 		}
 		if typ == typeString {
 			switch key {
 			case "general.architecture", "general.type", "general.name":
 				v, err := readString(r, maxKeyLen)
 				if err != nil {
-					return m, err
+					return m, end(err)
 				}
 				switch key {
 				case "general.architecture":
@@ -213,17 +229,127 @@ func Read(src io.Reader) (Meta, error) {
 		if m.Arch != "" && strings.HasPrefix(key, m.Arch+".") {
 			done, err := m.archKey(r, strings.TrimPrefix(key, m.Arch+"."), typ)
 			if err != nil {
-				return m, err
+				return m, end(err)
 			}
 			if done {
 				continue
 			}
 		}
 		if err := skipValue(r, typ, 0); err != nil {
-			return m, err
+			return m, end(err)
 		}
 	}
 	return m, nil
+}
+
+// TensorBytes is what the tensor called name takes in the GGUF file at
+// path, 0 when the file has no such tensor. The header gives each tensor's
+// offset in the data section, which starts at the next multiple of
+// general.alignment (default 32) past the tensor list; a tensor ends where
+// the next one starts, the last one at the end of the file. So no table of
+// quantization block sizes is needed.
+func TensorBytes(path, name string) (int64, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	cr := &countReader{r: f}
+	r := bufio.NewReaderSize(cr, 64<<10)
+	pos := func() int64 { return cr.n - int64(r.Buffered()) }
+	var head struct {
+		Magic   [4]byte
+		Version uint32
+		Tensors uint64
+		KVs     uint64
+	}
+	if err := binary.Read(r, binary.LittleEndian, &head); err != nil {
+		return 0, err
+	}
+	if string(head.Magic[:]) != "GGUF" || head.Version < 2 || head.Tensors > 1<<20 {
+		return 0, errors.New("gguf: not a GGUF v2+ file")
+	}
+	align := int64(32)
+	for i := uint64(0); i < head.KVs; i++ {
+		key, err := readString(r, maxKeyLen)
+		if err != nil {
+			return 0, err
+		}
+		var typ uint32
+		if err := binary.Read(r, binary.LittleEndian, &typ); err != nil {
+			return 0, err
+		}
+		if key == "general.alignment" && typ == typeUint32 {
+			var a uint32
+			if err := binary.Read(r, binary.LittleEndian, &a); err != nil {
+				return 0, err
+			}
+			if a > 0 {
+				align = int64(a)
+			}
+			continue
+		}
+		if err := skipValue(r, typ, 0); err != nil {
+			return 0, err
+		}
+	}
+	offsets := make([]int64, 0, head.Tensors)
+	at := int64(-1)
+	for i := uint64(0); i < head.Tensors; i++ {
+		t, err := readString(r, maxKeyLen)
+		if err != nil {
+			return 0, err
+		}
+		var dims uint32
+		if err := binary.Read(r, binary.LittleEndian, &dims); err != nil {
+			return 0, err
+		}
+		if dims > 8 {
+			return 0, errors.New("gguf: tensor of too many dimensions")
+		}
+		// The dimensions (uint64 each) and the type (uint32).
+		if err := discard(r, uint64(dims)*8+4); err != nil {
+			return 0, err
+		}
+		var off uint64
+		if err := binary.Read(r, binary.LittleEndian, &off); err != nil {
+			return 0, err
+		}
+		if t == name {
+			at = int64(off)
+		}
+		offsets = append(offsets, int64(off))
+	}
+	if at < 0 {
+		return 0, nil
+	}
+	data := (pos() + align - 1) / align * align
+	end := st.Size() - data
+	for _, o := range offsets {
+		if o > at && o < end {
+			end = o
+		}
+	}
+	if end <= at {
+		return 0, errors.New("gguf: tensor past the end of the file")
+	}
+	return end - at, nil
+}
+
+// countReader counts the bytes read through it.
+type countReader struct {
+	r io.Reader
+	n int64
+}
+
+func (c *countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	return n, err
 }
 
 // archKey reads the architecture key k when it is one Meta keeps; done is

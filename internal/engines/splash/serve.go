@@ -77,8 +77,9 @@ func idleReleaseArg(d time.Duration) string {
 
 // contextArg spells --max-context: "256K" for a whole number of K (1024
 // tokens), else the count; capped at Splash's limit (parse_max_context in
-// server/serve_options.py: "a token count with an optional K or M suffix,
-// up to 1010000"). Without the flag Splash serves the native window when
+// server/serve_options.py: "a token count with an optional K or M suffix",
+// at most MAX_CONTEXT_TOKENS, 1048576). M is a million, not 1024K, so the
+// largest is spelled 1024K. Without the flag Splash serves the native window when
 // memory holds it.
 func contextArg(n int) string {
 	n = min(n, maxContext)

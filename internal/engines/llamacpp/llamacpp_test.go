@@ -271,11 +271,18 @@ func TestReadHeader(t *testing.T) {
 			t.Errorf("%s: %+v, %v", name, h, err)
 		}
 	}
-	// A tokenizer key before the context length ends the search: not a
-	// text model by this test.
-	write(t, filepath.Join(dir, "order.gguf"), ggufFile([]kv{{"general.architecture", "llama"}, {"tokenizer.ggml.model", "gpt2"}, {"llama.context_length", uint32(1)}}, 0), 0o644)
+	// A tokenizer key ends the search once block_count is read: the
+	// context length after it is not, so it is no text model by this test.
+	// Without block_count the search goes on (ISTA-DASLab's Qwen4 GGUFs).
+	write(t, filepath.Join(dir, "order.gguf"), ggufFile([]kv{{"general.architecture", "llama"}, {"llama.block_count", uint32(2)},
+		{"tokenizer.ggml.model", "gpt2"}, {"llama.context_length", uint32(1)}}, 0), 0o644)
 	if h, _ := gguf.ReadFile(filepath.Join(dir, "order.gguf")); h.TextModel() {
 		t.Error("order.gguf")
+	}
+	write(t, filepath.Join(dir, "late.gguf"), ggufFile([]kv{{"general.architecture", "llama"}, {"tokenizer.ggml.model", "gpt2"},
+		{"llama.context_length", uint32(1)}}, 0), 0o644)
+	if h, _ := gguf.ReadFile(filepath.Join(dir, "late.gguf")); !h.TextModel() {
+		t.Error("late.gguf")
 	}
 	for name, content := range map[string][]byte{
 		"empty.gguf": nil, "v1.gguf": append([]byte("GGUF\x01\x00\x00\x00"), make([]byte, 16)...),

@@ -67,7 +67,7 @@ const ctxOtherOpt = -1
 
 // Context sizes the select offers, in tokens (K = 1024), as the engines
 // take them; only those up to the model's native window show.
-var ctxOptions = []int{32 << 10, 64 << 10, 128 << 10, 256 << 10}
+var ctxOptions = []int{32 << 10, 64 << 10, 128 << 10, 256 << 10, 512 << 10, 1 << 20}
 
 // ctxName is a context size as the select and the notes write it: "32K".
 func ctxName(loc string, tokens int) string {
