@@ -73,8 +73,9 @@ The icon tells the state without opening the panel. It is the engine's logo,
 drawn in one colour like the system's own icons: it breathes while the model
 answers, pulses while it loads and fades when it stops; a badge in its corner
 shows a pause when the model sleeps, "!" when it fails and an arrow when the
-engine is not installed. Open the panel to see memory use and generation
-speed. The icon animates by default. To keep it still, turn off
+engine is not installed. If the logo is unavailable, the menu bar shows the
+Lumilo spark with the same status badges. Open the panel to see memory use and
+generation speed. The icon animates by default. To keep it still, turn off
 “Animate the icon while busy” in Settings → Menu bar. The system’s Reduce Motion
 setting also keeps it still.
 

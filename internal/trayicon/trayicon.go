@@ -1,5 +1,5 @@
 // Package trayicon draws the active engine’s logo in the menu bar,
-// falling back to Lumilo’s spark in a ring.
+// falling back to Lumilo’s spark.
 //
 // The icon is a template image: black with alpha, so macOS tints it for
 // the menu bar's appearance, for a selected item and for Increase
@@ -13,22 +13,22 @@ package trayicon
 
 import (
 	"bytes"
-	"fmt"
+	_ "embed"
 	"image"
 	"image/color"
 	"image/png"
-	"strings"
 	"sync"
 
 	"github.com/egoist/mygo/ui"
+
+	"github.com/kotuke/lumilo/internal/engine"
 )
 
 // Sizes in points (menu-bar icons are 18 pt tall).
 const (
 	height   = 18
 	maxWidth = logoMaxWidth + 4 // badge and side padding
-	markSize = 16
-	faded    = 0.4 // the opacity of a faded mark
+	faded    = 0.4              // the opacity of a faded mark
 )
 
 // scale is the render scale; the README images raise it.
@@ -38,81 +38,35 @@ var scale = 2
 type Mark uint8
 
 const (
-	MarkSpark    Mark = iota // a spark in a ring
-	MarkLoader               // a faint spark, an arc on the ring
-	MarkHollow               // the spark as an outline: weights released
-	MarkAlert                // "!" in the ring
-	MarkDownload             // an arrow in the ring
+	MarkSpark Mark = iota
+	MarkLoader
+	MarkPause
+	MarkAlert
+	MarkDownload
 )
 
 // Icon is everything the icon shows. It is comparable and used as the
 // cache key.
 type Icon struct {
 	Mark Mark
-	// Faded draws the mark at 40 %: nothing runs, or it loads.
+	// Faded dims the mark while the engine is idle or loading.
 	Faded bool
 	// Engine names the engine whose logo (SetLogo) is the mark; empty, or
-	// a logo that cannot be read, draws Lumilo's spark in a ring.
+	// a logo that cannot be read, draws Lumilo's spark.
 	Engine string
-	// Dim fades the mark (Lumilo's: its spark) by this many percent (0 to
-	// 100): the breathing frames.
+	// Dim controls the breathing animation, in percent.
 	Dim uint8
 }
 
-// The menu-bar fallback keeps the original four-point spark in a ring
-// independently of the selected app icon. The view box crops the 24 x 24
-// grid to the ring, so the ring is as tall as the
-// system's own icons (about 15.5 pt of 16).
-const (
-	ring  = `<circle cx="12" cy="12" r="8.7" stroke-width="1.9"/>`
-	spark = "M12 5.3C12.49 10.17 13.83 11.51 18.7 12C13.83 12.49 12.49 13.83 12 18.7" +
-		"C11.51 13.83 10.17 12.49 5.3 12C10.17 11.51 11.51 10.17 12 5.3Z"
-	arc   = `<path d="M12 3.3a8.7 8.7 0 0 1 8.7 8.7" stroke-width="1.9" stroke-linecap="round"/>`
-	alert = `<path d="M12 7v6.5M12 16.6v.1" stroke-width="2.2" stroke-linecap="round"/>`
-	arrow = `<path d="M12 7.5v8M8.8 12.6l3.2 3.2l3.2-3.2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`
-)
+// The silhouette shared by the three App Icon variants, without their
+// background, glow or gradients. Use the same badges as the engine logos.
+//
+//go:embed spark.svg
+var sparkSVG []byte
 
-// markSVG is the SVG of the mark of ic, with fills and strokes in
-// currentColor.
-func markSVG(ic Icon) string {
-	sparkOpacity := 1 - float32(ic.Dim)/100
-	var b strings.Builder
-	switch ic.Mark {
-	case MarkSpark:
-		b.WriteString(ring)
-		fmt.Fprintf(&b, `<path d="%s" fill="currentColor" stroke="none" opacity="%.2f"/>`, spark, sparkOpacity)
-	case MarkLoader:
-		fmt.Fprintf(&b, `<g opacity="0.3">%s</g>%s`, ring, arc)
-		fmt.Fprintf(&b, `<path d="%s" fill="currentColor" stroke="none" opacity="%.2f"/>`, spark, faded)
-	case MarkHollow:
-		b.WriteString(ring)
-		fmt.Fprintf(&b, `<path d="%s" stroke-width="1.4" stroke-linejoin="round"/>`, spark)
-	case MarkAlert:
-		b.WriteString(ring + alert)
-	case MarkDownload:
-		b.WriteString(ring + arrow)
-	}
-	return b.String()
-}
-
-// marks keeps parsed marks by their SVG: a breathing cycle and the states
-// make a few dozen.
-var marks = struct {
-	sync.Mutex
-	m map[string]*ui.SVG
-}{m: map[string]*ui.SVG{}}
-
-func parseMark(body string) *ui.SVG {
-	marks.Lock()
-	defer marks.Unlock()
-	if svg, ok := marks.m[body]; ok {
-		return svg
-	}
-	svg := ui.MustParseSVG(fmt.Appendf(nil, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.2 2.2 19.6 19.6" `+
-		`fill="none" stroke="currentColor">%s</svg>`, body))
-	marks.m[body] = svg
-	return svg
-}
+var fallbackLogo = sync.OnceValue(func() *logoMark {
+	return logoMask(engine.Logo{Kind: engine.LogoSVG, Light: sparkSVG})
+})
 
 // cache keeps encoded icons by content, so the same state is drawn once.
 var cache = struct {
@@ -170,29 +124,25 @@ func encode(img *image.NRGBA) []byte {
 }
 
 func render(ic Icon, bg ui.Color) *image.RGBA {
-	ink := ui.RGB(0, 0, 0)
-	mark := parseMark(markSVG(ic))
 	logo := logoFor(ic.Engine)
+	opacity := 1 - float32(ic.Dim)/100
+	if ic.Faded {
+		opacity = faded
+	}
+	if logo == nil {
+		logo = fallbackLogo()
+		// Keep a still loader distinct from the stopped spark with Reduce Motion.
+		if ic.Mark == MarkLoader && ic.Faded {
+			opacity = 0.63
+		}
+	}
+	bm, w, h, fade := logo.image(ic.Mark, opacity)
 	view := func(c *ui.Context) {
-		// The icon stays left to right in every language.
 		ui.Row(c).Direction(ui.LeftToRight).Fill().Background(bg).
 			AlignItems(ui.Center).PaddingX(1).Children(func() {
-			if logo != nil {
-				opacity := 1 - float32(ic.Dim)/100
-				if ic.Faded {
-					opacity = faded
-				}
-				bm, w, h, fade := logo.image(ic.Mark, opacity)
-				img := ui.Image(c, bm).Size(w, h)
-				if fade < 1 {
-					img.Opacity(fade)
-				}
-			} else {
-				m := ui.Icon(c, mark).Size(markSize, markSize).TextColor(ink)
-				// The loader has faint parts of its own.
-				if ic.Faded && ic.Mark != MarkLoader {
-					m.Opacity(faded)
-				}
+			img := ui.Image(c, bm).Size(w, h)
+			if fade < 1 {
+				img.Opacity(fade)
 			}
 		})
 	}
