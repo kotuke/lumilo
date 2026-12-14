@@ -411,7 +411,7 @@ func boards() []board {
 			check: func(b *bench) {
 				b.want("Ready", "Running for 2 h 14 min", "Unloads after 7 minutes idle", "Memory", "17.2 GB", "of 38 GB",
 					"Conversations on disk", "6.1 of 32 GB", "Generation speed", "38 tok/s", "on average",
-					"First token 0.8 s", "Prompt processing 1,240 tok/s", "Unload", "Stop")
+					"First token", "0.8 s", "Reading", "1,240 tok/s", "Unload", "Stop")
 				b.none("Almost full")
 				b.click("Unload")
 				b.click("Stop")
@@ -508,24 +508,24 @@ func boards() []board {
 		}, check: func(b *bench) {
 			// No request has finished: one line instead of the average and the chart.
 			b.want("Ready", "Generation speed", en.SpeedEmpty(), "Memory")
-			b.none("on average", "First token", "Prompt processing")
+			b.none("on average", "First token", "Reading")
 			v := withPhase(core.PhaseGenerating)
 			v.Speed = core.Speed{Current: 41, Tokens: 312}
 			b.show(v, 0)
-			// The first generation brings the card with its live bar, led by
-			// the live speed: nothing to set it against yet.
-			b.want("Generating", "41 tok/s", "now", "Tokens: 312", "This request 41 tok/s")
-			b.none(en.SpeedEmpty(), "on average", "↑", "↓")
-			// With an average, the live speed says how it stands to it.
-			// The first request ended and the next one runs: its live speed
-			// glides there, its tokens count from its own.
+			// The first generation brings the card with its live point, led
+			// by the live speed: nothing to set it against yet.
+			b.want("Generating", "41 tok/s", "now", "This request 41 tok/s")
+			b.none(en.SpeedEmpty(), "on average")
+			// With an average, the live speed has it beside it. The first
+			// request ended and the next one runs: its live speed glides
+			// there.
 			v.Speed = core.Speed{History: []float64{40}, Average: 40, Current: 44, Tokens: 1}
 			b.show(v, time.Second)
 			b.tt.Advance(5 * time.Second)
-			b.want("44 tok/s", "now", "↑ 10%", "Tokens: 1")
+			b.want("44 tok/s", "now · average 40")
 		}},
 		// An agent between two answers: the server is ready for a moment.
-		// The live line keeps the request that ended until the next one
+		// The live speed keeps the request that ended until the next one
 		// starts, and gives way to the average once liveHold has passed.
 		{name: "speed-live-held", build: func(b *bench) {
 			v := withPhase(core.PhaseGenerating)
@@ -537,12 +537,26 @@ func boards() []board {
 			v.Speed = core.Speed{History: []float64{40, 44}, Average: 42}
 			b.show(v, time.Second)
 			b.tt.Advance(3 * time.Second)
-			b.want("44 tok/s", "now", "↑ 5%", "Tokens: 312")
+			b.want("44 tok/s", "now · average 42")
 			b.none("on average")
 			b.show(v, liveHold)
 			b.tt.Advance(time.Second)
 			b.want("42 tok/s", "on average")
-			b.none("now", "Tokens: 312")
+			b.none("now · average 42")
+		}},
+		// The pointer on the chart marks a request, and the end side of the
+		// speed tells it in place of what the speed is made of.
+		{name: "speed-hover", build: func(b *bench) {
+			b.show(withPhase(core.PhaseReady), time.Hour)
+			r, ok := b.tt.Find("Request 35 tok/s")
+			if !ok {
+				b.t.Fatal("no request of 35 tok/s on the chart")
+			}
+			b.tt.Move(r.X+r.W/2, r.Y+r.H/2)
+			b.tt.Frame()
+		}, check: func(b *bench) {
+			b.want("38 tok/s", "on average", "Request 35 tok/s")
+			b.none("First token", "Reading")
 		}},
 		{name: "speed-empty-external", build: func(b *bench) {
 			v := withPhase(core.PhaseExternal)

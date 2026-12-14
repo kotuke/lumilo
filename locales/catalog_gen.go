@@ -1633,22 +1633,22 @@ func (msgs Messages) LiveNote() string {
 	return Catalog.Format(msgs.locale, "liveNote", nil)
 }
 
-// LiveTokens says "Tokens: {n, number}"
+// LiveAvg says "now · average {value}"
 // in the language the app shows.
 //
-// How many tokens the request in progress has generated so far. A label and
-// the number, so the words stay still while the number counts up (no plural
-// forms).
-func LiveTokens(n int) string { return In(i18n.Locale()).LiveTokens(n) }
+// Caption of the live speed of the request in progress, with the average
+// beside it: "now · average 38". {value} is the average as a whole number,
+// without its unit, which the speed above it shows.
+func LiveAvg(value string) string { return In(i18n.Locale()).LiveAvg(value) }
 
-// LiveTokens says "Tokens: {n, number}"
+// LiveAvg says "now · average {value}"
 // in the language of msgs.
 //
-// How many tokens the request in progress has generated so far. A label and
-// the number, so the words stay still while the number counts up (no plural
-// forms).
-func (msgs Messages) LiveTokens(n int) string {
-	return Catalog.Format(msgs.locale, "liveTokens", map[string]any{"n": n})
+// Caption of the live speed of the request in progress, with the average
+// beside it: "now · average 38". {value} is the average as a whole number,
+// without its unit, which the speed above it shows.
+func (msgs Messages) LiveAvg(value string) string {
+	return Catalog.Format(msgs.locale, "liveAvg", map[string]any{"value": value})
 }
 
 // SpeedTps says "{value} tok/s"
@@ -1679,36 +1679,56 @@ func (msgs Messages) Queue(n int) string {
 	return Catalog.Format(msgs.locale, "queue", map[string]any{"n": n})
 }
 
-// FirstToken says "First token {seconds, number, ::.#} s"
+// FirstTokenLabel says "First token"
 // in the language the app shows.
 //
-// Time to first token. {seconds} is rounded to one decimal place (use
-// format.Seconds).
-func FirstToken(seconds float64) string { return In(i18n.Locale()).FirstToken(seconds) }
+// Label of the time to the first token of a request, beside its value
+// (secondsShort) in the speed card: "First token 0.8 s".
+func FirstTokenLabel() string { return In(i18n.Locale()).FirstTokenLabel() }
 
-// FirstToken says "First token {seconds, number, ::.#} s"
+// FirstTokenLabel says "First token"
 // in the language of msgs.
 //
-// Time to first token. {seconds} is rounded to one decimal place (use
-// format.Seconds).
-func (msgs Messages) FirstToken(seconds float64) string {
-	return Catalog.Format(msgs.locale, "firstToken", map[string]any{"seconds": seconds})
+// Label of the time to the first token of a request, beside its value
+// (secondsShort) in the speed card: "First token 0.8 s".
+func (msgs Messages) FirstTokenLabel() string {
+	return Catalog.Format(msgs.locale, "firstTokenLabel", nil)
 }
 
-// PromptSpeed says "Prompt processing {speed}"
+// SecondsShort says "{seconds, number, ::.#} s"
 // in the language the app shows.
 //
-// Prompt processing speed. {speed} is a formatted speed such as "1,240
-// tok/s".
-func PromptSpeed(speed string) string { return In(i18n.Locale()).PromptSpeed(speed) }
+// A short time in seconds with an abbreviated unit, one decimal place at
+// most: "0.8 s". {seconds} is rounded to one decimal place (use
+// format.Seconds).
+func SecondsShort(seconds float64) string { return In(i18n.Locale()).SecondsShort(seconds) }
 
-// PromptSpeed says "Prompt processing {speed}"
+// SecondsShort says "{seconds, number, ::.#} s"
 // in the language of msgs.
 //
-// Prompt processing speed. {speed} is a formatted speed such as "1,240
-// tok/s".
-func (msgs Messages) PromptSpeed(speed string) string {
-	return Catalog.Format(msgs.locale, "promptSpeed", map[string]any{"speed": speed})
+// A short time in seconds with an abbreviated unit, one decimal place at
+// most: "0.8 s". {seconds} is rounded to one decimal place (use
+// format.Seconds).
+func (msgs Messages) SecondsShort(seconds float64) string {
+	return Catalog.Format(msgs.locale, "secondsShort", map[string]any{"seconds": seconds})
+}
+
+// ReadLabel says "Reading"
+// in the language the app shows.
+//
+// Label of how fast the server reads the prompt before it answers (prefill,
+// prompt processing), beside the speed in the speed card: "Reading 1,240
+// tok/s". One short word.
+func ReadLabel() string { return In(i18n.Locale()).ReadLabel() }
+
+// ReadLabel says "Reading"
+// in the language of msgs.
+//
+// Label of how fast the server reads the prompt before it answers (prefill,
+// prompt processing), beside the speed in the speed card: "Reading 1,240
+// tok/s". One short word.
+func (msgs Messages) ReadLabel() string {
+	return Catalog.Format(msgs.locale, "readLabel", nil)
 }
 
 // ChartLabel says "{count, plural, one {Last request} other {Last # requests}}, from {min} to {max}"

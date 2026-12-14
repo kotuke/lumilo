@@ -30,18 +30,19 @@ func contrast(a, b ui.Color) float64 {
 	return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 }
 
-// The speed chart's bars, the older ones too, stand out from the card by
-// 3:1 (WCAG 1.4.11, graphical objects) in the light theme.
-func TestChartBarsContrast(t *testing.T) {
+// The speed chart's line, dimmed while the model sleeps too, stands out
+// from the card by 3:1 (WCAG 1.4.11, graphical objects) in the light
+// theme.
+func TestChartLineContrast(t *testing.T) {
 	t.Parallel()
 	p := paletteFor(false, false)
-	for name, bar := range map[string]ui.Color{"older": p.barLo, "recent": p.barHi} {
-		if r := contrast(over(bar, p.card), p.card); r < 3 {
-			t.Errorf("%s bars: %.2f:1 against the card", name, r)
+	for name, line := range map[string]ui.Color{"dimmed": p.barLo, "line": p.barHi} {
+		if r := contrast(over(line, p.card), p.card); r < 3 {
+			t.Errorf("%s: %.2f:1 against the card", name, r)
 		}
 	}
 	if contrast(over(p.barHi, p.card), over(p.barLo, p.card)) < 1.3 {
-		t.Error("the recent bars do not read darker than the older ones")
+		t.Error("the line does not read darker than the dimmed one")
 	}
 }
 

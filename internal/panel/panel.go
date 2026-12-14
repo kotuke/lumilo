@@ -201,22 +201,16 @@ type Panel struct {
 	// (dlgRemove); "" = none.
 	removeID string
 
-	// Speed chart: the bar under the pointer or the focus, the bar that
-	// holds the chart's tab stop; the token count of the request in
-	// progress (tokenCount): when SetView saw its count change, the count
-	// shown and when it was last moved.
+	// Speed chart: the request under the pointer or the focus, the one
+	// that holds the chart's tab stop, their cells.
 	hoverBar int
-	barSel   int // -1 = the last bar
+	barSel   int // -1 = the last request
 	barFocus bool
 	bars     [20]ui.Handle
-	tokAt    time.Time
-	tokShown float64
-	tokStep  time.Time
 	liveLast float64 // the last live speed, kept while the request has none
-	// The live line stays until liveUntil after a request ends, with the
-	// token count it last showed (liveTokens): see liveHold.
-	liveUntil  time.Time
-	liveTokens int64
+	// The live speed stays until liveUntil after a request ends: see
+	// liveHold.
+	liveUntil time.Time
 
 	// Agent chips: their names as the last frame laid them out, to give
 	// each chip its content width as the basis it grows from.
@@ -322,14 +316,6 @@ func (p *Panel) SetView(v core.View) {
 	}
 	if v.Phase == core.PhaseLoading && (first || old.Phase != core.PhaseLoading) {
 		p.loadAt = now
-	}
-	// A probe counted tokens. Fewer than before: the next request runs,
-	// and its count starts over.
-	if v.Speed.Tokens != old.Speed.Tokens {
-		p.tokAt = now
-		if v.Speed.Tokens < old.Speed.Tokens {
-			p.tokShown = 0
-		}
 	}
 	// The download's speed: how fast DownloadBytes grew over the last
 	// dlWindow. The engine writes in bursts; the average keeps the speed

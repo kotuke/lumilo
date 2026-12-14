@@ -69,7 +69,7 @@ func TestOracleRendered(t *testing.T) {
 	const engine = "Splash"
 	for lang, tag := range langTags {
 		m := locales.In(Tag(tag))
-		first := func(d time.Duration) string { return m.FirstToken(Seconds(d)) }
+		secs := func(d time.Duration) string { return m.SecondsShort(Seconds(d)) }
 		got := map[string]string{
 			"memGenerating":        GB(tag, gb(21.4)),
 			"memReady":             GB(tag, gb(17.2)),
@@ -79,8 +79,9 @@ func TestOracleRendered(t *testing.T) {
 			"diskText":             m.UsedOf(Number(tag, 6.4, 1), GB(tag, gb(32))),
 			"diskTextReady":        m.UsedOf(Number(tag, 6.1, 1), GB(tag, gb(32))),
 			"queue":                m.Queue(2),
-			"foot1":                first(800 * time.Millisecond),
-			"foot2":                m.PromptSpeed(TokPerSec(tag, 1240)),
+			"foot1":                m.FirstTokenLabel() + " " + secs(800*time.Millisecond),
+			"foot2":                m.ReadLabel() + " " + TokPerSec(tag, 1240),
+			"liveAvg":              m.LiveAvg(Number(tag, 38, 0)),
 			"hoverCurrent":         m.HoverCur() + " " + TokPerSec(tag, 41),
 			"hoverRequest":         m.HoverReq() + " " + TokPerSec(tag, 39),
 			"chartLabelGenerating": m.ChartLabel(20, Number(tag, 33, 1), TokPerSec(tag, 42)),
@@ -100,12 +101,12 @@ func TestOracleRendered(t *testing.T) {
 			"cut5":          m.CutRequests(5),
 			"cut11":         m.CutRequests(11),
 			"cut21":         m.CutRequests(21),
-			"first0_8":      first(800 * time.Millisecond),
-			"first1":        first(time.Second),
-			"first2":        first(2 * time.Second),
-			"first5":        first(5 * time.Second),
-			"first21":       first(21 * time.Second),
-			"first1_5":      first(1500 * time.Millisecond),
+			"sec0_8":        secs(800 * time.Millisecond),
+			"sec1":          secs(time.Second),
+			"sec2":          secs(2 * time.Second),
+			"sec5":          secs(5 * time.Second),
+			"sec21":         secs(21 * time.Second),
+			"sec1_5":        secs(1500 * time.Millisecond),
 			"releasedFoot1": m.LastReq(Duration(tag, 18*time.Minute)),
 		}
 		for key, want := range o.Rendered[lang] {
@@ -346,7 +347,7 @@ func TestArabicLatinDigits(t *testing.T) {
 		Duration("ar", 26*time.Hour+3*time.Minute),
 		m.Queue(1234), m.ActStartOn(8001), m.ErrTitlePort(8000), m.ErrTitleExit(137),
 		m.PortBusy(8000, 8001), m.CutRequests(100), m.CutRequests(11),
-		m.FirstToken(1.5), m.ChartLabel(20, "31", "42"), m.DurMinutes(1234),
+		m.SecondsShort(1.5), m.ChartLabel(20, "31", "42"), m.DurMinutes(1234),
 		m.SettingsIdleAfter(Duration("ar", 10*time.Minute)),
 	)
 	for _, s := range out {

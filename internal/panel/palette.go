@@ -23,7 +23,7 @@ type palette struct {
 	trackOn, trackOff, knob                        ui.Color
 
 	// Colours the mockup writes in its markup, not as tokens.
-	barHi, barLo ui.Color // bright and dim chart bars; barHi also fills memory and disk
+	barHi, barLo ui.Color // the speed line and the line dimmed while the model sleeps; barHi also fills memory and disk
 }
 
 var homebrewInk = ui.Hex("#FBB040")
@@ -74,8 +74,8 @@ func paletteFor(dark, settings bool) palette {
 		// The system accent, as the switches of System Settings.
 		trackOn: ui.Hex("#007AFF"), trackOff: ui.RGBA(0, 0, 0, 0.11), knob: ui.Hex("#FFFFFF"),
 
-		// The older bars keep 3:1 against the card (WCAG 1.4.11); the last
-		// ten stay darker.
+		// The speed line keeps 3:1 against the card (WCAG 1.4.11), dimmed
+		// too.
 		barHi: ui.RGBA(29, 29, 31, 0.72), barLo: ui.RGBA(0, 0, 0, 0.44),
 	}
 	if settings {

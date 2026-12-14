@@ -710,13 +710,13 @@
   "@liveNote": {
     "description": "Caption of the live speed of the request in progress, shown instead of the average while a request runs."
   },
-  "liveTokens": "Tokens: {n, number}",
-  "@liveTokens": {
-    "description": "How many tokens the request in progress has generated so far. A label and the number, so the words stay still while the number counts up (no plural forms).",
+  "liveAvg": "now · average {value}",
+  "@liveAvg": {
+    "description": "Caption of the live speed of the request in progress, with the average beside it: \"now · average 38\". {value} is the average as a whole number, without its unit, which the speed above it shows.",
     "placeholders": {
-      "n": {
-        "type": "int",
-        "example": "312"
+      "value": {
+        "type": "String",
+        "example": "38"
       }
     }
   },
@@ -740,9 +740,13 @@
       }
     }
   },
-  "firstToken": "First token {seconds, number, ::.#} s",
-  "@firstToken": {
-    "description": "Time to first token. {seconds} is rounded to one decimal place (use format.Seconds).",
+  "firstTokenLabel": "First token",
+  "@firstTokenLabel": {
+    "description": "Label of the time to the first token of a request, beside its value (secondsShort) in the speed card: \"First token 0.8 s\"."
+  },
+  "secondsShort": "{seconds, number, ::.#} s",
+  "@secondsShort": {
+    "description": "A short time in seconds with an abbreviated unit, one decimal place at most: \"0.8 s\". {seconds} is rounded to one decimal place (use format.Seconds).",
     "placeholders": {
       "seconds": {
         "type": "double",
@@ -750,15 +754,9 @@
       }
     }
   },
-  "promptSpeed": "Prompt processing {speed}",
-  "@promptSpeed": {
-    "description": "Prompt processing speed. {speed} is a formatted speed such as \"1,240 tok/s\".",
-    "placeholders": {
-      "speed": {
-        "type": "String",
-        "example": "1,240 tok/s"
-      }
-    }
+  "readLabel": "Reading",
+  "@readLabel": {
+    "description": "Label of how fast the server reads the prompt before it answers (prefill, prompt processing), beside the speed in the speed card: \"Reading 1,240 tok/s\". One short word."
   },
   "chartLabel": "{count, plural, one {Last request} other {Last # requests}}, from {min} to {max}",
   "@chartLabel": {
