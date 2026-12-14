@@ -24,18 +24,18 @@ const Width = 372
 
 // Prefs are the user's settings as the settings screen edits them.
 type Prefs struct {
-	Access       engine.Access
-	Port         int
-	APIKey       string // required for AccessNetwork
-	AllowedHosts []string
-	IdleRelease  time.Duration // 0 = never
-	ModelUpdates bool
-	Language     string // "" = as in the system, else a catalog tag
-	Terminal     string // bundle id of the terminal that runs agents
-	OpenAtLogin  bool
-	AnimateIcon  bool
-	// TrayValue shows the speed and memory beside the menu-bar icon.
-	TrayValue bool
+	Access         engine.Access
+	Port           int
+	APIKey         string // required for AccessNetwork
+	AllowedHosts   []string
+	IdleRelease    time.Duration // 0 = never
+	ModelUpdates   bool
+	Language       string // "" = as in the system, else a catalog tag
+	Terminal       string // bundle id of the terminal that runs agents
+	OpenAtLogin    bool
+	AnimateIcon    bool
+	ThermalAlerts  bool
+	ThermalBlocked bool // macOS did not grant notification access
 	// AppUpdates: new versions of Lumilo download by themselves and wait
 	// for a restart.
 	AppUpdates bool

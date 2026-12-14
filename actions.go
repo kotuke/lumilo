@@ -244,7 +244,21 @@ func (a *app) SetPrefs(p panel.Prefs) {
 	if login != old.OpenAtLogin {
 		go a.setLogin(login)
 	}
-	a.drawTray() // the animation and value settings
+	if p.ThermalAlerts != old.ThermalAlerts {
+		a.thermalBlocked = false
+		a.syncThermal(p.ThermalAlerts)
+	}
+	a.drawTray()
+	a.panel.SetPrefs(a.prefs())
+}
+
+// thermalDenied keeps the switch in sync with notification access.
+func (a *app) thermalDenied() {
+	a.mu.Lock()
+	a.st.ThermalAlerts = false
+	a.mu.Unlock()
+	a.thermalBlocked = true
+	a.persistAsync()
 	a.panel.SetPrefs(a.prefs())
 }
 
@@ -279,7 +293,7 @@ func (a *app) takePrefs(p panel.Prefs) (old settings.Settings, keyChanged bool) 
 	a.st.Terminal = p.Terminal
 	a.st.OpenAtLogin = p.OpenAtLogin
 	a.st.StillIcon = !p.AnimateIcon
-	a.st.IconOnly = !p.TrayValue
+	a.st.ThermalAlerts = p.ThermalAlerts
 	a.st.ManualUpdates = !p.AppUpdates
 	eng := a.st.Engine
 	delete(a.st.Contexts, eng)

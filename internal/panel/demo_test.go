@@ -46,8 +46,7 @@ const demoSpeedup = 8
 // started at 1.2 s, loading for 2.2 s, then requests back to back, as a
 // coding agent sends them, so the server stays generating: the live speed
 // glides to each request's own, its tokens count up, and the request
-// joins the chart when it ends. Nothing drops to zero between requests,
-// which would flicker the menu-bar icon between the speed and the memory.
+// joins the chart when it ends.
 func demoView(s float64) core.View {
 	const start, loaded, firstReq, glide = 1.2, 3.4, 3.6, 0.25
 	switch {
@@ -113,8 +112,6 @@ func TestDemo(t *testing.T) {
 		b.tt.SetDark(dark)
 		b.tt.SetScale(2)
 		b.show(demoView(0), 0)
-		// The icon eases its number as the app does.
-		tps := trayicon.Speed{Ease: true}
 		var frames []demoFrame
 		for i := 0; float64(i)/demoFPS < length; i++ {
 			s := float64(i) / demoFPS
@@ -136,9 +133,7 @@ func TestDemo(t *testing.T) {
 				f.Press = s >= 1.0
 			}
 			save(t, b.tt, filepath.Join(dir, f.Panel))
-			tps.Target(v, b.clock)
-			tps.Step(b.clock)
-			if err := os.WriteFile(filepath.Join(dir, f.Tray), trayicon.Shot(trayicon.For(v, "en", tps.Shown()), dark), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(dir, f.Tray), trayicon.Shot(trayicon.For(v), dark), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			frames = append(frames, f)

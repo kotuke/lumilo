@@ -85,8 +85,6 @@ func TestOracleRendered(t *testing.T) {
 			"hoverRequest":         m.HoverReq() + " " + TokPerSec(tag, 39),
 			"chartLabelGenerating": m.ChartLabel(20, Number(tag, 33, 1), TokPerSec(tag, 42)),
 			"chartLabelReady":      m.ChartLabel(20, Number(tag, 31, 1), TokPerSec(tag, 42)),
-			"tray_ready":           TrayGB(tag, gb(17.2)),
-			"tray_generating":      TrayTPS(tag, 41),
 			"availText":            m.Avail("1.4.1"),
 			"updNoteText":          m.UpdNote(engine, "1.4.1"),
 			"updFailText":          m.UpdFailTitle(engine, "1.4.1"),
@@ -257,30 +255,6 @@ func TestShortDuration(t *testing.T) {
 	}
 }
 
-func TestTrayRounding(t *testing.T) {
-	tests := []struct {
-		loc  string
-		got  string
-		want string
-	}{
-		{"en", TrayGB("en", gb(17.2)), "17 GB"},
-		{"en", TrayGB("en", gb(17.5)), "18 GB"},
-		{"en", TrayGB("en", gb(0.4)), "0 GB"},
-		{"en", TrayGB("en", gb(37.6)), "38 GB"},
-		{"ru", TrayGB("ru", gb(17.2)), "17 ГБ"},
-		{"fr", TrayGB("fr", gb(17.2)), "17 Go"},
-		{"ru", TrayTPS("ru", 40.6), "41 Т/С"},
-		{"en", TrayTPS("en", 41), "41 T/S"},
-		{"ar", TrayGB("ar", gb(17.2)), "17 GB"}, // the tray item is never isolated
-		{"en", TrayTPS("en", 1240), "1,240 T/S"},
-	}
-	for _, tc := range tests {
-		if tc.got != tc.want {
-			t.Errorf("%s: got %q, want %q", tc.loc, tc.got, tc.want)
-		}
-	}
-}
-
 func TestNumberDecimals(t *testing.T) {
 	tests := []struct {
 		loc      string
@@ -368,7 +342,7 @@ func TestArabicLatinDigits(t *testing.T) {
 	var out []string
 	out = append(out,
 		Number("ar", 1234567.891, 3), GB("ar", gb(17.2)), MB("ar", 270_000_000),
-		TokPerSec("ar", 1240.5), TrayGB("ar", gb(17.2)), TrayTPS("ar", 41),
+		TokPerSec("ar", 1240.5),
 		Duration("ar", 26*time.Hour+3*time.Minute),
 		m.Queue(1234), m.ActStartOn(8001), m.ErrTitlePort(8000), m.ErrTitleExit(137),
 		m.PortBusy(8000, 8001), m.CutRequests(100), m.CutRequests(11),

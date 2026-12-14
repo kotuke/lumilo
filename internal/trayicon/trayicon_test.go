@@ -6,7 +6,6 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -43,7 +42,7 @@ func TestEveryState(t *testing.T) {
 		for _, p := range phases {
 			v := view(p)
 			v.Engine = name
-			data := PNG(For(v, "en", liveTPS(v)))
+			data := PNG(For(v))
 			img, err := png.Decode(bytes.NewReader(data))
 			if err != nil {
 				t.Fatal(err)
@@ -86,42 +85,41 @@ func TestStates(t *testing.T) {
 		}
 	}
 	v := view(core.PhaseReady)
-	want("ready", For(v, "en", liveTPS(v)), Icon{Mark: MarkSpark, Engine: "Splash", Text: "17 GB"})
-	want("external", For(view(core.PhaseExternal), "en", 0), Icon{Mark: MarkSpark, Engine: "Splash", Text: "17 GB"})
+	want("ready", For(v), Icon{Mark: MarkSpark, Engine: "Splash"})
+	want("external", For(view(core.PhaseExternal)), Icon{Mark: MarkSpark, Engine: "Splash"})
 	g := view(core.PhaseGenerating)
-	want("generating", For(g, "en", liveTPS(g)), Icon{Mark: MarkSpark, Engine: "Splash", Text: "41 T/S"})
+	want("generating", For(g), Icon{Mark: MarkSpark, Engine: "Splash"})
 	g.Speed.Current = 0
-	want("generating without speed", For(g, "en", liveTPS(g)), Icon{Mark: MarkSpark, Engine: "Splash", Text: "17 GB"})
-	want("loading", For(view(core.PhaseLoading), "en", 0), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
-	want("error", For(view(core.PhaseError), "en", 0), Icon{Mark: MarkAlert, Engine: "Splash"})
-	want("unresponsive", For(view(core.PhaseUnresponsive), "en", 0), Icon{Mark: MarkAlert, Engine: "Splash"})
+	want("generating without speed", For(g), Icon{Mark: MarkSpark, Engine: "Splash"})
+	want("loading", For(view(core.PhaseLoading)), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
+	want("error", For(view(core.PhaseError)), Icon{Mark: MarkAlert, Engine: "Splash"})
+	want("unresponsive", For(view(core.PhaseUnresponsive)), Icon{Mark: MarkAlert, Engine: "Splash"})
 	// Weights on their way back look like loading, not like ready or released.
-	want("restoring", For(view(core.PhaseRestoring), "en", 0), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
+	want("restoring", For(view(core.PhaseRestoring)), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
 	if got, want := ToolTip(view(core.PhaseRestoring), "en"), ToolTip(view(core.PhaseLoading), "en"); got != want {
 		t.Errorf("restoring tooltip %q, loading %q", got, want)
 	}
-	want("released", For(view(core.PhaseReleased), "en", 0), Icon{Mark: MarkHollow, Faded: true, Engine: "Splash"})
-	want("stopped", For(view(core.PhaseStopped), "en", 0), Icon{Mark: MarkSpark, Engine: "Splash", Faded: true})
-	want("no brew", For(view(core.PhaseNoInstaller), "en", 0), Icon{Mark: MarkDownload, Faded: true, Engine: "Splash"})
+	want("released", For(view(core.PhaseReleased)), Icon{Mark: MarkHollow, Faded: true, Engine: "Splash"})
+	want("stopped", For(view(core.PhaseStopped)), Icon{Mark: MarkSpark, Engine: "Splash", Faded: true})
+	want("no brew", For(view(core.PhaseNoInstaller)), Icon{Mark: MarkDownload, Faded: true, Engine: "Splash"})
 	// A running update overrides any state.
 	u := view(core.PhaseReady)
 	u.Update = core.UpdateUpdating
-	want("updating", For(u, "en", liveTPS(u)), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
+	want("updating", For(u), Icon{Mark: MarkLoader, Faded: true, Engine: "Splash"})
 	// An available update changes nothing.
 	u.Update = core.UpdateAvailable
-	want("update available", For(u, "en", liveTPS(u)), Icon{Mark: MarkSpark, Engine: "Splash", Text: "17 GB"})
+	want("update available", For(u), Icon{Mark: MarkSpark, Engine: "Splash"})
 }
 
-func TestLocaleUnits(t *testing.T) {
-	if ic := For(view(core.PhaseReady), "ru", 0); !strings.Contains(ic.Text, "ГБ") {
-		t.Errorf("ru: %q", ic.Text)
-	}
-	if ic := For(view(core.PhaseGenerating), "ru", liveTPS(view(core.PhaseGenerating))); !strings.Contains(ic.Text, "Т/С") {
-		t.Errorf("ru: %q", ic.Text)
-	}
-	// Arabic keeps Latin digits and is not isolated: the icon reads left to right.
-	if ic := For(view(core.PhaseReady), "ar", 0); !strings.HasPrefix(ic.Text, "17") {
-		t.Errorf("ar: %q", ic.Text)
+// Changing metrics must leave the icon and the tooltip alone.
+func TestPanelMetricsStayOutOfTray(t *testing.T) {
+	for _, phase := range []core.Phase{core.PhaseReady, core.PhaseExternal, core.PhaseGenerating} {
+		v := view(phase)
+		before, tip := PNG(For(v)), ToolTip(v, "en")
+		v.Speed.Current, v.Snapshot.MemoryUsed = 0, 0
+		if !bytes.Equal(before, PNG(For(v))) || tip != ToolTip(v, "en") {
+			t.Errorf("phase %d: metrics changed the menu-bar item", phase)
+		}
 	}
 }
 
@@ -149,7 +147,7 @@ func TestToolTip(t *testing.T) {
 
 // Each state has its own look, and identical icons come from the cache.
 func TestCacheAndLooks(t *testing.T) {
-	ic := For(view(core.PhaseReady), "en", 0)
+	ic := For(view(core.PhaseReady))
 	a, b := PNG(ic), PNG(ic)
 	if &a[0] != &b[0] {
 		t.Error("identical icons must come from the cache")
@@ -167,7 +165,7 @@ func TestCacheAndLooks(t *testing.T) {
 }
 
 func TestBreathing(t *testing.T) {
-	ic := For(view(core.PhaseGenerating), "en", liveTPS(view(core.PhaseGenerating)))
+	ic := For(view(core.PhaseGenerating))
 	seen := map[uint8]bool{}
 	for i := range BreathSteps {
 		seen[Frame(ic, i).Dim] = true
@@ -185,7 +183,7 @@ func TestBreathing(t *testing.T) {
 		t.Error("Breathing must follow the generating and loading phases")
 	}
 	// A loading mark is faded when still and pulses from full.
-	if l := For(view(core.PhaseLoading), "en", 0); Frame(l, 0).Faded || Frame(l, 0).Dim != 0 {
+	if l := For(view(core.PhaseLoading)); Frame(l, 0).Faded || Frame(l, 0).Dim != 0 {
 		t.Errorf("loading frame: %+v", Frame(l, 0))
 	}
 	if BreathSteps*BreathInterval != 2*time.Second {
@@ -217,81 +215,6 @@ func TestMarkCentred(t *testing.T) {
 	}
 }
 
-// liveTPS is the speed the app shows for v without a hold: the live one
-// while generating.
-func liveTPS(v core.View) float64 {
-	if v.Phase == core.PhaseGenerating {
-		return v.Speed.Current
-	}
-	return 0
-}
-
-// Speed holds the last speed after a generation, eases toward a new one
-// in steps, and shows none once the hold is over or the server stops.
-func TestSpeedHoldAndEase(t *testing.T) {
-	t0 := time.Unix(1000, 0)
-	gen := view(core.PhaseGenerating)
-	gen.Speed.Current = 80
-	ready := view(core.PhaseReady)
-	var s Speed
-	s.Ease = true
-	s.Target(gen, t0)
-	s.Step(t0)
-	if s.Shown() != 80 || !s.Active() {
-		t.Fatalf("first speed: %v", s.Shown())
-	}
-	// A faster stretch: the number moves toward 120, not at once.
-	gen.Speed.Current = 120
-	s.Target(gen, t0.Add(100*time.Millisecond))
-	s.Step(t0.Add(100 * time.Millisecond))
-	if got := s.Shown(); got <= 80 || got >= 100 {
-		t.Errorf("after one step: %v", got)
-	}
-	for i := 2; i <= 30; i++ {
-		s.Step(t0.Add(time.Duration(i) * 100 * time.Millisecond))
-	}
-	if got := s.Shown(); math.Abs(got-120) > 1 {
-		t.Errorf("after 3 s: %v", got)
-	}
-	// The agent runs a tool: the server is ready, the speed holds.
-	at := t0.Add(5 * time.Second)
-	s.Target(ready, at)
-	if s.Shown() < 119 || !s.Active() {
-		t.Errorf("held: %v", s.Shown())
-	}
-	if ic := For(ready, "en", s.Shown()); ic.Text != "120 T/S" {
-		t.Errorf("held icon %q", ic.Text)
-	}
-	// The next request reads a long prompt: longer than the hold, with no
-	// speed of its own, the last one stays.
-	reading := view(core.PhaseGenerating)
-	reading.Speed.Current, reading.Snapshot.Active = 0, 1
-	s.Target(reading, at.Add(SpeedHold+40*time.Second))
-	if s.Shown() < 119 {
-		t.Errorf("while reading a prompt: %v", s.Shown())
-	}
-	at = at.Add(SpeedHold + 40*time.Second)
-	s.Target(ready, at.Add(SpeedHold+time.Second))
-	if s.Shown() != 0 || s.Active() {
-		t.Errorf("after the hold: %v", s.Shown())
-	}
-	// Stopped: none at once.
-	s.Target(gen, at)
-	s.Target(view(core.PhaseStopped), at.Add(time.Second))
-	if s.Shown() != 0 {
-		t.Errorf("stopped: %v", s.Shown())
-	}
-	// Without easing a change shows at once.
-	s = Speed{}
-	gen.Speed.Current = 50
-	s.Target(gen, t0)
-	gen.Speed.Current = 90
-	s.Target(gen, t0.Add(time.Second))
-	if s.Shown() != 90 {
-		t.Errorf("no easing: %v", s.Shown())
-	}
-}
-
 // With an engine's logo every state still has its own look, the badges
 // widen the icon, and the icon stays a template image.
 func TestLogoStates(t *testing.T) {
@@ -300,8 +223,8 @@ func TestLogoStates(t *testing.T) {
 	seen := map[string]core.Phase{}
 	plain := 0
 	for _, p := range []core.Phase{core.PhaseReady, core.PhaseStopped, core.PhaseReleased, core.PhaseError, core.PhaseNotInstalled} {
-		ic := For(view(p), "en", 0)
-		ic.Engine, ic.Text = "Square", ""
+		ic := For(view(p))
+		ic.Engine = "Square"
 		img, err := png.Decode(bytes.NewReader(PNG(ic)))
 		if err != nil {
 			t.Fatal(err)
@@ -319,7 +242,7 @@ func TestLogoStates(t *testing.T) {
 			t.Errorf("phase %d: a badge must widen the icon", p)
 		}
 	}
-	l := For(view(core.PhaseLoading), "en", 0)
+	l := For(view(core.PhaseLoading))
 	l.Engine = "Square"
 	if bytes.Equal(PNG(Frame(l, 0)), PNG(l)) {
 		t.Error("a pulsing logo must start from full")

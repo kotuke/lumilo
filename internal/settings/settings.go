@@ -43,9 +43,8 @@ type Settings struct {
 	// absent, it moves. It replaced animate_icon, off until 0.4.2 because it
 	// was the default, not a choice: that key is not read.
 	StillIcon bool `json:"still_icon,omitempty"`
-	// IconOnly hides the speed and memory beside the menu-bar icon;
-	// absent, they show.
-	IconOnly bool `json:"icon_only,omitempty"`
+	// ThermalAlerts is opt-in so launching Lumilo never prompts for permission by default.
+	ThermalAlerts bool `json:"thermal_alerts,omitempty"`
 	// ManualUpdates turns the automatic download of new Lumilo versions
 	// off; absent, they download by themselves.
 	ManualUpdates bool     `json:"manual_updates,omitempty"`
