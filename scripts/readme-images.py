@@ -59,12 +59,11 @@ THEMES = {
 }
 
 
-# The menu-bar icon in each state, with its caption; Splash and llama.cpp
-# take turns.
+# The menu-bar icon in each state, with its caption.
 TRAY = [
-    ("generating", "Generating"), ("ready-llamacpp", "Ready"),
-    ("loading", "Loading"), ("released-llamacpp", "Unloaded when idle"),
-    ("stopped", "Stopped"), ("error-llamacpp", "Failed to start"),
+    ("generating", "Generating"), ("ready", "Ready"),
+    ("loading", "Loading"), ("released", "Unloaded when idle"),
+    ("stopped", "Stopped"), ("error", "Failed to start"),
 ]
 
 

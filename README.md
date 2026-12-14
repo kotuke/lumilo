@@ -68,12 +68,11 @@ brew install --cask kotuke/tap/lumilo
 
 ## In the menu bar
 
-The icon tells the state without opening the panel. It is the engine's logo,
-drawn in one colour like the system's own icons: it breathes while the model
-answers, pulses while it loads and fades when it stops; a badge in its corner
+Lumilo’s monochrome spark stays in the menu bar when you switch engines.
+Hover over it to see the engine name and state. It breathes while the model
+answers, pulses while it loads and fades when it stops. A badge in its corner
 shows a pause when the model sleeps, "!" when it fails and an arrow when the
-engine is not installed. If the logo is unavailable, the menu bar shows the
-Lumilo spark with the same status badges. Open the panel to see memory use and
+engine is not installed. Open the panel to see memory use and
 generation speed. The icon animates by default. To keep it still, turn off
 “Animate the icon while busy” in Settings → Menu bar. The system’s Reduce Motion
 setting also keeps it still.
@@ -145,8 +144,8 @@ which prints `accepted` and `source=Notarized Developer ID`.
   model. Lumilo runs it as a child process in its own process group and
   stops it when you quit. A server started elsewhere (for example in a
   terminal) is detected and shown as running outside the panel.
-- **State at a glance.** The menu-bar icon shows the active engine and
-  its state. The panel shows loading, ready, generating, unloaded,
+- **State at a glance.** The menu-bar icon shows the active engine’s state.
+  The panel shows loading, ready, generating, unloaded,
   not responding, stopping and error states, with the reason and the last
   log line when a start fails (port in use, missing model, not enough
   memory). Beside the address, a chip shows the model's context ("↔ 64K"):
