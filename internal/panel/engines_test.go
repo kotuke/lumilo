@@ -96,12 +96,29 @@ func engineBoards() []board {
 			b.click("Auto")
 		}, check: func(b *bench) {
 			b.want("32K", "64K", "128K", "256K", "Other…")
+			b.none("512K", "1,024K")
 			b.click("64K")
 			b.tt.Frame()
 			if got := b.lastPrefs().Contexts[nativeModel.ID]; got != 65536 {
 				b.t.Errorf("context %d", got)
 			}
 			b.want("Changes apply after the server restarts")
+		}},
+		// A model of 1024K (Qwen4-35B-A3B): 512K and 1,024K too.
+		{name: "settings-context-1m", build: func(b *bench) {
+			v := withNative()
+			v.Model.ContextLength = 1 << 20
+			v.Models = []engine.Model{v.Model}
+			b.show(v, time.Hour)
+			b.click("Settings")
+			b.click("Auto")
+		}, check: func(b *bench) {
+			b.want("256K", "512K", "1,024K", "Other…")
+			b.click("1,024K")
+			b.tt.Frame()
+			if got := b.lastPrefs().Contexts[nativeModel.ID]; got != 1<<20 {
+				b.t.Errorf("context %d", got)
+			}
 		}},
 		// Other…: any size in K; past the native window, a warning.
 		{name: "settings-context-other", build: func(b *bench) {

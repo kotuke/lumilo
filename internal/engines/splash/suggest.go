@@ -13,7 +13,8 @@ import (
 // config's model_type, the GGUF's with "_text" cut off). Inkling 2 comes in
 // two GGUF layouts: llama.cpp's converter writes inkling2_loop, Unsloth's
 // own release inkling2 (install/gguf.py INKLING2_LOOP_KEYS, Splash 1.8.1);
-// no MLX checkpoint of it is searched, as none is known to load.
+// its MLX model types are not searched: Splash 1.8.1's Python tables do not
+// name them, and the native engine's are not checked here.
 //
 // Variants: Splash loads quantized GGUFs of the types in install/gguf.py
 // QUANTIZED_TYPES (lines 545-569: Q2_K…Q6_K, Q8_0, Q4_0/1, Q5_0/1, IQ1_S…
