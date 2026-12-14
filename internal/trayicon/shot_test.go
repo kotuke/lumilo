@@ -8,7 +8,6 @@ import (
 	"github.com/kotuke/lumilo/internal/core"
 	"github.com/kotuke/lumilo/internal/engines/llamacpp"
 	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/engines/tensorfold"
 )
 
 // LUMILO_TRAY_DIR=… saves the icon of each main state in both menu-bar
@@ -28,7 +27,6 @@ func TestTrayShot(t *testing.T) {
 	defer func() { scale = 2; clear(cache.m); clear(logos.m) }()
 	splashLogo := splash.New().Info().Logo
 	llamaLogo := llamacpp.New().Info().Logo
-	tfLogo := tensorfold.New().Info().Logo
 	states := map[string]core.Phase{
 		"generating": core.PhaseGenerating, "ready": core.PhaseReady, "loading": core.PhaseLoading,
 		"released": core.PhaseReleased, "stopped": core.PhaseStopped, "error": core.PhaseError,
@@ -41,9 +39,6 @@ func TestTrayShot(t *testing.T) {
 		llama := view(ph)
 		llama.Engine, llama.Logo = "llama.cpp", llamaLogo
 		views[name+"-llamacpp"] = llama
-		tf := view(ph)
-		tf.Engine, tf.Logo = "TensorFold", tfLogo
-		views[name+"-tensorfold"] = tf
 	}
 	for name, v := range views {
 		for theme, dark := range map[string]bool{"dark": true, "light": false} {

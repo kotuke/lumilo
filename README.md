@@ -10,21 +10,20 @@ and point coding agents at it, without a terminal.
 
 [![CI](https://github.com/kotuke/lumilo/actions/workflows/ci.yml/badge.svg)](https://github.com/kotuke/lumilo/actions/workflows/ci.yml)
 ![macOS on Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-black?logo=apple)
-![Engines: Splash, llama.cpp and TensorFold](https://img.shields.io/badge/engines-Splash%20%C2%B7%20llama.cpp%20%C2%B7%20TensorFold-f26b4f)
+![Engines: Splash and llama.cpp](https://img.shields.io/badge/engines-Splash%20%C2%B7%20llama.cpp-f26b4f)
 ![8 languages](https://img.shields.io/badge/languages-8-4b6bfb)
 ![Signed with Developer ID and notarized](https://img.shields.io/badge/Developer%20ID-signed%20%26%20notarized-1f6feb?logo=apple)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img src="docs/images/hero-light.png" alt="Lumilo panels, one per engine: llama.cpp serving Qwen3.8-27B while Qwen3.6-35B-A3B downloads, TensorFold generating with Qwen3.8-27B and its DFlash2 drafter, Splash looking up a model's variants on Hugging Face">
+  <img src="docs/images/hero-light.png" alt="Lumilo panels: llama.cpp serving Qwen3.8-27B while Qwen3.6-35B-A3B downloads, Splash generating with Qwen3.8-27B and its DFlash2 draft, Splash looking up a model's variants on Hugging Face">
 </picture>
 
 </div>
 
-Lumilo runs [Splash](https://github.com/incoai/splash),
-[llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) or
-[TensorFold](https://github.com/ashhart/TensorFold) for you.
+Lumilo runs [Splash](https://github.com/incoai/splash) or
+[llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for you.
 It starts and stops the server, shows its state, memory and generation
 speed, downloads and deletes models, launches coding agents against it, and
 installs or updates the engine. One engine runs at a time; you choose it in
@@ -64,7 +63,7 @@ brew install --cask kotuke/tap/lumilo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
-  <img src="docs/images/features-light.png" alt="First-run model suggestions, TensorFold's model list with image input and a DFlash2 drafter, llama.cpp open to the network with an API key, the delete dialog">
+  <img src="docs/images/features-light.png" alt="First-run model suggestions, Splash's model list with image input and a DFlash2 draft, llama.cpp open to the network with an API key, the delete dialog">
 </picture>
 
 ## In the menu bar
@@ -106,7 +105,7 @@ Arabic. Lumilo follows the system language, or the one you pick in Settings.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/languages-dark.png">
-  <img src="docs/images/languages-light.png" alt="The Lumilo panel in eight languages, under Splash, llama.cpp and TensorFold">
+  <img src="docs/images/languages-light.png" alt="The Lumilo panel in eight languages, under Splash and llama.cpp">
 </picture>
 
 ## Install
@@ -160,8 +159,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   card shows its live speed with the average beside it ("47 tok/s, now ·
   average 44") and a point at its end of the line.
 - **Unload and reload** the model weights without stopping the server, and
-  unload automatically when idle. llama.cpp and TensorFold unload only when
-  idle.
+  unload automatically when idle. llama.cpp unloads only when idle.
 - **Models.** Pick an installed model, or add one by its Hugging Face name
   (`owner/repo:variant`). Changes made outside Lumilo show up on their own:
   opening the panel looks for the engines and models again, and while it is
@@ -175,7 +173,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   (`downloads.json` beside the settings) and show as "Paused" with what they
   fetched, Resume and Remove; nothing starts on its own at launch. A switch
   to another engine pauses its downloads, and an engine update holds them
-  and goes on after. llama.cpp and TensorFold resume a file from its partial
+  and goes on after. llama.cpp resumes a file from its partial
   blob (Range, then a SHA-256 or Git blob check); Splash's installer keeps finished files but fetches
   an unfinished one again. It can be picked once it is installed. Under
   Splash the list also shows the models "Already on this Mac": GGUFs in the
@@ -185,9 +183,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   trash button of a model deletes it from the disk after a confirmation
   that says how much it frees; it stops the server first when the server
   runs that model, and keeps files another installed model shares (the
-  draft of a model family, a vision projector). Under TensorFold,
-  Qwen3.8-27B downloads with its DFlash2 drafter, which runs by default and
-  turns off with the model's speculative decoding switch. The dialog warns when the
+  draft of a model family, a vision projector). The dialog warns when the
   files are in the Hugging Face cache, which other apps may read too. A GGUF repository without a
   vision projector downloads for text only on Splash, which refuses it with
   image input; a model that fails for that reason starts for text only in
@@ -197,8 +193,8 @@ which prints `accepted` and `source=Notarized Developer ID`.
   is not updated. The field
   completes as you type: from two letters it lists matching Hugging Face
   repositories by downloads (GGUF ones for llama.cpp; GGUF and MLX ones of
-  the architectures Splash runs for Splash; MLX ones of the families
-  TensorFold serves for TensorFold, added as `owner/repo`), and after a GGUF repository and
+  the architectures Splash runs for Splash, an MLX one added as
+  `owner/repo`), and after a GGUF repository and
   `:` it lists the variants with their sizes, 4-bit first, and warns when one
   does not fit in memory. A split GGUF whose last part is the repository's
   shared n-gram table (`ngram/`, Qwen4-35B-A3B) is offered under Splash with
@@ -211,11 +207,10 @@ which prints `accepted` and `source=Notarized Developer ID`.
   and whether they fit in memory.
 - **Agents.** One click opens a terminal (Terminal, Ghostty or Rex; pick it in
   Settings) with Claude Code, Codex, OpenCode or Pi pointed at the local server.
-  Splash launches them itself; for llama.cpp and TensorFold Lumilo passes the
+  Splash launches them itself; for llama.cpp Lumilo passes the
   server, the model and the key in the environment and the command line, and
   leaves the agents' own configuration files alone (Pi gets a provider
-  extension and, under TensorFold, Codex a home of its own in Lumilo's
-  folder, `~/Library/Application Support/Lumilo/agents`). Claude Code needs a
+  extension in Lumilo's folder, `~/Library/Application Support/Lumilo/agents`). Claude Code needs a
   context of 100K tokens or more and Pi 64K: against a smaller one the button is off and
   its tooltip says so.
 - **Install and update** the engine through Homebrew. Lumilo checks for a new
@@ -320,10 +315,9 @@ request: the strings are in `locales/<language>.json`.
 | Package | Role |
 | --- | --- |
 | `internal/engine` | The contract. `Engine`: `Info()` (ID, name, logo, capabilities, suggestions, model search, agents), `Installer()`, models, the serve command (context size, download on start), the optional `Downloader` (download apart from the server), output parsing, failure classes, download meter, probing, release and restore, agent commands. `Installer`: `Describe()` (method, size on disk, commands, prerequisite), `Detect`, `Install`, `Upgrade`, `Latest`, `ReleaseNotesURL`. The memory estimate (`Estimate`, `Judge`) |
-| `internal/engines/enginekit` | What engines share: the local HTTP request with a bearer key, the Prometheus text parser, executable lookup at Homebrew paths, the child environment, embedded logos (agents and model makers such as Qwen), release feeds (GitHub, Homebrew formula API, a tap's formula), the Hugging Face hub cache and its download meter, and `Homebrew`, the installer of an engine with a Homebrew formula |
+| `internal/engines/enginekit` | What engines share: the local HTTP request with a bearer key, the Prometheus text parser, executable lookup at Homebrew paths, the child environment, embedded logos (agents and model makers such as Qwen), release feeds (GitHub, Homebrew formula API), the Hugging Face hub cache and its download meter, and `Homebrew`, the installer of an engine with a Homebrew formula |
 | `internal/engines/splash` | The Splash implementation. Everything specific to Splash lives here: formula, lock files, log lines, metric names, error texts |
 | `internal/engines/llamacpp` | The llama.cpp (`llama-server`) implementation: GGUF models from the Hugging Face cache, `/health`, `/props` and `/metrics`, log lines, error texts, suggestions |
-| `internal/engines/tensorfold` | The TensorFold implementation: MLX checkpoints of the families its native engine serves, from the Hugging Face cache, DFlash2 drafters, `/health`, `/memory` and `/metrics`, idle unload, log lines, error texts |
 | `internal/core` | The engine-agnostic supervisor. It installs and updates engines through their `Installer`, runs the server, switches engines, runs model downloads apart from the server (`DownloadModel`, `View.Downloads`), polls the server, keeps the speed history and publishes a `View` |
 | `internal/appupdate` | Lumilo's own updates: the daily check of the release feed (`mygo.Updater`), the background download and install, the state the panel shows |
 | `internal/panel` | The panel and settings screens, drawn from a `View` |
@@ -369,8 +363,7 @@ the system-rendered icon before running `codesign --verify --deep --strict`.
    no other download of the engine runs. Splash runs its own model
    installer (`install/models.py … prepare`, the step `splash serve` runs
    before it serves); llama.cpp's files are fetched by Lumilo into the
-   Hugging Face hub cache in the layout `llama-server -hf` reads, and
-   TensorFold's in the layout `tensorfold pull` writes
+   Hugging Face hub cache in the layout `llama-server -hf` reads
    (`enginekit.HubDownload`: resume, SHA-256 or Git blob check, atomic
    rename). An
    engine without it downloads on the server's start instead: then
@@ -382,8 +375,8 @@ the system-rendered icon before running `codesign --verify --deep --strict`.
    (Splash assembles a GGUF of the hub cache).
 5. Add it to the engine list in `app.go`.
 6. Test it against responses and output recorded from the real server, as
-   `internal/engines/splash/testdata`, `internal/engines/llamacpp/testdata`
-   and `internal/engines/tensorfold/testdata` do. For an engine installed with Homebrew, the supervisor and the panel
+   `internal/engines/splash/testdata` and `internal/engines/llamacpp/testdata`
+   do. For an engine installed with Homebrew, the supervisor and the panel
    need no change.
 
 ## License

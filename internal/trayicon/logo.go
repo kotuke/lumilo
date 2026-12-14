@@ -65,9 +65,9 @@ func logoFor(name string) *logoMark {
 }
 
 // logoMask reads the logo in its own colours and keeps its silhouette:
-// the alpha of a mark (llama.cpp, TensorFold) or how far a pixel is from
-// the background of a tile (Splash: a light mark on coral). A soft edge
-// (TensorFold's glow) is cut to a crisp one, and Logo.Cuts are cut out.
+// the alpha of a mark (llama.cpp) or how far a pixel is from the
+// background of a tile (Splash: a light mark on coral). A soft edge (a
+// glow) is cut to a crisp one, and Logo.Cuts are cut out.
 // nil when the logo cannot be read.
 func logoMask(l engine.Logo) *logoMark {
 	data := l.Light

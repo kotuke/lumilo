@@ -93,9 +93,6 @@ func (p *Panel) featureRows(c *ui.Context, f *frame) {
 		on := !opt.NoVision
 		was := on
 		tip := m.VisionTip(format.GB(f.loc, md.Features.VisionBytes))
-		if md.Features.NoJPEG {
-			tip += ". " + m.VisionNoJPEG()
-		}
 		featureSwitch(c, f, "vision:"+md.ID, m.Vision(), tip, &on, false)
 		if on != was {
 			p.setOptions(md.ID, func(o *engine.ModelOptions) { o.NoVision = !on })

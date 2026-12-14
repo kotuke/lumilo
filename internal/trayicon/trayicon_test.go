@@ -16,7 +16,6 @@ import (
 	"github.com/kotuke/lumilo/internal/engine"
 	"github.com/kotuke/lumilo/internal/engines/llamacpp"
 	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/engines/tensorfold"
 )
 
 var phases = []core.Phase{
@@ -254,7 +253,7 @@ func TestLogoStates(t *testing.T) {
 // the pulse comes back to full.
 func TestLogoPulseKeepsPlace(t *testing.T) {
 	for name, l := range map[string]engine.Logo{
-		"Splash": splash.New().Info().Logo, "llama.cpp": llamacpp.New().Info().Logo, "TensorFold": tensorfold.New().Info().Logo,
+		"Splash": splash.New().Info().Logo, "llama.cpp": llamacpp.New().Info().Logo,
 	} {
 		key := "pulse-" + name
 		SetLogo(key, l)
