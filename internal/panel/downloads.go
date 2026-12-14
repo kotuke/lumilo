@@ -272,7 +272,7 @@ func ngramTag(c *ui.Context, f *frame, table, total int64) {
 	ui.TooltipBase(c, tag, func(el ui.Element) {
 		el.Width(226).Padding(8, 10).Radius(8).Gap(2).Background(fill).TextColor(ink).
 			Shadow(0, 6, 18, 0, ui.RGBA(0, 0, 0, 0.18))
-		el.AttachTo(tag, ui.AnchorTop, ui.AnchorBottom).Margin(0, 0, 6, 0)
+		el.AttachTo(tag, ui.AnchorBottom, ui.AnchorTop).Margin(6, 0, 0, 0)
 		el.Children(func() {
 			txt(c, title, 11).FontWeight(600)
 			txt(c, tip, 11).Opacity(0.8)
