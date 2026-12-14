@@ -426,6 +426,7 @@ type addChoice struct {
 	md    engine.Model
 	tag   string
 	bytes int64       // the weights; 0 = not known yet
+	table int64       // of bytes, a PLE table the engine may stream
 	info  hf.RepoInfo // what the hub said of the repository
 	known bool        // the hub's answer is in
 }
@@ -454,14 +455,14 @@ func (p *Panel) addChosen(rows []addRow) (ch addChoice, ok bool) {
 	case colon:
 		for _, v := range st.vars {
 			if ch.known && strings.EqualFold(v.Tag, ch.tag) {
-				ch.bytes = v.Bytes
+				ch.bytes, ch.table = v.Bytes, v.Table
 			}
 		}
 	default:
 		if !ch.known || ch.info.GGUF {
 			return ch, false
 		}
-		ch.bytes = ch.info.Weights
+		ch.bytes, ch.table = ch.info.Weights, ch.info.Table
 	}
 	return ch, true
 }
@@ -546,7 +547,7 @@ func (p *Panel) addSummary(c *ui.Context, f *frame, ch addChoice) {
 			case loading:
 				txt(c, m.AddModelLoading(), 11).TextColor(t.muted).LineHeight(1.35).Role(ui.RoleStatus)
 			case ch.bytes > 0:
-				p.needNote(c, f, repoModel(ch.info, ch.bytes), engine.Config{})
+				p.needNote(c, f, repoModel(ch.info, ch.bytes, ch.table), engine.Config{})
 			}
 		})
 		b := btn(c).Key("add-model-download").Height(26).Radius(13).PaddingStart(8).PaddingEnd(10).Gap(5).Shrink(0).
@@ -671,7 +672,7 @@ func (p *Panel) repoRow(c *ui.Context, f *frame, r hf.Repo, sel, mixed, scroll b
 // as a warning when that does not fit.
 func (p *Panel) variantRow(c *ui.Context, f *frame, v hf.Variant, sel, scroll bool, click func()) {
 	t := f.pal
-	md := repoModel(p.add.info, v.Bytes)
+	md := repoModel(p.add.info, v.Bytes, v.Table)
 	_, fit := p.judge(md, engine.Config{})
 	fits := fit != engine.FitsNot
 	size := format.GB(f.loc, v.Bytes)

@@ -397,6 +397,10 @@ type SearchSpec struct {
 	// MLX, when set, are the MLX quantizations the engine loads; an MLX
 	// checkpoint with another one, or none, is refused.
 	MLX *MLXQuants
+	// SharedTables: a root split GGUF that lacks only its last part takes
+	// the repository's shared PLE n-gram table (ngram/) as that part, as
+	// Splash does (hf.Rules.SharedTables).
+	SharedTables bool
 }
 
 // MLXQuants are MLX quantizations, as config.json's "quantization" names

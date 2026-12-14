@@ -14,7 +14,10 @@ import (
 // two GGUF layouts: llama.cpp's converter writes inkling2_loop, Unsloth's
 // own release inkling2 (install/gguf.py INKLING2_LOOP_KEYS, Splash 1.8.1);
 // its MLX model types are not searched: Splash 1.8.1's Python tables do not
-// name them, and the native engine's are not checked here.
+// name them, and the native engine's are not checked here. unsloth's
+// Qwen4-35B-A3B-MLX-4bit is qwen4_moe: Splash's native engine names
+// qwen4_moe_text, and the checkpoint's tokenizer files are those of the
+// Qwen4-35B-A3B family (install/families.py QWEN4_TOKENIZER).
 //
 // Variants: Splash loads quantized GGUFs of the types in install/gguf.py
 // QUANTIZED_TYPES (lines 545-569: Q2_K…Q6_K, Q8_0, Q4_0/1, Q5_0/1, IQ1_S…
@@ -28,10 +31,13 @@ func modelSearch() engine.SearchSpec {
 	return engine.SearchSpec{
 		Sources: []engine.SearchSource{
 			{Filter: "gguf", Architectures: []string{"qwen35", "qwen35moe", "qwen4exp", "flint", "inkling2", "inkling2_loop"}},
-			{Filter: "mlx", Architectures: []string{"qwen3_5", "qwen3_5_text", "qwen3_5_moe", "qwen3_5_moe_text", "qwen4_exp", "qwen4_exp_text", "flint"}},
+			{Filter: "mlx", Architectures: []string{"qwen3_5", "qwen3_5_text", "qwen3_5_moe", "qwen3_5_moe_text", "qwen4_exp", "qwen4_exp_text", "qwen4_moe", "qwen4_moe_text", "flint"}},
 		},
 		RefuseGGUF: []string{"BF16", "F16", "F32", "TQ1_0", "TQ2_0", "Q1_0"},
 		MLX:        &engine.MLXQuants{Bits: []int{2, 3, 4, 5, 6, 8}, Groups: []int{32, 64, 128}, Modes: []string{"mxfp4", "nvfp4"}},
+		// ISTA-DASLab's Qwen4-35B-A3B GGUFs: install/upstream.py
+		// root_targets, shared_table (Splash 1.8.1).
+		SharedTables: true,
 	}
 }
 

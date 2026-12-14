@@ -21,11 +21,12 @@ func (p *Panel) judge(md engine.Model, cfg engine.Config) (engine.Need, engine.F
 }
 
 // repoModel is a repository seen on the hub as a Model to judge: weights of
-// that many bytes and its vision projector. Its drafts are not known until
-// it is installed: engine.Estimate counts the one the engine always runs
-// (MemoryCaps.DefaultDraft).
-func repoModel(info hf.RepoInfo, weights int64) engine.Model {
-	md := engine.Model{SizeBytes: weights, ContextLength: info.Context, KVElements: info.KVElements}
+// that many bytes, table of them a PLE n-gram table the engine may stream
+// (Model.StreamedBytes), and its vision projector. Its drafts are not known
+// until it is installed: engine.Estimate counts the one the engine always
+// runs (MemoryCaps.DefaultDraft).
+func repoModel(info hf.RepoInfo, weights, table int64) engine.Model {
+	md := engine.Model{SizeBytes: weights, StreamedBytes: table, ContextLength: info.Context, KVElements: info.KVElements}
 	md.Features.DraftsUnknown = true
 	if info.Vision > 0 {
 		md.Features.Vision, md.Features.VisionBytes = true, info.Vision

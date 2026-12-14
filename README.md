@@ -200,7 +200,10 @@ which prints `accepted` and `source=Notarized Developer ID`.
   the architectures Splash runs for Splash; MLX ones of the families
   TensorFold serves for TensorFold, added as `owner/repo`), and after a GGUF repository and
   `:` it lists the variants with their sizes, 4-bit first, and warns when one
-  does not fit in memory. Arrows move, Enter or Tab take, Esc closes; it says
+  does not fit in memory. A split GGUF whose last part is the repository's
+  shared n-gram table (`ngram/`, Qwen4-35B-A3B) is offered under Splash with
+  that table, which counts in the download but, streamed from the SSD, not
+  in memory; so does the table inside an MLX checkpoint. Arrows move, Enter or Tab take, Esc closes; it says
   when nothing was found, when a repository has no variant the engine runs,
   and when Hugging Face is unreachable (the field still works without the
   list). With no model

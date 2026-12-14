@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/kotuke/lumilo/internal/engine"
 	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/lumilo/internal/safetensors"
 )
 
 // Splash keeps a model as a symlink models/<owner>/<repo>[:<variant>] to an
@@ -133,8 +135,59 @@ func readModel(dir, id string) (engine.Model, bool) {
 			}
 			m.StreamedBytes = h.table
 		}
+	} else if len(a.shards) > 0 && configPLE(dir) {
+		m.StreamedBytes = mlxTable(a.shards)
 	}
 	return m, true
+}
+
+// configPLE reports whether the assembly's config.json gives the model
+// per-layer n-gram embeddings (ngram_size, as Qwen4-35B-A3B's text_config
+// does).
+func configPLE(dir string) bool {
+	data, err := os.ReadFile(filepath.Join(dir, "config.json"))
+	if err != nil {
+		return false
+	}
+	var c struct {
+		NGram int `json:"ngram_size"`
+		Text  struct {
+			NGram int `json:"ngram_size"`
+		} `json:"text_config"`
+	}
+	return json.Unmarshal(data, &c) == nil && (c.NGram > 0 || c.Text.NGram > 0)
+}
+
+// mlxTable is what the PLE n-gram table of an MLX target takes, by its
+// shards' headers (safetensors.PLETable): Splash streams it too
+// (--ple-file-cache reads "three a row of an MLX checkpoint", "splash
+// serve --help" 1.8.1), 11.5 GB of unsloth's Qwen4-35B-A3B-MLX-4bit. It
+// shares readHeader's cache, by the first shard.
+func mlxTable(shards []string) int64 {
+	first := slices.Min(shards)
+	st, err := os.Stat(first)
+	if err != nil {
+		return 0
+	}
+	headers.Lock()
+	e, ok := headers.m[first]
+	headers.Unlock()
+	if ok && e.size == st.Size() && e.mod.Equal(st.ModTime()) {
+		return e.h.table
+	}
+	var n int64
+	for _, s := range shards {
+		if b, err := safetensors.FileBytes(s, safetensors.PLETable); err == nil {
+			n += b
+		}
+	}
+	headers.Lock()
+	if headers.m == nil {
+		headers.m = map[string]headerEntry{}
+	}
+	headers.m[first] = headerEntry{st.Size(), st.ModTime(), targetHeader{table: n}}
+	headers.Unlock()
+	return n
 }
 
 // targetHeader is what readModel takes from a target's GGUF parts: the first
@@ -227,6 +280,7 @@ type assembly struct {
 	draft  int64    // draft/: the DFlash2 draft, as stored (BF16)
 	gguf   string   // the first target GGUF, "" for an MLX target
 	parts  []string // the target's GGUF files
+	shards []string // the target's safetensors files (MLX)
 	drafts string   // the draft's repository, e.g. "incoai/Qwen3.8-27B-DFlash2"
 	model  string   // the model ID the assembly was installed for
 }
@@ -277,6 +331,9 @@ func readAssembly(dir string) (assembly, bool) {
 				}
 			}
 			a.target += f.Bytes
+			if strings.HasSuffix(name, ".safetensors") {
+				a.shards = append(a.shards, f.Path)
+			}
 			if strings.HasSuffix(name, ".gguf") {
 				a.parts = append(a.parts, f.Path)
 				if first == "" || name < first {
