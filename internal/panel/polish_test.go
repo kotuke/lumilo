@@ -6,9 +6,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/locales"
 )
 
 // The subtitle of a foreign server shows its whole uptime in every

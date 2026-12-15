@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // downloadView is a download run of the model with the known size total and

@@ -13,12 +13,12 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/hf"
-	"github.com/kotuke/lumilo/internal/panel"
-	"github.com/kotuke/lumilo/internal/settings"
-	"github.com/kotuke/lumilo/internal/terminal"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/hf"
+	"github.com/kotuke/syntha/internal/panel"
+	"github.com/kotuke/syntha/internal/settings"
+	"github.com/kotuke/syntha/internal/terminal"
 )
 
 // app implements panel.Actions: engine commands go to the supervisor, the

@@ -6,8 +6,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // main builds the main screen, block by block in the mockup's order.
@@ -244,7 +244,7 @@ func (p *Panel) headerButtons(c *ui.Context, f *frame, s *mainState) {
 	iconBtn(c, f, m.Log(), "file-text", false, p.act.OpenLog)
 	sb := iconBtn(c, f, m.Settings(), "settings", false, func() { p.openSettings(false) })
 	if p.appReady() {
-		// A new version of Lumilo waits for a restart, which Settings
+		// A new version of Syntha waits for a restart, which Settings
 		// offers: a dot on the button says so.
 		sb.Description(m.AppUpdReady(p.app.st.Version)).DrawOver(func(pt *ui.Painter, r ui.Rect) {
 			x := r.X + r.W - 7

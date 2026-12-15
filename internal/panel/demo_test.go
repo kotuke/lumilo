@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/trayicon"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/trayicon"
 )
 
 // demoFPS is the frame rate of the README's demo (scripts/readme-images.py).
@@ -89,14 +89,14 @@ func demoView(s float64) core.View {
 	return v
 }
 
-// LUMILO_DEMO_DIR=… saves the demo's frames in both themes at 2x with the
-// menu-bar icon of each and frames.json: the panel as Lumilo starts Splash
+// SYNTHA_DEMO_DIR=… saves the demo's frames in both themes at 2x with the
+// menu-bar icon of each and frames.json: the panel as Syntha starts Splash
 // with Qwen3.8-27B and serves requests back to back, until the last one
 // ends and a second after, at demoFPS.
 func TestDemo(t *testing.T) {
-	dir := os.Getenv("LUMILO_DEMO_DIR")
+	dir := os.Getenv("SYNTHA_DEMO_DIR")
 	if dir == "" {
-		t.Skip("LUMILO_DEMO_DIR is not set")
+		t.Skip("SYNTHA_DEMO_DIR is not set")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

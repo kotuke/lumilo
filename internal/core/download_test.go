@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // dlEngine is the fake engine with a Downloader the test drives: each

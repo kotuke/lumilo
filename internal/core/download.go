@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // DownloadState is where a download job is.
@@ -21,7 +21,7 @@ const (
 	// runs at a time), or for an update of the engine to finish.
 	DownloadQueued
 	// DownloadPaused stopped with what it fetched kept: the user paused
-	// it, Lumilo quit, or the user switched to another engine.
+	// it, Syntha quit, or the user switched to another engine.
 	// DownloadModel resumes it; DismissDownload removes it and its partial
 	// files.
 	DownloadPaused

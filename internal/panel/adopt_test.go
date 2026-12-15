@@ -1,9 +1,9 @@
 package panel
 
 import (
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/locales"
 )
 
 // qwen38OnDisk is Qwen3.8-27B as llama.cpp downloaded it: in the hub

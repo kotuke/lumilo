@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/locales"
 )
 
 // The mockup language codes and the catalog tags the app passes in.

@@ -1,5 +1,5 @@
 {
-  "name": "Lumilo",
+  "name": "Syntha",
   "identifier": "ru.kotuke.lumilo",
   "version": "0.4.2",
   "out": "build",
@@ -9,7 +9,7 @@
   },
   "updates": {
     "publicKey": "/pTQTwb06TviUFlDlovUXeSJQYCQAMdy4o7khPappT4=",
-    "github": "kotuke/lumilo"
+    "github": "kotuke/syntha"
   },
   "macos": {
     "signingIdentity": "Developer ID Application: Aleksandr Davydenko (88VB25X5UW)",

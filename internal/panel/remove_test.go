@@ -3,9 +3,9 @@ package panel
 import (
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/locales"
 )
 
 // counted is v with the deletion of the sample model counted.

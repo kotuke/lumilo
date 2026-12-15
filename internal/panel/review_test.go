@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/locales"
 )
 
 // reviewBoards are the states the review of 27.10.2026 added or changed.

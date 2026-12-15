@@ -3,12 +3,12 @@ package panel
 import (
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/appupdate"
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/appupdate"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
 )
 
-// appUpdate is what the panel knows of Lumilo's own update.
+// appUpdate is what the panel knows of Syntha's own update.
 type appUpdate struct {
 	st      appupdate.State
 	version string // the running version
@@ -23,17 +23,17 @@ type appUpdate struct {
 	restartLater bool
 }
 
-// SetAppInfo tells the running version of Lumilo and whether it is a
+// SetAppInfo tells the running version of Syntha and whether it is a
 // published release.
 func (p *Panel) SetAppInfo(version string, release bool) {
 	p.app.version, p.app.release = version, release
 }
 
-// SetAppUpdate shows the state of Lumilo's update. Call it on the UI
+// SetAppUpdate shows the state of Syntha's update. Call it on the UI
 // thread.
 func (p *Panel) SetAppUpdate(s appupdate.State) { p.app.st = s }
 
-// appReady reports whether a new version of Lumilo waits for a restart.
+// appReady reports whether a new version of Syntha waits for a restart.
 func (p *Panel) appReady() bool { return p.app.st.Phase == appupdate.PhaseReady }
 
 // restartToUpdate restarts into the new version, after asking when that
@@ -93,7 +93,7 @@ func (p *Panel) appCheck() {
 	p.act.CheckAppUpdate()
 }
 
-// appRows are Lumilo's version and update in the App card: the version
+// appRows are Syntha's version and update in the App card: the version
 // with a button for the next step, a line that says where the update is,
 // and the switch of automatic downloads.
 func (p *Panel) appRows(c *ui.Context, f *frame, s *settingsState) {
@@ -125,7 +125,7 @@ func (p *Panel) appRows(c *ui.Context, f *frame, s *settingsState) {
 			sub, tone = m.CheckFailed(), t.err
 		}
 	}
-	updateRow(c, f, "Lumilo", sub, tone, func() {
+	updateRow(c, f, "Syntha", sub, tone, func() {
 		if !st.Enabled {
 			return
 		}
@@ -138,7 +138,7 @@ func (p *Panel) appRows(c *ui.Context, f *frame, s *settingsState) {
 			fillBtn(c, f, "app-retry", m.UpdBtn(), p.act.DownloadAppUpdate)
 		case appupdate.PhaseDownloading:
 		default:
-			checkBtn(c, f, "app-check", m.EngineVersion("Lumilo"), p.appChecking(), p.appCheck)
+			checkBtn(c, f, "app-check", m.EngineVersion("Syntha"), p.appChecking(), p.appCheck)
 		}
 	})
 	if st.Enabled && a.release {

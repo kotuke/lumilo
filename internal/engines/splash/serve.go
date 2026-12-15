@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // ServeCommand builds "splash serve ..." (flags: ref §1.1, checked against

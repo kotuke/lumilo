@@ -1,4 +1,4 @@
-// Package engine defines what Lumilo needs from a local LLM engine.
+// Package engine defines what Syntha needs from a local LLM engine.
 //
 // The panel, the tray icon and the supervisor only talk to these interfaces
 // (Engine and its Installer). Everything engine-specific — command lines,
@@ -21,7 +21,7 @@ type Engine interface {
 	// Info is what the engine is: its name, logo, capabilities, models to
 	// suggest and agents. It never changes.
 	Info() Info
-	// Installer installs and updates the engine. Lumilo installs and
+	// Installer installs and updates the engine. Syntha installs and
 	// updates engines only through it.
 	Installer() Installer
 
@@ -75,7 +75,7 @@ type Engine interface {
 }
 
 // Downloader is an Engine that can download a model without serving it.
-// Lumilo downloads models through it, apart from the server: the server
+// Syntha downloads models through it, apart from the server: the server
 // keeps running its model meanwhile. An engine without it downloads a model
 // on the server's start (Config.ModelUpdates, WatchDownload).
 type Downloader interface {
@@ -146,7 +146,7 @@ type Info struct {
 	Name string
 	// Logo is the engine's brand mark in its own colours.
 	Logo Logo
-	// Caps says which of Lumilo's controls the engine supports.
+	// Caps says which of Syntha's controls the engine supports.
 	Caps Caps
 	// Suggestions are models to offer for download when none is installed,
 	// in the order to show them.
@@ -334,7 +334,7 @@ type Logo struct {
 	Bare bool
 }
 
-// Caps are what an engine supports of Lumilo's controls. The panel hides
+// Caps are what an engine supports of Syntha's controls. The panel hides
 // a control the engine does not support.
 type Caps struct {
 	// Chat: the server has a chat page (Engine.ChatURL).
@@ -429,7 +429,7 @@ const (
 	AccessNetwork               // every interface (0.0.0.0): local network, VPN, forwarded ports
 )
 
-// Config is how Lumilo wants the server to run.
+// Config is how Syntha wants the server to run.
 type Config struct {
 	Model        string        // Model.ID
 	Port         int           // e.g. 8000
@@ -555,7 +555,7 @@ const (
 	FailMemory                     // not enough memory for the model
 	FailExit                       // anything else: exit code and log
 	// FailNoKey: the network access needs an API key and there is none
-	// (the Keychain could not be read, or holds none). Lumilo refuses to
+	// (the Keychain could not be read, or holds none). Syntha refuses to
 	// serve every interface without a key; nothing was started.
 	FailNoKey
 	// FailNoVision: the model's image input cannot be prepared (its

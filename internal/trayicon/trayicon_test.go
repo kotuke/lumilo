@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/engines/splash"
 )
 
 var phases = []core.Phase{
@@ -36,7 +36,7 @@ func view(p core.Phase) core.View {
 // Every state of every engine draws: right height, sane width,
 // transparent corner, and only black ink, as a template image must.
 func TestEveryState(t *testing.T) {
-	dir := os.Getenv("LUMILO_ICON_DIR")
+	dir := os.Getenv("SYNTHA_ICON_DIR")
 	for name, logo := range map[string]engine.Logo{"Splash": splash.New().Info().Logo, "llama.cpp": llamacpp.New().Info().Logo} {
 		for _, p := range phases {
 			v := view(p)
@@ -126,13 +126,13 @@ func TestPanelMetricsStayOutOfTray(t *testing.T) {
 }
 
 func TestToolTip(t *testing.T) {
-	if got := ToolTip(view(core.PhaseGenerating), "en"); got != "Lumilo — Splash Responding" && !strings.HasPrefix(got, "Lumilo — Splash ") {
+	if got := ToolTip(view(core.PhaseGenerating), "en"); got != "Syntha — Splash Responding" && !strings.HasPrefix(got, "Syntha — Splash ") {
 		t.Errorf("tooltip %q", got)
 	}
 	tips := map[string]bool{}
 	for _, p := range phases {
 		tip := ToolTip(view(p), "en")
-		if !strings.HasPrefix(tip, "Lumilo — Splash ") || len(tip) <= len("Lumilo — Splash ") {
+		if !strings.HasPrefix(tip, "Syntha — Splash ") || len(tip) <= len("Syntha — Splash ") {
 			t.Errorf("phase %d: %q", p, tip)
 		}
 		tips[tip] = true

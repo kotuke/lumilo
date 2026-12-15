@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/gguf"
-	"github.com/kotuke/lumilo/internal/safetensors"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/gguf"
+	"github.com/kotuke/syntha/internal/safetensors"
 )
 
 // Splash keeps a model as a symlink models/<owner>/<repo>[:<variant>] to an
@@ -28,7 +28,7 @@ import (
 // (install/models.py refuse_package). Links with revision, draft or
 // language-only options are hashed under .selections; of those, only the
 // language-only one of a model is listed (textOnlyLink), as the model's ID
-// without vision: Lumilo installs it for a model whose repository has no
+// without vision: Syntha installs it for a model whose repository has no
 // vision projector.
 //
 // Splash serves only the families in install/families.py and has no marker

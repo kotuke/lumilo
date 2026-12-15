@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 const testCommit = "13ac06624948e4d8589cb4b6f90100837342fcb8"

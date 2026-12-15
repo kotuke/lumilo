@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 const fixtureModel = "orcarouter/OrcaCyber-Nano-1.0:Mix-15.7G"

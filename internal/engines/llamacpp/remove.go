@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 var _ engine.Remover = (*LlamaCpp)(nil)

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // newEngine returns an engine whose ps sees nothing, so probes of

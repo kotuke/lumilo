@@ -30,7 +30,7 @@ func setupLog() {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return
 	}
-	path := filepath.Join(dir, "lumilo.log")
+	path := filepath.Join(dir, "syntha.log")
 	flags := os.O_WRONLY | os.O_CREATE | os.O_APPEND
 	if fi, err := os.Stat(path); err == nil && fi.Size() > 1<<20 {
 		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC // keep the log small

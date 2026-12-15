@@ -5,11 +5,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/hf"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/hf"
 )
 
 // noModels is a stopped engine without a model.
@@ -40,7 +40,7 @@ func engineBoards() []board {
 	}
 	return []board{
 		// llama.cpp: its logo and name, no Unload (no release on request),
-		// the agents Lumilo points at it.
+		// the agents Syntha points at it.
 		{name: "llamacpp-ready", build: func(b *bench) {
 			b.rec.eng = llamacpp.New()
 			b.show(llamaView(), time.Hour)
@@ -55,7 +55,7 @@ func engineBoards() []board {
 		}},
 		{name: "llamacpp-settings-network", build: func(b *bench) {
 			pr := defaultPrefs()
-			pr.Access, pr.APIKey = engine.AccessNetwork, "sk-lumilo-0000000000003f9a"
+			pr.Access, pr.APIKey = engine.AccessNetwork, "sk-syntha-0000000000003f9a"
 			b.p.SetPrefs(pr)
 			b.show(llamaView(), time.Hour)
 			b.click("Settings")
@@ -179,7 +179,7 @@ func engineBoards() []board {
 			b.want("This model takes at most 986K")
 			b.none("512K")
 		}},
-		// A size stored past the most (before Lumilo knew it) is called out.
+		// A size stored past the most (before Syntha knew it) is called out.
 		{name: "settings-context-past-max", build: func(b *bench) {
 			v := withNative()
 			v.Model.ContextLength, v.Model.MaxContext = 1_010_000, 1_010_000

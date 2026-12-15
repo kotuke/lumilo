@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
-	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/gguf"
 )
 
 func TestInfo(t *testing.T) {
@@ -546,7 +546,7 @@ func TestFindRunning(t *testing.T) {
 	e.ps = psListing(
 		"    1     0  28720 /sbin/launchd",
 		// A path with spaces: ps joins argv with spaces.
-		"  100     1 4606176 /opt/homebrew/bin/llama-server -m /Users/user/Library/Application Support/Lumilo/m 1.gguf --port "+p(ready)+" --metrics --sleep-idle-seconds 600",
+		"  100     1 4606176 /opt/homebrew/bin/llama-server -m /Users/user/Library/Application Support/Syntha/m 1.gguf --port "+p(ready)+" --metrics --sleep-idle-seconds 600",
 		"  200     1  90000 /usr/local/bin/llama-server -hf ggml-org/Qwen3-0.6B-GGUF:Q8_0 --port="+p(loading),
 		"  300     1  10000 llama-server --port "+p(dead)+" -m /x.gguf",                    // not answering
 		"  400     1  10000 /opt/homebrew/bin/llama-server --port "+p(other)+" -m /y.gguf", // answers, but not like llama-server
@@ -560,7 +560,7 @@ func TestFindRunning(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []engine.Running{
-		{PID: 100, Port: ready, Model: "/Users/user/Library/Application Support/Lumilo/m 1.gguf"},
+		{PID: 100, Port: ready, Model: "/Users/user/Library/Application Support/Syntha/m 1.gguf"},
 		{PID: 200, Port: loading, Model: "ggml-org/Qwen3-0.6B-GGUF:Q8_0"},
 	}
 	if want[0].Port > want[1].Port {

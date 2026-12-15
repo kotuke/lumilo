@@ -8,8 +8,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // engineCard is the engine choice: every engine with its logo and its

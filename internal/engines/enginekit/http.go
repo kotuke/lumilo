@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // LocalClient is an HTTP client for a server on 127.0.0.1: no keep-alive
@@ -68,7 +68,7 @@ func getFeed(ctx context.Context, url string, limit int64, headers ...string) ([
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "Lumilo")
+	req.Header.Set("User-Agent", "Syntha")
 	for i := 0; i+1 < len(headers); i += 2 {
 		req.Header.Set(headers[i], headers[i+1])
 	}

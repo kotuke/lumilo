@@ -9,11 +9,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/internal/hf"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/internal/hf"
+	"github.com/kotuke/syntha/locales"
 )
 
 // The name typed in "Add model…" completes in two steps. From two letters on,

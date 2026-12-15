@@ -3,8 +3,8 @@ package panel
 import (
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // Memory card: 30-segment memory bar, Unload or Load, disk bar.

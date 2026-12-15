@@ -1,4 +1,4 @@
-Lumilo includes the third-party material below, which keeps its own license.
+Syntha includes the third-party material below, which keeps its own license.
 
 Tabler Icons (https://tabler.io/icons)
 Interface icons in internal/ and resources/ are Tabler Icons.
@@ -18,7 +18,7 @@ Homebrew project.
 Splash (https://github.com/incoai/splash)
 The Splash logo is the GitHub avatar of the incoai organization
 (https://avatars.githubusercontent.com/u/282140180, 256 px PNG) and
-identifies the Splash engine. Splash is a trademark of its owners; Lumilo
+identifies the Splash engine. Splash is a trademark of its owners; Syntha
 is not affiliated with or endorsed by them.
 
 llama.cpp brand assets (https://github.com/ggml-org/llama.brand)
@@ -26,7 +26,7 @@ The llama.cpp icons (icon/icon-dark.svg and icon/icon-light.svg) identify
 the llama.cpp engine. CC BY-NC 4.0, with the permission in BRAND-USAGE.md
 to reproduce and redistribute the marks, also commercially and in
 software, to identify or refer to llama.cpp. llama.cpp is a trademark of
-its owners; Lumilo is not affiliated with or endorsed by them.
+its owners; Syntha is not affiliated with or endorsed by them.
 
 MIT License text (applies to the MIT-licensed items above, with their own
 copyright lines):

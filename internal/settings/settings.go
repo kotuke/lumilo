@@ -12,7 +12,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Defaults for a fresh install.
@@ -47,9 +47,9 @@ type Settings struct {
 	// "phosphor" or "moonlight"). Kept only until the Finder override it
 	// set is cleared at launch; nothing sets it now.
 	AppIcon string `json:"app_icon,omitempty"`
-	// ThermalAlerts is opt-in so launching Lumilo never prompts for permission by default.
+	// ThermalAlerts is opt-in so launching Syntha never prompts for permission by default.
 	ThermalAlerts bool `json:"thermal_alerts,omitempty"`
-	// ManualUpdates turns the automatic download of new Lumilo versions
+	// ManualUpdates turns the automatic download of new Syntha versions
 	// off; absent, they download by themselves.
 	ManualUpdates bool     `json:"manual_updates,omitempty"`
 	Theme         string   `json:"theme,omitempty"` // "" = as in the system, "light" or "dark" once chosen in the panel
@@ -58,7 +58,7 @@ type Settings struct {
 	// LoginApplied is set once the login item was set for the first run.
 	LoginApplied bool `json:"login_applied"`
 
-	// Engine is the ID of the engine Lumilo runs, e.g. "splash".
+	// Engine is the ID of the engine Syntha runs, e.g. "splash".
 	Engine string `json:"engine"`
 	// Models is the model chosen for each engine, by engine ID; a missing
 	// one means the supervisor picks.

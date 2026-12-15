@@ -3,9 +3,9 @@ package panel
 import (
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
 )
 
 // orcaFeatures is OrcaCyber-Nano-1.0 as Splash lists it: its F16 vision

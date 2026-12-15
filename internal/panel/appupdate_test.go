@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/appupdate"
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/appupdate"
+	"github.com/kotuke/syntha/internal/core"
 )
 
-// appBench opens Settings with Lumilo's update in state st.
+// appBench opens Settings with Syntha's update in state st.
 func appBench(t *testing.T, phase core.Phase, st appupdate.State, release bool) *bench {
 	b := newBench(t, "en")
 	b.p.SetAppInfo("0.1.0", release)
@@ -20,16 +20,16 @@ func appBench(t *testing.T, phase core.Phase, st appupdate.State, release bool) 
 
 func TestAppUpdateDisabled(t *testing.T) {
 	b := appBench(t, core.PhaseStopped, appupdate.State{}, true)
-	b.want("Lumilo", "0.1.0", b.m.AppUpdOff())
+	b.want("Syntha", "0.1.0", b.m.AppUpdOff())
 	b.none(b.m.AppUpdAuto())
 }
 
 func TestAppUpdateCheck(t *testing.T) {
 	b := appBench(t, core.PhaseStopped, appupdate.State{Enabled: true}, true)
-	b.want("Lumilo", "0.1.0", b.m.AppUpdAuto())
-	// The engine's row comes first, in the engine card: Lumilo's button
+	b.want("Syntha", "0.1.0", b.m.AppUpdAuto())
+	// The engine's row comes first, in the engine card: Syntha's button
 	// is at the end of its own row.
-	b.clickEnd("Lumilo")
+	b.clickEnd("Syntha")
 	b.called("CheckAppUpdate")
 	b.notCalled("CheckUpdate")
 	b.p.SetAppUpdate(appupdate.State{Enabled: true, Check: appupdate.CheckUpToDate, CheckSeq: 1})
@@ -65,7 +65,7 @@ func TestAppUpdateDownloading(t *testing.T) {
 	b := appBench(t, core.PhaseStopped, appupdate.State{Enabled: true, Phase: appupdate.PhaseDownloading,
 		Version: "0.2.0", Done: 3_000_000, Total: 8_000_000}, true)
 	b.want("Downloading version 0.2.0 · 3 of 8 MB")
-	// Only the engine's row checks; Lumilo's has no button meanwhile.
+	// Only the engine's row checks; Syntha's has no button meanwhile.
 	if n := b.checks(); n >= idle {
 		t.Errorf("%d check texts while downloading, %d when idle", n, idle)
 	}

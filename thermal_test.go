@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/core"
 )
 
 func TestThermalAlerts(t *testing.T) {

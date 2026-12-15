@@ -68,8 +68,8 @@ TRAY = [
 
 
 def shoot(dir):
-    env = dict(os.environ, LUMILO_SHOT_DIR=dir, LUMILO_SHOT_ONLY=",".join(BOARDS),
-               LUMILO_TRAY_DIR=os.path.join(dir, "tray"), CGO_ENABLED="0")
+    env = dict(os.environ, SYNTHA_SHOT_DIR=dir, SYNTHA_SHOT_ONLY=",".join(BOARDS),
+               SYNTHA_TRAY_DIR=os.path.join(dir, "tray"), CGO_ENABLED="0")
     subprocess.run(["go", "test", "./internal/panel", "-run", "TestShot$", "-count=1"],
                    cwd=ROOT, env=env, check=True)
     subprocess.run(["go", "test", "./internal/trayicon", "-run", "TestTrayShot$", "-count=1"],
@@ -87,7 +87,7 @@ BAR = {"dark": ((18, 18, 24, 150), (245, 245, 247)), "light": ((255, 255, 255, 1
 
 
 def menubar(canvas, dir, theme, h, icon_cx, scale):
-    """Draws a menu bar across the top with Lumilo's icon open at icon_cx."""
+    """Draws a menu bar across the top with Syntha's icon open at icon_cx."""
     tint, ink = BAR[theme]
     bar = canvas.crop((0, 0, canvas.width, h)).filter(ImageFilter.GaussianBlur(20))
     bar.alpha_composite(Image.new("RGBA", bar.size, tint))
@@ -244,13 +244,13 @@ def themes(dir):
 
 
 def shoot_demo(dir):
-    env = dict(os.environ, LUMILO_DEMO_DIR=dir, CGO_ENABLED="0")
+    env = dict(os.environ, SYNTHA_DEMO_DIR=dir, CGO_ENABLED="0")
     subprocess.run(["go", "test", "./internal/panel", "-run", "TestDemo$", "-count=1"],
                    cwd=ROOT, env=env, check=True)
 
 
 def demo(dir, theme):
-    """The demo: the panel hangs from its icon in the menu bar while Lumilo
+    """The demo: the panel hangs from its icon in the menu bar while Syntha
     starts Splash and serves requests. The
     frames come from TestDemo in internal/panel; ffmpeg makes the GIF."""
     t = THEMES[theme]
@@ -272,7 +272,7 @@ def demo(dir, theme):
         im.putalpha(big.resize(im.size, Image.LANCZOS))
         im = im.resize((pw, round(im.height * scale)), Image.LANCZOS)
         place(c, im, px, bar + 10, t["shadow"])
-        # The menu bar with Lumilo's icon, highlighted as its panel is open.
+        # The menu bar with Syntha's icon, highlighted as its panel is open.
         tint, _ = BAR[theme]
         strip = c.crop((0, 0, w, bar)).filter(ImageFilter.GaussianBlur(16))
         strip.alpha_composite(Image.new("RGBA", strip.size, tint))

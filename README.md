@@ -1,14 +1,16 @@
 <div align="center">
 
-<img src="docs/images/icon.png" alt="Lumilo app icon" width="128" height="128">
+<img src="docs/images/icon.png" alt="Syntha app icon" width="128" height="128">
 
-# Lumilo
+# Syntha
+
+Formerly Lumilo.
 
 **A menu-bar panel for the LLM engines on your Mac.**<br>
 Start the server, watch memory and speed, get models from Hugging Face,
 and point coding agents at it, without a terminal.
 
-[![CI](https://github.com/kotuke/lumilo/actions/workflows/ci.yml/badge.svg)](https://github.com/kotuke/lumilo/actions/workflows/ci.yml)
+[![CI](https://github.com/kotuke/syntha/actions/workflows/ci.yml/badge.svg)](https://github.com/kotuke/syntha/actions/workflows/ci.yml)
 ![macOS on Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-black?logo=apple)
 ![Engines: Splash and llama.cpp](https://img.shields.io/badge/engines-Splash%20%C2%B7%20llama.cpp-f26b4f)
 ![8 languages](https://img.shields.io/badge/languages-8-4b6bfb)
@@ -17,12 +19,12 @@ and point coding agents at it, without a terminal.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img src="docs/images/hero-light.png" alt="Lumilo panels: llama.cpp serving Qwen3.8-27B while Qwen3.6-35B-A3B downloads, Splash generating with Qwen3.8-27B and its DFlash2 draft, Splash looking up a model's variants on Hugging Face">
+  <img src="docs/images/hero-light.png" alt="Syntha panels: llama.cpp serving Qwen3.8-27B while Qwen3.6-35B-A3B downloads, Splash generating with Qwen3.8-27B and its DFlash2 draft, Splash looking up a model's variants on Hugging Face">
 </picture>
 
 </div>
 
-Lumilo runs [Splash](https://github.com/incoai/splash) or
+Syntha runs [Splash](https://github.com/incoai/splash) or
 [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for you.
 It starts and stops the server, shows its state, memory and generation
 speed, downloads and deletes models, launches coding agents against it, and
@@ -33,15 +35,13 @@ Settings. Engines are pluggable; [mlx-serve](https://github.com/ddalcu/mlx-serve
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img src="docs/images/demo-light.gif" width="379" alt="Lumilo starts Splash with Qwen3.8-27B. The model loads and each request extends the speed line in the panel.">
+    <img src="docs/images/demo-light.gif" width="379" alt="Syntha starts Splash with Qwen3.8-27B. The model loads and each request extends the speed line in the panel.">
   </picture>
 </p>
 
-```bash
-brew install --cask kotuke/tap/lumilo
-```
+[Download the latest release](https://github.com/kotuke/syntha/releases/latest)
 
-> **Unofficial.** Lumilo is an independent project. It is not affiliated with,
+> **Unofficial.** Syntha is an independent project. It is not affiliated with,
 > endorsed by, or supported by the authors of Splash or any other engine it
 > controls. Engine names and logos belong to their owners.
 
@@ -68,7 +68,7 @@ brew install --cask kotuke/tap/lumilo
 
 ## In the menu bar
 
-Lumilo’s monochrome spark stays in the menu bar when you switch engines.
+Syntha’s monochrome spark stays in the menu bar when you switch engines.
 Hover over it to see the engine name and state. It breathes while the model
 answers, pulses while it loads and fades when it stops. A badge in its corner
 shows a pause when the model sleeps, "!" when it fails and an arrow when the
@@ -85,10 +85,10 @@ setting also keeps it still.
 ## Thermal alerts
 
 Turn on “Warn when Mac gets hot” in Settings → General and allow notifications
-from Lumilo in macOS. Alerts are off by default. While an engine runs, Lumilo
+from Syntha in macOS. Alerts are off by default. While an engine runs, Syntha
 warns after 30 continuous seconds at the system’s serious thermal state and
 immediately at critical, even if it already warned at serious. Five continuous
-minutes at nominal or fair allow a new round of alerts. Lumilo does not pause
+minutes at nominal or fair allow a new round of alerts. Syntha does not pause
 generation or change the model.
 
 ## Light and dark
@@ -100,40 +100,31 @@ The panel follows the system theme, or the one you switch to in its header.
 ## Languages
 
 English, Russian, German, French, Spanish, Japanese, Chinese (Simplified) and
-Arabic. Lumilo follows the system language, or the one you pick in Settings.
+Arabic. Syntha follows the system language, or the one you pick in Settings.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/languages-dark.png">
-  <img src="docs/images/languages-light.png" alt="The Lumilo panel in eight languages, under Splash and llama.cpp">
+  <img src="docs/images/languages-light.png" alt="The Syntha panel in eight languages, under Splash and llama.cpp">
 </picture>
 
 ## Install
 
-With [Homebrew](https://brew.sh):
-
-```bash
-brew install --cask kotuke/tap/lumilo
-```
-
-Then open Lumilo from Applications. Lumilo updates itself (see
-[Updates](#updates)), so Homebrew leaves it alone after the install.
-Version 0.1.0 could not update itself yet: update it once with
-`brew upgrade --cask kotuke/tap/lumilo` or from the
-[latest release](https://github.com/kotuke/lumilo/releases/latest).
-
-Or by hand:
+The latest published version may still be named Lumilo. Use the name on
+the disk image. If Lumilo is installed, quit it before opening Syntha.
+Syntha reuses existing settings, downloads, agent data and the Keychain
+entry without moving them. The bundle identifier stays `ru.kotuke.lumilo`.
 
 1. Download the `.dmg` from the
-   [latest release](https://github.com/kotuke/lumilo/releases/latest).
-2. Open it and drag Lumilo to Applications.
-3. Open Lumilo: its icon appears in the menu bar. If no engine is installed,
+   [latest release](https://github.com/kotuke/syntha/releases/latest).
+2. Open it and drag the app to Applications.
+3. Open the app. Its icon appears in the menu bar. If no engine is installed,
    the panel offers to install it with Homebrew.
 
-Lumilo is signed with an Apple Developer ID certificate and notarized by
+Syntha is signed with an Apple Developer ID certificate and notarized by
 Apple, so macOS opens it without a security warning. Check it with:
 
 ```bash
-spctl --assess --verbose /Applications/Lumilo.app
+spctl --assess --verbose /Applications/Syntha.app
 ```
 
 which prints `accepted` and `source=Notarized Developer ID`.
@@ -141,7 +132,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
 ## All features
 
 - **Server control.** Start, stop and restart the server with the selected
-  model. Lumilo runs it as a child process in its own process group and
+  model. Syntha runs it as a child process in its own process group and
   stops it when you quit. A server started elsewhere (for example in a
   terminal) is detected and shown as running outside the panel.
 - **State at a glance.** The menu-bar icon shows the active engine’s state.
@@ -160,7 +151,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
 - **Unload and reload** the model weights without stopping the server, and
   unload automatically when idle. llama.cpp unloads only when idle.
 - **Models.** Pick an installed model, or add one by its Hugging Face name
-  (`owner/repo:variant`). Changes made outside Lumilo show up on their own:
+  (`owner/repo:variant`). Changes made outside Syntha show up on their own:
   opening the panel looks for the engines and models again, and while it is
   open the model list is re-read every 3 seconds; the refresh button beside
   "Add model…" looks again at once. Each model shows the size it takes in
@@ -171,7 +162,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   the time left, Pause and Cancel buttons, the reason and Retry or Remove
   when it fails. A paused download shows "Paused" with what it fetched,
   Resume and Remove. Several downloads queue: one runs per engine, the others wait as
-  "Queued". Downloads that did not finish survive quitting Lumilo
+  "Queued". Downloads that did not finish survive quitting Syntha
   (`downloads.json` beside the settings) and show as "Paused" with what they
   fetched, Resume and Remove; nothing starts on its own at launch. A switch
   to another engine pauses its downloads, and an engine update holds them
@@ -211,15 +202,15 @@ which prints `accepted` and `source=Notarized Developer ID`.
   and whether they fit in memory.
 - **Agents.** One click opens a terminal (Terminal, Ghostty or Rex; pick it in
   Settings) with Claude Code, Codex, OpenCode or Pi pointed at the local server.
-  Splash launches them itself; for llama.cpp Lumilo passes the
+  Splash launches them itself; for llama.cpp Syntha passes the
   server, the model and the key in the environment and the command line, and
   leaves the agents' own configuration files alone (Pi gets a provider
-  extension in Lumilo's folder, `~/Library/Application Support/Lumilo/agents`). Claude Code needs a
+  extension in Syntha's folder, `~/Library/Application Support/Syntha/agents` or the existing `Lumilo/agents`). Claude Code needs a
   context of 100K tokens or more and Pi 64K: against a smaller one the button is off and
   its tooltip says so.
-- **Install and update** the engine through Homebrew. Lumilo checks for a new
+- **Install and update** the engine through Homebrew. Syntha checks for a new
   version once a day and updates only when you click.
-- <a id="updates"></a>**Updates of Lumilo.** Lumilo checks its GitHub releases
+- <a id="updates"></a>**Updates of Syntha.** Syntha checks its GitHub releases
   once a day, downloads a new version in the background and checks its
   signature; the running app stays as it is. A dot on the Settings button
   says the version is ready, and Settings restarts into it. When the server
@@ -227,9 +218,9 @@ which prints `accepted` and `source=Notarized Developer ID`.
   starts the server again with the same model and resumes the downloads.
   Turn the automatic download off in Settings to install each version with a
   click. A build of your own never downloads by itself: it has no stapled
-  notarization ticket, and Lumilo offers its updates instead. A copy that
+  notarization ticket, and Syntha offers its updates instead. A copy that
   cannot replace itself (in a folder you cannot write to, or opened from the
-  disk image) says to update it with Homebrew.
+  disk image) directs you to GitHub for the latest version.
 - **Settings,** in groups as in System Settings. Engine. The model: context
   size (Auto, 32K to 1024K up to the model's native window, that window
   itself when it is no such size, as Inkling 2 Mini's 986K, or any other up
@@ -241,7 +232,7 @@ which prints `accepted` and `source=Notarized Developer ID`.
   macOS Keychain; the network access never starts without one) and the
   allowed host names a tunnel needs (Splash). Menu bar: icon animation.
   General: language, terminal for agents, launch at login, thermal alerts.
-  Updates: Lumilo and the engine, each
+  Updates: Syntha and the engine, each
   with its version and a check, automatic downloads, model updates (off
   starts the server offline).
 - **Look.** Liquid Glass cards; light and dark themes follow the system until
@@ -257,13 +248,13 @@ which prints `accepted` and `source=Notarized Developer ID`.
 
 ## Build
 
-Lumilo is written in Go with [MyGo](https://github.com/egoist/mygo).
+Syntha is written in Go with [MyGo](https://github.com/egoist/mygo).
 
 ```bash
 go tool mygo dev        # run a development build that restarts on change
 CGO_ENABLED=0 go test ./...
 go tool mygo vet .
-go tool mygo build      # build/darwin-arm64/Lumilo.app
+python3 scripts/build-app.py  # build/darwin-arm64/Syntha.app
 ```
 
 Test the server lifecycle, Homebrew and the login item from the built app in
@@ -274,6 +265,12 @@ The images of this README come from the panel's screenshot tests:
 `python3 scripts/readme-images.py` (it needs Pillow and ffmpeg) renders them
 again into `docs/images`, the demo GIF from the frames of `TestDemo`.
 
+Use `scripts/build-app.py` for update-compatible bundles. It builds a
+temporary copy of the MyGo packaging tool that adds a relative symlink
+from `Contents/MacOS/Lumilo` to `Syntha` before signing. Older updaters
+relaunch the original executable path and keep the outer folder name
+`Lumilo.app`. The Go module cache is unchanged.
+
 A release build is signed with Developer ID, its disk image notarized and its
 update archive signed: `scripts/setup-release-signing.sh` sets up the
 certificate and keys once, then `scripts/release.sh` builds. It packs the
@@ -283,13 +280,8 @@ its window out, so the first run asks to let the terminal control Finder.
 With `-upload` it also puts an install line at the top of the release's
 notes (`scripts/release-notes.sh`): the release lists the update archive,
 the deltas and the manifest beside the disk image, and they are for
-Lumilo's own updates.
-After the release, move the cask in
-[kotuke/homebrew-tap](https://github.com/kotuke/homebrew-tap) to the new
-version: `brew bump-cask-pr --version <version> kotuke/tap/lumilo` opens
-the pull request. The cask has `auto_updates true` from 0.3.0 on, so
-`brew upgrade` leaves Lumilo to update itself; 0.1.0 has no updater, and
-`brew upgrade --greedy` moves it on. Keep a copy of the update key
+Syntha's own updates.
+Keep a copy of the update key
 (`~/.config/lumilo/update-keys/`) off this Mac: installed copies accept only
 updates signed with it.
 
@@ -301,7 +293,7 @@ CGO_ENABLED=0 go test -tags live -run 'TestLive$' -v -timeout 20m ./internal/cor
 
 `TestLiveUpdate` upgrades the installed engine through Homebrew while a
 server runs and checks that it restarts on the new version. It changes
-your system, so it runs only with `LUMILO_LIVE_UPDATE=1` and only when an
+your system, so it runs only with `SYNTHA_LIVE_UPDATE=1` and only when an
 update exists.
 
 ## Translations
@@ -310,7 +302,7 @@ English and Russian are written by the author. The other languages
 (Arabic, Chinese, French, German, Japanese, Spanish) were translated
 without a review by native speakers, so some phrases may read awkwardly
 or be wrong. If you spot one, please
-[open an issue](https://github.com/kotuke/lumilo/issues/new) or send a pull
+[open an issue](https://github.com/kotuke/syntha/issues/new) or send a pull
 request: the strings are in `locales/<language>.json`.
 
 ## Architecture
@@ -322,7 +314,7 @@ request: the strings are in `locales/<language>.json`.
 | `internal/engines/splash` | The Splash implementation. Everything specific to Splash lives here: formula, lock files, log lines, metric names, error texts |
 | `internal/engines/llamacpp` | The llama.cpp (`llama-server`) implementation: GGUF models from the Hugging Face cache, `/health`, `/props` and `/metrics`, log lines, error texts, suggestions |
 | `internal/core` | The engine-agnostic supervisor. It installs and updates engines through their `Installer`, runs the server, switches engines, runs model downloads apart from the server (`DownloadModel`, `View.Downloads`), polls the server, keeps the speed history and publishes a `View` |
-| `internal/appupdate` | Lumilo's own updates: the daily check of the release feed (`mygo.Updater`), the background download and install, the state the panel shows |
+| `internal/appupdate` | Syntha's own updates: the daily check of the release feed (`mygo.Updater`), the background download and install, the state the panel shows |
 | `internal/panel` | The panel and settings screens, drawn from a `View` |
 | `internal/trayicon` | The menu-bar icon |
 | `internal/settings`, `internal/terminal` | Settings file, Terminal launcher |
@@ -360,7 +352,7 @@ one (`app_icon`).
    jobs); `DropPartial` runs only when the user removes a job, and only while
    no other download of the engine runs. Splash runs its own model
    installer (`install/models.py … prepare`, the step `splash serve` runs
-   before it serves); llama.cpp's files are fetched by Lumilo into the
+   before it serves); llama.cpp's files are fetched by Syntha into the
    Hugging Face hub cache in the layout `llama-server -hf` reads
    (`enginekit.HubDownload`: resume, SHA-256 or Git blob check, atomic
    rename). An

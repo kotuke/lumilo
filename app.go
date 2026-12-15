@@ -15,18 +15,18 @@ import (
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/appicon"
-	"github.com/kotuke/lumilo/internal/appupdate"
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/internal/hf"
-	"github.com/kotuke/lumilo/internal/panel"
-	"github.com/kotuke/lumilo/internal/settings"
-	"github.com/kotuke/lumilo/internal/terminal"
-	"github.com/kotuke/lumilo/internal/trayicon"
+	"github.com/kotuke/syntha/internal/appicon"
+	"github.com/kotuke/syntha/internal/appupdate"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/internal/hf"
+	"github.com/kotuke/syntha/internal/panel"
+	"github.com/kotuke/syntha/internal/settings"
+	"github.com/kotuke/syntha/internal/terminal"
+	"github.com/kotuke/syntha/internal/trayicon"
 )
 
 // secretStore is the Keychain as the app uses it (mygo.SecretsModule).
@@ -50,7 +50,7 @@ type app struct {
 	tray  *mygo.Tray
 	panel *panel.Panel
 	sup   *core.Supervisor
-	// upd keeps Lumilo itself up to date (update.go).
+	// upd keeps Syntha itself up to date (update.go).
 	upd *appupdate.Updater
 	// release: the bundle is a published release (releaseBuild).
 	release bool
@@ -129,7 +129,7 @@ func (a *app) ready() {
 	a.panel.OnResize = afterFrame(func(fn func()) { a.win.Update(fn) }, a.resize)
 
 	a.win = mygo.NewWindow(mygo.WindowOptions{
-		Title:             "Lumilo",
+		Title:             "Syntha",
 		Width:             panel.Width,
 		Height:            400,
 		Hidden:            true,
@@ -155,7 +155,7 @@ func (a *app) ready() {
 		}
 	})
 
-	t, err := mygo.NewTray(mygo.TrayOptions{ID: "lumilo", ToolTip: "Lumilo"})
+	t, err := mygo.NewTray(mygo.TrayOptions{ID: "syntha", ToolTip: "Syntha"})
 	if err != nil {
 		log.Fatal("tray: ", err)
 	}
@@ -533,7 +533,7 @@ func (a *app) hide() {
 
 // menu is the right-click menu of the tray item.
 func (a *app) menu() *mygo.Menu {
-	item := &mygo.MenuItem{Role: mygo.RoleQuit} // "Quit Lumilo" where mygo has the words
+	item := &mygo.MenuItem{Role: mygo.RoleQuit} // "Quit Syntha" where mygo has the words
 	loc := mygo.App.Locale()
 	switch i18n.Base(loc) {
 	case "en", "zh":
@@ -560,7 +560,7 @@ func (a *app) open() {
 		a.area = mygo.Screen.DisplayNearestPoint(mygo.Point{X: anchor.X, Y: anchor.Y}).WorkArea
 	}
 	go a.refreshLAN() // the computer may have joined another network
-	a.sup.Watch(true) // models and engines may have changed outside Lumilo
+	a.sup.Watch(true) // models and engines may have changed outside Syntha
 	a.panel.SetView(a.sup.View())
 	a.panel.SetTerminals(installedTerminals()) // one may have been installed since
 	a.panel.SetPrefs(a.prefs())

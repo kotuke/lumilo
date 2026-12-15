@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/appdata"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // The agent logos are the colour icons of Lobe Icons
@@ -17,7 +18,7 @@ import (
 //go:embed logos/logo-*.svg logos/maker-*.svg
 var agentLogos embed.FS
 
-// Agents are the coding agents Lumilo can point at a local server, in the
+// Agents are the coding agents Syntha can point at a local server, in the
 // order to offer them: Claude Code, Codex, OpenCode and Pi.
 func Agents() []engine.Agent {
 	return []engine.Agent{
@@ -65,13 +66,13 @@ const defaultAgentContext = 32768
 // agentKeyVar is the variable that carries the server's API key to the
 // agent: the agents read it from their environment, so it never goes into
 // argv or a file (terminal.Open looks it up in the Keychain at run time).
-const agentKeyVar = "LUMILO_API_KEY"
+const agentKeyVar = "SYNTHA_API_KEY"
 
 // agentOutput is the output allowance of one response for the agents that
 // need one (OpenCode, Pi): a quarter of the window, at most 32,768.
 func agentOutput(context int) int { return min(32768, max(1, context/4)) }
 
-// AgentDir is Lumilo's folder for the agents: Pi's provider extensions and
+// AgentDir is Syntha's folder for the agents: Pi's provider extensions and
 // Codex's own home (CodexHome), never an agent's configuration. Tests
 // replace it.
 var AgentDir = func() string {
@@ -79,7 +80,7 @@ var AgentDir = func() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "Lumilo", "agents")
+	return filepath.Join(appdata.Dir(dir, "Syntha"), "agents")
 }
 
 // AgentCommand builds the command that starts agent against s, for
@@ -91,15 +92,15 @@ var AgentDir = func() string {
 //     providers turned off and ANTHROPIC_API_KEY unset; WebSearch, a tool
 //     Anthropic's API runs, disallowed; the normal permission mode.
 //   - codex: Codex with a provider of its own given by -c overrides, on
-//     the server's Responses route, the key in LUMILO_API_KEY; for a
-//     server of FunctionToolsOnly, in Lumilo's CODEX_HOME (codexHome).
+//     the server's Responses route, the key in SYNTHA_API_KEY; for a
+//     server of FunctionToolsOnly, in Syntha's CODEX_HOME (codexHome).
 //   - opencode: OpenCode with its whole configuration in
 //     OPENCODE_CONFIG_CONTENT; OpenCode 2 also with --standalone, as its
 //     background service does not read this environment (checked with
 //     OpenCode 2.2.1: without the flag "opencode models" does not list the
 //     provider), which OpenCode 1 refuses. A sh line picks by
 //     "opencode --version" in the terminal (opencodeLine).
-//   - pi: Pi with a provider extension (-e) that Lumilo writes to
+//   - pi: Pi with a provider extension (-e) that Syntha writes to
 //     AgentDir; Pi reads providers otherwise only from its own models.json.
 //
 // These are the settings Splash's own launchers use (install/clients.py of
@@ -138,8 +139,8 @@ func AgentCommand(agent string, s AgentServer, key string) (argv []string, env [
 		for _, kv := range [][2]string{
 			{"model", jsonString(s.Model)},
 			{"web_search", `"disabled"`},
-			{"model_provider", `"lumilo"`},
-			{"model_providers.lumilo", provider},
+			{"model_provider", `"syntha"`},
+			{"model_providers.syntha", provider},
 			{"model_context_window", strconv.Itoa(s.Context)},
 			// The remaining 10% is room for the reply and the compaction.
 			{"model_auto_compact_token_limit", strconv.Itoa(s.Context * 9 / 10)},
@@ -157,7 +158,7 @@ func AgentCommand(agent string, s AgentServer, key string) (argv []string, env [
 		}
 		return argv, env
 	case "opencode":
-		model := "lumilo/" + s.Model
+		model := "syntha/" + s.Model
 		input := []string{"text"}
 		if s.Vision {
 			input = append(input, "image")
@@ -165,7 +166,7 @@ func AgentCommand(agent string, s AgentServer, key string) (argv []string, env [
 		out := agentOutput(s.Context)
 		cfg := map[string]any{
 			"model": model, "small_model": model,
-			"provider": map[string]any{"lumilo": map[string]any{
+			"provider": map[string]any{"syntha": map[string]any{
 				"npm":  "@ai-sdk/openai-compatible",
 				"name": s.Name,
 				// OpenCode substitutes {env:NAME} when it reads the config.
@@ -284,12 +285,12 @@ func codexHome() (string, error) {
 
 // piProvider is the name of the provider for the server on port: a
 // session of Pi keeps the server it began with.
-func piProvider(port int) string { return "lumilo-" + strconv.Itoa(port) }
+func piProvider(port int) string { return "syntha-" + strconv.Itoa(port) }
 
 // writePiExtension writes the extension that registers s as a provider of
 // Pi (docs/custom-provider.md of Pi 1.4.0, "Register a compatible
 // endpoint"), at AgentDir/pi-<port>.js, and returns its path. Pi reads the key
-// from LUMILO_API_KEY for each request ("$NAME" reads an environment
+// from SYNTHA_API_KEY for each request ("$NAME" reads an environment
 // variable). It is rewritten at each launch, through a temporary file.
 func writePiExtension(s AgentServer) (string, error) {
 	dir := AgentDir()
@@ -325,7 +326,7 @@ func writePiExtension(s AgentServer) (string, error) {
 	}
 	pName, _ := json.Marshal(piProvider(s.Port))
 	pCfg, _ := json.MarshalIndent(cfg, "  ", "  ")
-	src := "// Written by Lumilo for each launch of Pi: the local server as a provider.\n" +
+	src := "// Written by Syntha for each launch of Pi: the local server as a provider.\n" +
 		"export default function (pi) {\n  pi.registerProvider(" + string(pName) + ", " + string(pCfg) + ");\n}\n"
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err

@@ -6,15 +6,15 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/internal/hf"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/internal/hf"
+	"github.com/kotuke/syntha/locales"
 )
 
-// The README's models: the two Qwen models Lumilo suggests, at the sizes of
+// The README's models: the two Qwen models Syntha suggests, at the sizes of
 // unsloth's UD-Q4_K_M files on Hugging Face (2026-10-28).
 var (
 	qwen38Llama = engine.Model{ID: "/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/c/Qwen3.8-27B-UD-Q4_K_M.gguf",
@@ -144,7 +144,7 @@ func readmeBoards() []board {
 		// llama.cpp open to the network, with its key and context.
 		{name: "readme-llama-network", build: func(b *bench) {
 			pr := defaultPrefs()
-			pr.Access, pr.APIKey = engine.AccessNetwork, "sk-lumilo-0000000000003f9a"
+			pr.Access, pr.APIKey = engine.AccessNetwork, "sk-syntha-0000000000003f9a"
 			b.p.SetPrefs(pr)
 			b.rec.eng = llamacpp.New()
 			v := readmeLlama(core.PhaseReady)

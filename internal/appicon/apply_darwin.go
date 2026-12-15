@@ -1,5 +1,5 @@
 // Package appicon clears the custom app icon that earlier versions of
-// Lumilo could set: the bundle's Icon Composer icon is now the only one.
+// Syntha could set: the bundle's Icon Composer icon is now the only one.
 package appicon
 
 import (

@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/gguf"
-	"github.com/kotuke/lumilo/internal/hf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/gguf"
+	"github.com/kotuke/syntha/internal/hf"
 )
 
 // Model.ID is the absolute path of the GGUF file (of its first part when it

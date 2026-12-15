@@ -1,8 +1,8 @@
 package splash
 
 import (
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // modelSearch is what "splash serve --model" takes: a GGUF repository, whose

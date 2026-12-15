@@ -11,9 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
-	"github.com/kotuke/lumilo/internal/hf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/hf"
 )
 
 // lostDraft is the DFlash2 draft an installed assembly records whose files

@@ -5,16 +5,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/core"
 )
 
-// LUMILO_TRAY_DIR=… saves the icon of each main state in both menu-bar
+// SYNTHA_TRAY_DIR=… saves the icon of each main state in both menu-bar
 // themes at 4x, for the README
 // (scripts/readme-images.py).
 func TestTrayShot(t *testing.T) {
-	dir := os.Getenv("LUMILO_TRAY_DIR")
+	dir := os.Getenv("SYNTHA_TRAY_DIR")
 	if dir == "" {
-		t.Skip("LUMILO_TRAY_DIR is not set")
+		t.Skip("SYNTHA_TRAY_DIR is not set")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

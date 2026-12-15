@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
-	"github.com/kotuke/lumilo/internal/hf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/hf"
 )
 
 var _ engine.Downloader = (*LlamaCpp)(nil)
@@ -111,7 +111,7 @@ func hubFailure(ctx context.Context, err error) error {
 }
 
 // DropPartial removes the parts Download left of the model's repository
-// (enginekit.DropHubParts) in every hub cache. They are Lumilo's own, so
+// (enginekit.DropHubParts) in every hub cache. They are Syntha's own, so
 // since does not matter.
 func (l *LlamaCpp) DropPartial(model string, _ time.Time) {
 	md, err := l.ParseModel(model)

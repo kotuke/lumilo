@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // An engine that sleeps by itself and cannot unload on request (llama.cpp,

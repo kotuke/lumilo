@@ -12,12 +12,12 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/locales"
 )
 
 // recorder is a fake Actions that writes down every call.
@@ -96,7 +96,7 @@ func (r *recorder) SetPrefs(p Prefs)      { r.add("SetPrefs"); r.prefs = append(
 func (r *recorder) NewAPIKey() string {
 	r.keys++
 	r.add("NewAPIKey")
-	return fmt.Sprintf("sk-lumilo-%028x", r.keys)
+	return fmt.Sprintf("sk-syntha-%028x", r.keys)
 }
 func (r *recorder) PortFree(port int) bool { return !r.busy[port] }
 
@@ -569,7 +569,7 @@ func boards() []board {
 			v.Snapshot.Completed = 7
 			b.show(v, 0)
 		}, check: func(b *bench) {
-			// One that has answered before Lumilo looked: no false claim.
+			// One that has answered before Syntha looked: no false claim.
 			b.none(en.SpeedEmpty())
 			b.want("Generation speed", "on average")
 		}},
@@ -686,13 +686,13 @@ func boards() []board {
 			b.click("Quit")
 		}, check: func(b *bench) {
 			// Active and queued requests are cut: 1 + 2.
-			b.want("Quit Lumilo?", "3 requests will be interrupted", "Cancel")
+			b.want("Quit Syntha?", "3 requests will be interrupted", "Cancel")
 			b.notCalled("Quit")
 			if !b.tt.Focused("Cancel") {
 				b.t.Error("Cancel has no focus")
 			}
 			b.tt.Key(0, ui.KeyEscape)
-			b.none("Quit Lumilo?")
+			b.none("Quit Syntha?")
 			b.click("Quit")
 			b.clickNext("Cancel")
 			b.called("Quit")
@@ -1048,25 +1048,25 @@ func TestBoards(t *testing.T) {
 	}
 }
 
-// LUMILO_SHOT_DIR=… saves every board in both themes at 2×, sized to the
+// SYNTHA_SHOT_DIR=… saves every board in both themes at 2×, sized to the
 // content as the window would be.
 func TestShot(t *testing.T) {
-	dir := os.Getenv("LUMILO_SHOT_DIR")
+	dir := os.Getenv("SYNTHA_SHOT_DIR")
 	if dir == "" {
-		t.Skip("LUMILO_SHOT_DIR is not set")
+		t.Skip("SYNTHA_SHOT_DIR is not set")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// LUMILO_SHOT_LANG sets the language of boards without their own,
+	// SYNTHA_SHOT_LANG sets the language of boards without their own,
 	// to compare them with the Russian mockup.
-	defLang := os.Getenv("LUMILO_SHOT_LANG")
+	defLang := os.Getenv("SYNTHA_SHOT_LANG")
 	if defLang == "" {
 		defLang = "en"
 	}
-	// LUMILO_SHOT_ONLY keeps the boards whose names start with one of its
+	// SYNTHA_SHOT_ONLY keeps the boards whose names start with one of its
 	// comma-separated prefixes.
-	only := os.Getenv("LUMILO_SHOT_ONLY")
+	only := os.Getenv("SYNTHA_SHOT_ONLY")
 	for _, bd := range allBoards() {
 		if only != "" && !slices.ContainsFunc(strings.Split(only, ","), func(pre string) bool {
 			return strings.HasPrefix(bd.name, pre)
@@ -1211,10 +1211,10 @@ func TestReset(t *testing.T) {
 	b := newBench(t, "en")
 	b.show(withPhase(core.PhaseGenerating), time.Minute)
 	b.click("Quit")
-	b.want("Quit Lumilo?")
+	b.want("Quit Syntha?")
 	b.p.Reset()
 	b.tt.Frame()
-	b.none("Quit Lumilo?")
+	b.none("Quit Syntha?")
 	b.click("Settings")
 	b.p.Reset()
 	b.tt.Frame()

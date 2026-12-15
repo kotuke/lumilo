@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Timing.
@@ -112,7 +112,7 @@ type deps struct {
 //	Stop()                      stop our server gracefully
 //	ForceStop()                 force our stuck or slow server to quit
 //	Restart()                   stop, then start with the current settings
-//	KillExternal()              stop a server that Lumilo did not start
+//	KillExternal()              stop a server that Syntha did not start
 //	Release()                   unload the weights, keep the server
 //	Restore()                   load the weights back
 //	SelectModel(id string)      pick a model; restarts a running server
@@ -369,7 +369,7 @@ func (s *Supervisor) ModelSearch() engine.SearchSpec {
 
 // SwitchEngine runs the engine with ID id instead of the current one, with
 // model selected ("" = the first it has). Our server stops first (the panel
-// asks before); a server Lumilo did not start is never touched, only
+// asks before); a server Syntha did not start is never touched, only
 // forgotten. Nothing happens while an install or update runs, or for an
 // unknown engine.
 func (s *Supervisor) SwitchEngine(id, model string) {
@@ -555,7 +555,7 @@ func (s *Supervisor) Install() { s.goBG(s.runInstall) }
 func (s *Supervisor) Update()  { s.goBG(s.runUpdate) }
 func (s *Supervisor) Recheck() { s.do(s.detect) }
 
-// Watch says whether the panel is open. Files change outside Lumilo (a
+// Watch says whether the panel is open. Files change outside Syntha (a
 // model pulled with the engine's own command, an engine removed with
 // brew): opening the panel detects the engines and models again, and while
 // it stays open the models are re-read every modelScanEvery. Neither runs
@@ -819,7 +819,7 @@ func (s *Supervisor) detect() {
 		running, _ = eng.FindRunning()
 	}
 	// The others, for the engine list of the settings: a look at fixed
-	// paths, no process for the engines Lumilo has.
+	// paths, no process for the engines Syntha has.
 	infos := make([]EngineInfo, 0, len(s.all))
 	for _, e := range s.all {
 		in := inst

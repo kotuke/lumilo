@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // llama-server keeps no lock or pid file, so servers are found by process:
@@ -182,7 +182,7 @@ func (l *LlamaCpp) listens(port int) bool {
 // children of a router (llama-server without -m spawns one llama-server
 // per model, README "Using multiple models") are left out: the router is
 // the server to talk to. Model is the -m path (Model.ID for servers that
-// Lumilo started) or the -hf repository.
+// Syntha started) or the -hf repository.
 func (l *LlamaCpp) FindRunning() ([]engine.Running, error) {
 	out, err := l.ps()
 	if err != nil {

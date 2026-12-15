@@ -6,8 +6,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // Speed card.
@@ -17,7 +17,7 @@ func (p *Panel) speedCard(c *ui.Context, f *frame, s *mainState) {
 	// The point of the request in progress needs counters that grow while it
 	// runs (Caps.LiveSpeed); without them the chart waits for its end.
 	generating := v.Phase == core.PhaseGenerating && v.Caps.LiveSpeed
-	// A foreign server may have answered before Lumilo saw it: its counters
+	// A foreign server may have answered before Syntha saw it: its counters
 	// say so, and "No requests yet" would be false.
 	answered := v.Phase == core.PhaseExternal && v.Snapshot.Completed > 0
 	if len(sp.History) == 0 && !generating && !answered {

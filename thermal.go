@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/locales"
 )
 
 // thermalState matches NSProcessInfoThermalState.
@@ -142,7 +142,7 @@ func (w *thermalWatch) check(a *app) {
 			a.win.Update(func() { w.check(a) })
 		})
 	}
-	opts := mygo.NotificationOptions{ID: "lumilo.thermal"}
+	opts := mygo.NotificationOptions{ID: "syntha.thermal"}
 	switch alert {
 	case serious:
 		opts.Title, opts.Body = locales.ThermalSeriousTitle(), locales.ThermalSeriousBody()

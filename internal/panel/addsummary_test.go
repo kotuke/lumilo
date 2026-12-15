@@ -5,7 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/core"
 )
 
 const addHint = "Type a model's name to search Hugging Face, or paste owner/repo:variant"

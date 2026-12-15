@@ -34,4 +34,8 @@ jobs:
         run: go test -race $(go list ./... | grep -v /internal/panel)
       - name: App bundle
         # CI has neither the Developer ID certificate nor the update key.
-        run: go tool mygo build -skip-dmg -skip-notarize -sign -
+        run: |
+          python3 scripts/build-app.py -skip-dmg -skip-notarize -sign -
+          app=build/darwin-arm64/Syntha.app
+          test "$app/Contents/MacOS/Lumilo" -ef "$app/Contents/MacOS/Syntha"
+          codesign --verify --deep --strict "$app"

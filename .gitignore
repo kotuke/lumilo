@@ -8,4 +8,4 @@ mygo_windows_*.syso
 /.claude/
 
 # The binary of `go build` in the root
-/lumilo
+/syntha

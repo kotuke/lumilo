@@ -5,9 +5,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // A model downloaded apart from the server (core.View.Downloads) shows in
@@ -15,7 +15,7 @@ import (
 // row of its own: the progress bar and Pause and Cancel buttons while it
 // fetches, "Queued" with Pause and Cancel while it waits for the one before
 // it, "Paused" with what it fetched and Resume and Remove buttons of the
-// same kind after a Pause, a quit of Lumilo or a change of engine, the
+// same kind after a Pause, a quit of Syntha or a change of engine, the
 // reason and Retry and Remove under it once it failed. It cannot be
 // picked until it is done; then it is an ordinary model row with a
 // "Downloaded" tag.
