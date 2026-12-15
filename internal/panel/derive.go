@@ -65,6 +65,7 @@ type mainState struct {
 	isInstalling          bool
 	isInstallFailed       bool
 	isLoading, isError    bool
+	loadEstimate          time.Duration
 	isExternal, isHang    bool
 	updAvail, isUpdating  bool
 	updFailed             bool
@@ -253,7 +254,12 @@ func (p *Panel) derive(c *ui.Context, f *frame) mainState {
 		start(&s)
 	case core.PhaseLoading:
 		s.pill, s.pillText, s.pillBg, s.dot, s.pillIcon, s.pillAnim = m.PillLoading(), t.warnText, t.warnBg, t.warnBar, "loader-2", animSpin
-		s.sub = m.SubLoading(since(p.phaseAt))
+		if v.Downloading {
+			s.sub = m.SubLoading(since(p.phaseAt))
+		} else {
+			s.sub = m.LoadingModel()
+			s.pill = joinLeft(s.pill, m.DurShortSeconds(int(max(0, f.now.Sub(p.loadAt))/time.Second)))
+		}
 		s.main, s.act, s.isLoading = mainStop, m.ActCancel(), true
 		neutral(&s)
 	case core.PhaseReady:
@@ -381,6 +387,11 @@ func (p *Panel) derive(c *ui.Context, f *frame) mainState {
 			s.downloading = true
 			s.pill = m.PillDownloading()
 			s.progressText, s.progressLeft = p.downloadText(f)
+		} else if s.isLoading {
+			s.loadEstimate = p.loadTimes[loadOf(v)]
+			if s.loadEstimate > 0 {
+				s.progressText = m.LastLoad(m.DurShortSeconds(max(1, int(s.loadEstimate.Round(time.Second)/time.Second))))
+			}
 		}
 	}
 

@@ -59,6 +59,8 @@
   "actForce": "強制終了",
   "actStopping": "停止しています",
   "actRetry": "再試行",
+  "loadingModel": "サーバーを起動中",
+  "lastLoad": "前回の読み込みに基づく推定時間 · {duration}",
   "loadingText": "モデルを読み込んでいます。準備ができるとサーバーが応答します",
   "errTitlePort": "ポート {port, number, ::group-off} は別のアプリが使用中です",
   "errTitleModel": "モデルファイルが見つかりません。ダウンロードするには、「モデルの更新を確認」をオンにしてください",

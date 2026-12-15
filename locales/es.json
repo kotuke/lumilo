@@ -59,6 +59,8 @@
   "actForce": "Forzar salida",
   "actStopping": "Deteniéndose",
   "actRetry": "Reintentar",
+  "loadingModel": "Iniciando el servidor",
+  "lastLoad": "Estimación según la última carga · {duration}",
   "loadingText": "Cargando el modelo. El servidor responderá cuando esté listo",
   "errTitlePort": "El puerto {port, number, ::group-off} está ocupado por otra app",
   "errTitleModel": "No se encuentran los archivos del modelo. Activa «Buscar actualizaciones del modelo» para descargarlo",

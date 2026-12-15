@@ -356,6 +356,20 @@
   "@actRetry": {
     "description": "Button that repeats a failed install or update."
   },
+  "loadingModel": "Starting the server",
+  "@loadingModel": {
+    "description": "Header subtitle during model loading. The badge shows elapsed time."
+  },
+  "lastLoad": "Estimate based on last load · {duration}",
+  "@lastLoad": {
+    "description": "Estimate under the loading bar based on the previous successful load of the same model.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "24 s"
+      }
+    }
+  },
   "loadingText": "Loading the model. The server will respond when ready",
   "@loadingText": {
     "description": "Note under the progress band while the model loads."

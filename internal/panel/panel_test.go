@@ -403,10 +403,18 @@ func boards() []board {
 		}},
 		{name: "loading", build: func(b *bench) { b.show(withPhase(core.PhaseLoading), 24*time.Second) },
 			check: func(b *bench) {
-				b.want("Loading", "Started 24 s ago", en.LoadingText(), "Cancel")
+				b.want("Loading · 24 s", en.LoadingModel(), en.LoadingText(), "Cancel")
 				b.click("Cancel")
 				b.called("Stop")
 			}},
+		{name: "loading-estimate", build: func(b *bench) {
+			b.show(withPhase(core.PhaseLoading), 28*time.Second)
+			b.show(withPhase(core.PhaseReady), time.Minute)
+			b.show(withPhase(core.PhaseStopped), time.Second)
+			b.show(withPhase(core.PhaseLoading), 17*time.Second)
+		}, check: func(b *bench) {
+			b.want("Loading · 17 s", en.LastLoad("28 s"), "Cancel")
+		}},
 		{name: "ready", build: func(b *bench) { b.show(withPhase(core.PhaseReady), 2*time.Hour+14*time.Minute) },
 			check: func(b *bench) {
 				b.want("Ready", "Running for 2 h 14 min", "Unloads after 7 minutes idle", "Memory", "17.2 GB", "of 38 GB",
@@ -1084,6 +1092,9 @@ func TestShot(t *testing.T) {
 			if bd.lang == "" && defLang != "en" {
 				// The build clicks English labels; switch after it.
 				b.tt.SetLocale(defLang)
+				if format.RTL(defLang) {
+					b.tt.SetDirection(ui.RightToLeft)
+				}
 				b.tt.Frame()
 			}
 			b.tt.Frame()

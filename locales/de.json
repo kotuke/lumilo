@@ -59,6 +59,8 @@
   "actForce": "Sofort beenden",
   "actStopping": "Wird gestoppt",
   "actRetry": "Erneut versuchen",
+  "loadingModel": "Server startet",
+  "lastLoad": "Schätzung nach letzter Ladezeit · {duration}",
   "loadingText": "Lädt das Modell. Der Server antwortet, sobald er bereit ist",
   "errTitlePort": "Port {port, number, ::group-off} wird von einer anderen App belegt",
   "errTitleModel": "Modelldateien nicht gefunden. Aktivieren Sie „Nach Modell-Updates suchen“, um das Modell herunterzuladen",

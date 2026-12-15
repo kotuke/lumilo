@@ -911,6 +911,36 @@ func (msgs Messages) ActRetry() string {
 	return Catalog.Format(msgs.locale, "actRetry", nil)
 }
 
+// LoadingModel says "Starting the server"
+// in the language the app shows.
+//
+// Header subtitle during model loading. The badge shows elapsed time.
+func LoadingModel() string { return In(i18n.Locale()).LoadingModel() }
+
+// LoadingModel says "Starting the server"
+// in the language of msgs.
+//
+// Header subtitle during model loading. The badge shows elapsed time.
+func (msgs Messages) LoadingModel() string {
+	return Catalog.Format(msgs.locale, "loadingModel", nil)
+}
+
+// LastLoad says "Estimate based on last load · {duration}"
+// in the language the app shows.
+//
+// Estimate under the loading bar based on the previous successful load of
+// the same model.
+func LastLoad(duration string) string { return In(i18n.Locale()).LastLoad(duration) }
+
+// LastLoad says "Estimate based on last load · {duration}"
+// in the language of msgs.
+//
+// Estimate under the loading bar based on the previous successful load of
+// the same model.
+func (msgs Messages) LastLoad(duration string) string {
+	return Catalog.Format(msgs.locale, "lastLoad", map[string]any{"duration": duration})
+}
+
 // LoadingText says "Loading the model. The server will respond when ready"
 // in the language the app shows.
 //

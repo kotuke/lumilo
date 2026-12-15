@@ -143,6 +143,11 @@ Look for `accepted` and `source=Notarized Developer ID`.
   log line when a start fails (port in use, missing model, not enough
   memory). Beside the address, a chip shows the model's context ("↔ 64K"):
   the server's while it runs, else the one chosen in Settings.
+- **Model loading.** The badge counts elapsed seconds, even after a minute.
+  On the first load, a moving wave shows activity. When you load the same
+  model again with the same engine, the bar compares elapsed time with
+  the last successful load in this session. It stops short of full until
+  the server is ready. File downloads have their own progress indicator.
 - **Metrics.** Memory against the engine's budget, conversation state on
   disk, average speed over the last 10 requests, time to first token and
   how fast the prompt is read. The last 20 requests make a smooth line
