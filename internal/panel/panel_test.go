@@ -418,7 +418,7 @@ func boards() []board {
 			check: func(b *bench) {
 				b.want("Ready", "Running for 2 h 14 min", "Unloads after 7 minutes idle", "Memory", "17.2 GB", "of 38 GB",
 					"Conversations on disk", "6.1 of 32 GB", "Generation speed", "38 tok/s", "on average",
-					"First token", "0.8 s", "Reading", "1,240 tok/s", "Unload", "Stop")
+					"First token", "0.8 s", "Prefill", "1,240 tok/s", "Unload", "Stop")
 				b.none("Almost full")
 				b.click("Unload")
 				b.click("Stop")
@@ -515,7 +515,7 @@ func boards() []board {
 		}, check: func(b *bench) {
 			// No request has finished: one line instead of the average and the chart.
 			b.want("Ready", "Generation speed", en.SpeedEmpty(), "Memory")
-			b.none("on average", "First token", "Reading")
+			b.none("on average", "First token", "Prefill")
 			v := withPhase(core.PhaseGenerating)
 			v.Speed = core.Speed{Current: 41, Tokens: 312}
 			b.show(v, 0)
@@ -563,7 +563,7 @@ func boards() []board {
 			b.tt.Frame()
 		}, check: func(b *bench) {
 			b.want("38 tok/s", "on average", "Request 35 tok/s")
-			b.none("First token", "Reading")
+			b.none("First token", "Prefill")
 		}},
 		{name: "speed-empty-external", build: func(b *bench) {
 			v := withPhase(core.PhaseExternal)

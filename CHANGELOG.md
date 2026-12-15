@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.2
+
+The main panel and Settings now use solid cards in both light and dark
+themes.
+
+### Improved
+
+- **Card backgrounds.** A solid background and a subtle border replace
+  the Liquid Glass effect. The rounded corners, spacing and app icon
+  stay the same.
+- **Prefill speed.** The speed card now calls prompt processing “Prefill”
+  in English and “Предзаполнение” in Russian. The calculation is unchanged.
+
+### Updating
+
+Open Settings in Syntha and click Check, or wait for the daily check.
+Restart when prompted to use the new version.
+
 ## 0.5.1
 
 See what Splash and llama.cpp are doing while your model loads.

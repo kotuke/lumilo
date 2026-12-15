@@ -1769,19 +1769,19 @@ func (msgs Messages) SecondsShort(seconds float64) string {
 	return Catalog.Format(msgs.locale, "secondsShort", map[string]any{"seconds": seconds})
 }
 
-// ReadLabel says "Reading"
+// ReadLabel says "Prefill"
 // in the language the app shows.
 //
 // Label of how fast the server reads the prompt before it answers (prefill,
-// prompt processing), beside the speed in the speed card: "Reading 1,240
+// prompt processing), beside the speed in the speed card: "Prefill 1,240
 // tok/s". One short word.
 func ReadLabel() string { return In(i18n.Locale()).ReadLabel() }
 
-// ReadLabel says "Reading"
+// ReadLabel says "Prefill"
 // in the language of msgs.
 //
 // Label of how fast the server reads the prompt before it answers (prefill,
-// prompt processing), beside the speed in the speed card: "Reading 1,240
+// prompt processing), beside the speed in the speed card: "Prefill 1,240
 // tok/s". One short word.
 func (msgs Messages) ReadLabel() string {
 	return Catalog.Format(msgs.locale, "readLabel", nil)
