@@ -109,8 +109,9 @@ Arabic. Syntha follows the system language, or the one you pick in Settings.
 
 ## Install
 
-The latest published version may still be named Lumilo. Use the name on
-the disk image. If Lumilo is installed, quit it before opening Syntha.
+Upgrading from Lumilo? Use Check in Settings, or quit Lumilo before
+installing Syntha from the disk image. An in-place update can keep the
+name `Lumilo.app` in Finder.
 Syntha reuses existing settings, downloads, agent data and the Keychain
 entry without moving them. The bundle identifier stays `ru.kotuke.lumilo`.
 
