@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // The Homebrew requirements of the "Homebrew needed" screen: what the

@@ -198,10 +198,10 @@ finish() {
 # the whole file before the first prompt, so an edit mid-run can't break it.
 # ──────────────────────────────────────────────────────────────────────────
 
-# Sets up what a signed, notarized Lumilo release needs on this Mac:
+# Sets up what a signed, notarized Syntha release needs on this Mac:
 # a Developer ID Application certificate, notarization credentials from an
 # App Store Connect API key (keychain profile "lumilo-notary"), and the key
-# pair that signs Lumilo's own updates. Nothing secret is written to the
+# pair that signs Syntha's own updates. Nothing secret is written to the
 # repository; secrets stay in the login Keychain.
 
 TEAM_ID="${TEAM_ID:-88VB25X5UW}"
@@ -213,7 +213,7 @@ run_wizard() {
 
 TOTAL_STAGES=4
 
-banner "Lumilo: подпись релизов"
+banner "Syntha: подпись релизов"
 
 # ── 1 ────────────────────────────────────────────────────────────────────
 stage "Сертификат Developer ID Application"
@@ -246,7 +246,7 @@ else
   say "Для нотаризации нужен ключ App Store Connect API."
   open_url "https://appstoreconnect.apple.com/access/integrations/api"
   step "Откройте Users and Access → Integrations → App Store Connect API → Team Keys."
-  step "Нажмите + (Generate API Key). Name: Lumilo notarization. Access: Developer."
+  step "Нажмите + (Generate API Key). Name: Syntha notarization. Access: Developer."
   step "Нажмите Download у нового ключа. Скачать его можно только один раз: AuthKey_<KEY ID>.p8."
   step "Скопируйте Issuer ID над таблицей ключей и Key ID нового ключа."
   ask ASC_ISSUER_ID "Issuer ID:"
@@ -284,7 +284,7 @@ stage "Ключ подписи обновлений"
 if security find-generic-password -a "$USER" -s "Lumilo update key" >/dev/null 2>&1; then
   say "«Lumilo update key» уже в связке ключей; оставляю его (с новым ключом установленные копии не обновятся)."
 else
-  say "Создаю пару ключей для подписи обновлений Lumilo. Установленные копии принимают только обновления, подписанные этим ключом."
+  say "Создаю пару ключей для подписи обновлений Syntha. Установленные копии принимают только обновления, подписанные этим ключом."
   OUT="$HOME/.config/lumilo/update-keys"
   mkdir -p "$OUT" && chmod 700 "$OUT"
   (cd "$REPO" && go tool mygo keygen -o "$OUT")

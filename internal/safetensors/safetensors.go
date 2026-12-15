@@ -1,7 +1,7 @@
 // Package safetensors reads the header of a safetensors file: a
 // little-endian uint64 length, then that many bytes of JSON mapping each
 // tensor's name to its dtype, shape and data_offsets (begin and end in the
-// data that follows). Lumilo reads it to size tensors without their data.
+// data that follows). Syntha reads it to size tensors without their data.
 package safetensors
 
 import (

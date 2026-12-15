@@ -10,9 +10,9 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/kotuke/lumilo/internal/appupdate"
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/appupdate"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // mygoSource is the release feed of mygo.Updater: the manifest of the
@@ -55,7 +55,7 @@ func releaseBuild() bool {
 	if err != nil {
 		return false
 	}
-	// Lumilo.app/Contents/MacOS/Lumilo → Lumilo.app/Contents/CodeResources
+	// Syntha.app/Contents/MacOS/Syntha → Syntha.app/Contents/CodeResources
 	_, err = os.Stat(filepath.Join(filepath.Dir(filepath.Dir(exe)), "CodeResources"))
 	return err == nil
 }
@@ -109,7 +109,7 @@ func (a *app) RestartToUpdate() {
 	mygo.App.Relaunch()
 }
 
-// ownServer reports whether the phase is of a server that Lumilo runs.
+// ownServer reports whether the phase is of a server that Syntha runs.
 func ownServer(p core.Phase) bool {
 	switch p {
 	case core.PhaseLoading, core.PhaseReady, core.PhaseGenerating, core.PhaseReleased, core.PhaseRestoring:

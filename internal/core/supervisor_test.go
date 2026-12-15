@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // fakeEngine is an engine whose state the test sets.
@@ -797,7 +797,7 @@ func TestRestoringIsNotReady(t *testing.T) {
 	}
 }
 
-// A request to a released server restores the weights without Lumilo's
+// A request to a released server restores the weights without Syntha's
 // Restore: only the engine's flag tells.
 func TestRestoringFromEngineFlag(t *testing.T) {
 	h := newHarness(t, newFakeEngine())

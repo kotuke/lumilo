@@ -5,7 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // brands keeps the images that come as bytes in the View (engine, maker

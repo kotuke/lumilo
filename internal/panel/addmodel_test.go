@@ -14,9 +14,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engines/splash"
-	"github.com/kotuke/lumilo/internal/hf"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/hf"
 )
 
 var sampleHits = []hf.Repo{

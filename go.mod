@@ -1,4 +1,4 @@
-module github.com/kotuke/lumilo
+module github.com/kotuke/syntha
 
 go 1.27.3
 

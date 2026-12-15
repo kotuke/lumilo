@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Text only is --language-only; Draft has no flag (Splash always runs its
@@ -126,7 +126,7 @@ func TestEstimateOrcaCyber(t *testing.T) {
 // ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF:IQ3_XXS on a 48 GB Mac with Auto
 // (testdata/qwen4/status.json, memory_plan): the whole 1024K window, with
 // its 41 GB PLE table streamed from the SSD through a 0.62 GB row cache.
-// Counting the table as weights, Lumilo put 256K at 70.8 GB.
+// Counting the table as weights, Syntha put 256K at 70.8 GB.
 func TestEstimateQwen4(t *testing.T) {
 	data, err := os.ReadFile("testdata/qwen4/status.json")
 	if err != nil {
@@ -189,7 +189,7 @@ func TestEstimateQwen4(t *testing.T) {
 // for ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF:IQ3_XXS on a 48 GB Mac
 // (testdata/inkling/status.json): its whole 1,010,000-token window, of
 // which only the full layers' passes take a cache that grows (the sliding
-// ones keep 1024 tokens). Counting every layer, Lumilo said about 66 GB.
+// ones keep 1024 tokens). Counting every layer, Syntha said about 66 GB.
 func TestEstimateInkling(t *testing.T) {
 	data, err := os.ReadFile("testdata/inkling/status.json")
 	if err != nil {

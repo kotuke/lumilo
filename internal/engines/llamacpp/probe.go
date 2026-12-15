@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // Probe requests are short: the supervisor probes every second.
@@ -155,7 +155,7 @@ func (l *LlamaCpp) Probe(ctx context.Context, t engine.Target) engine.Snapshot {
 	return snap
 }
 
-// Release cannot be done: llama-server (single model, as Lumilo runs it)
+// Release cannot be done: llama-server (single model, as Syntha runs it)
 // has no route that puts it to sleep; it sleeps only after
 // --sleep-idle-seconds without tasks. Router mode has POST /models/unload,
 // but it stops a child server, which is not this contract.

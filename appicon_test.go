@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/settings"
+	"github.com/kotuke/syntha/internal/settings"
 )
 
 // An icon an earlier version set is reset once and forgotten; a failed

@@ -1,4 +1,4 @@
-// Package trayicon draws Lumilo’s spark in the menu bar.
+// Package trayicon draws Syntha’s spark in the menu bar.
 //
 // The icon is a template image: black with alpha, so macOS tints it for
 // the menu bar's appearance, for a selected item and for Increase

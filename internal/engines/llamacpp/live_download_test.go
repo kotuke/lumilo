@@ -8,20 +8,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
-// TestLiveDownload downloads LUMILO_LIVE_DOWNLOAD_MODEL (default
+// TestLiveDownload downloads SYNTHA_LIVE_DOWNLOAD_MODEL (default
 // ggml-org/Qwen3-0.6B-GGUF:Q4_0, 429 MB) from huggingface.co into the hub
-// cache LUMILO_LIVE_DOWNLOAD_DIR, which it needs: it never writes to the
+// cache SYNTHA_LIVE_DOWNLOAD_DIR, which it needs: it never writes to the
 // user's cache. Models must list the result. Then
 // "HF_HUB_CACHE=<dir> llama-server -hf <model> --offline" serves it.
 func TestLiveDownload(t *testing.T) {
-	dir := os.Getenv("LUMILO_LIVE_DOWNLOAD_DIR")
+	dir := os.Getenv("SYNTHA_LIVE_DOWNLOAD_DIR")
 	if dir == "" {
-		t.Skip("LUMILO_LIVE_DOWNLOAD_DIR not set")
+		t.Skip("SYNTHA_LIVE_DOWNLOAD_DIR not set")
 	}
-	model := os.Getenv("LUMILO_LIVE_DOWNLOAD_MODEL")
+	model := os.Getenv("SYNTHA_LIVE_DOWNLOAD_MODEL")
 	if model == "" {
 		model = "ggml-org/Qwen3-0.6B-GGUF:Q4_0"
 	}

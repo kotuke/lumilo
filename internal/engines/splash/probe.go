@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // A loading server has bound its socket but not called listen(): connects

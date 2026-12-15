@@ -3,8 +3,8 @@ package splash
 import (
 	"strconv"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // agents are the coding agents offered, in this order (enginekit.Agents).

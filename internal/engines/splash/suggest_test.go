@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func TestParseModel(t *testing.T) {

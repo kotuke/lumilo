@@ -24,7 +24,7 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/locales"
 )
 
 const (

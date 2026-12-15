@@ -6,7 +6,7 @@ package core
 import (
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Phase is the server state the panel shows.
@@ -20,7 +20,7 @@ const (
 	PhaseReleased           // serving, weights unloaded
 	PhaseRestoring          // serving, weights being loaded back: not ready yet
 	PhaseError              // our server exited or failed to start
-	PhaseExternal           // a live server that Lumilo did not start
+	PhaseExternal           // a live server that Syntha did not start
 	PhaseUnresponsive       // our server is alive but stopped answering
 	PhaseStopping           // our server is shutting down
 	PhaseNotInstalled       // the engine is not installed, its installer is ready

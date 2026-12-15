@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // A repository laid out as ISTA-DASLab publishes Qwen4-35B-A3B: root split

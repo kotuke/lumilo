@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/syntha/internal/gguf"
 )
 
 // BaseURL is the Hugging Face hub.

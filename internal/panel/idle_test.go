@@ -4,8 +4,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
 )
 
 // noText fails when a text is exactly s (none matches parts of texts too:

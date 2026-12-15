@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // TestLiveDownloadNoVision runs the installed Splash's own installer for a
 // repository without a vision projector: it reads GGUF headers only, then
 // refuses the model in seconds, and nothing is downloaded. With
-// LUMILO_LIVE_SPLASH_DL=1 (it contacts the Hub).
+// SYNTHA_LIVE_SPLASH_DL=1 (it contacts the Hub).
 func TestLiveDownloadNoVision(t *testing.T) {
-	if os.Getenv("LUMILO_LIVE_SPLASH_DL") != "1" {
-		t.Skip("LUMILO_LIVE_SPLASH_DL=1 runs it")
+	if os.Getenv("SYNTHA_LIVE_SPLASH_DL") != "1" {
+		t.Skip("SYNTHA_LIVE_SPLASH_DL=1 runs it")
 	}
 	e := New()
 	before, err := e.Models(context.Background())
@@ -46,10 +46,10 @@ func TestLiveDownloadNoVision(t *testing.T) {
 
 // TestLiveDownloadCancel starts the text-only install of the same
 // repository, cancels it once bytes arrive and drops the partial files.
-// With LUMILO_LIVE_SPLASH_CANCEL=1: it downloads for a few seconds.
+// With SYNTHA_LIVE_SPLASH_CANCEL=1: it downloads for a few seconds.
 func TestLiveDownloadCancel(t *testing.T) {
-	if os.Getenv("LUMILO_LIVE_SPLASH_CANCEL") != "1" {
-		t.Skip("LUMILO_LIVE_SPLASH_CANCEL=1 runs it")
+	if os.Getenv("SYNTHA_LIVE_SPLASH_CANCEL") != "1" {
+		t.Skip("SYNTHA_LIVE_SPLASH_CANCEL=1 runs it")
 	}
 	e := New()
 	since := time.Now()

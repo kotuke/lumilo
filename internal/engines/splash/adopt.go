@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/gguf"
 )
 
 var _ engine.Adopter = (*Splash)(nil)

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Packs Lumilo.app into a disk image whose window shows the app, a link to
+# Packs Syntha.app into a disk image whose window shows the app, a link to
 # Applications and packaging/background.tiff, with an arrow between them.
 # MyGo's own image has no background; this one replaces it.
 #
-#   scripts/make-dmg.sh build/darwin-arm64/Lumilo.app "build/darwin-arm64/Lumilo 0.1.0 arm64.dmg"
+#   scripts/make-dmg.sh build/darwin-arm64/Syntha.app "build/darwin-arm64/Syntha 0.1.0 arm64.dmg"
 #
 # Finder lays the window out, so the first run asks to let the terminal
 # control Finder. The sizes match packaging/dmg.py.

@@ -1,4 +1,4 @@
-// Package panel draws Lumilo's menu-bar panel: the main screen with the
+// Package panel draws Syntha's menu-bar panel: the main screen with the
 // server, memory, speed and agents cards, and the settings screen. It only
 // draws and reports what the user asked for; the app wires the actions to
 // the supervisor and the system.
@@ -13,10 +13,10 @@ import (
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/locales"
 )
 
 // Width is the panel width in points.
@@ -36,7 +36,7 @@ type Prefs struct {
 	AnimateIcon    bool
 	ThermalAlerts  bool
 	ThermalBlocked bool // macOS did not grant notification access
-	// AppUpdates: new versions of Lumilo download by themselves and wait
+	// AppUpdates: new versions of Syntha download by themselves and wait
 	// for a restart.
 	AppUpdates bool
 	// Contexts is the context window chosen for each model, in tokens, by
@@ -109,9 +109,9 @@ type Actions interface {
 	Copy(text string)
 	// ToggleTheme switches the panel between the light and the dark theme.
 	ToggleTheme()
-	Quit() // quit Lumilo (the panel confirms first when needed)
+	Quit() // quit Syntha (the panel confirms first when needed)
 
-	// CheckAppUpdate asks for a newer version of Lumilo now; the answer
+	// CheckAppUpdate asks for a newer version of Syntha now; the answer
 	// comes through Panel.SetAppUpdate. DownloadAppUpdate installs the one
 	// found when automatic downloads are off or the last one failed.
 	// RestartToUpdate restarts into the version installed and brings back
@@ -146,7 +146,7 @@ const (
 	dlgKill
 	dlgSwitch // switching the engine stops our server
 	dlgRemove // deleting an installed model from the disk: Panel.removeID
-	// dlgRestartUpdate: restarting into Lumilo's new version stops our
+	// dlgRestartUpdate: restarting into Syntha's new version stops our
 	// server or a download.
 	dlgRestartUpdate
 	// dlgRestartLater: the engine is being installed or updated; the

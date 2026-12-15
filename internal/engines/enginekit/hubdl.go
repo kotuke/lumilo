@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// partSuffix marks a blob Lumilo is fetching. It is its own: llama-server
+// partSuffix marks a blob Syntha is fetching. It is its own: llama-server
 // 0.7.0 writes "<sha256>.downloadInProgress" and huggingface_hub
 // "<sha256>.<id>.incomplete" (testdata/hub-*.txt), and a download of ours
 // must never take over, or be taken over by, one of theirs.
@@ -350,7 +350,7 @@ func writeAtomic(p string, data []byte) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(p), ".lumilo-*")
+	tmp, err := os.CreateTemp(filepath.Dir(p), ".syntha-*")
 	if err != nil {
 		return err
 	}

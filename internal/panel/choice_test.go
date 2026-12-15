@@ -8,10 +8,10 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/llamacpp"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/llamacpp"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // The lists with one choice show it as a macOS menu does: a check in the

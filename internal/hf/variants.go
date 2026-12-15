@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/syntha/internal/gguf"
 )
 
 // Variant is one GGUF of a repository, or one split GGUF, named by the tag

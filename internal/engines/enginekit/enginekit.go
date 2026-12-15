@@ -50,7 +50,7 @@ func Uniq(xs []string) []string {
 
 // Environ is a child's environment: the inherited one without PATH and
 // without the variables drop names (a stray key, port or offline switch
-// that would change what Lumilo asks for), plus an explicit PATH of
+// that would change what Syntha asks for), plus an explicit PATH of
 // SystemPath, extraDirs and the inherited PATH. It is complete, so it works
 // whether the caller replaces or extends its own environment (the last
 // duplicate wins).

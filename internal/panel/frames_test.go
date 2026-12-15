@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/core"
 )
 
 // frameBench runs the main screen in v for a second of 60 Hz display

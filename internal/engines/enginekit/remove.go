@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Removal is the files that deleting a model takes off the disk, for an

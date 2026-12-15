@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kotuke/lumilo/internal/gguf"
-	"github.com/kotuke/lumilo/internal/safetensors"
+	"github.com/kotuke/syntha/internal/gguf"
+	"github.com/kotuke/syntha/internal/safetensors"
 )
 
 // Rules are what the caller's engine loads of a repository's quantizations.

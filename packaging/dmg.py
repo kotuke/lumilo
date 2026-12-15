@@ -1,4 +1,4 @@
-"""The background of the disk image Lumilo ships in: an arrow from the app
+"""The background of the disk image Syntha ships in: an arrow from the app
 to the link to Applications. scripts/make-dmg.sh lays the window out with
 the same sizes.
 
@@ -45,7 +45,7 @@ def draw(scale):
 
     font = ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", 18 * s)
     font.set_variation_by_name("Semibold")
-    text = "Drag Lumilo to Applications"
+    text = "Drag Syntha to Applications"
     tw = d.textlength(text, font=font)
     d.text(((w - tw) / 2, 52 * s), text, font=font, fill=ink)
     return img

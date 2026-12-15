@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func write(t *testing.T, path, content string, mode os.FileMode) {

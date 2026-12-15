@@ -915,9 +915,9 @@
       }
     }
   },
-  "quitTitle": "Quit Lumilo?",
+  "quitTitle": "Quit Syntha?",
   "@quitTitle": {
-    "description": "Quit dialog title. The app name is always Lumilo."
+    "description": "Quit dialog title. The app name is always Syntha."
   },
   "cancelBtn": "Cancel",
   "@cancelBtn": {
@@ -1123,13 +1123,13 @@
   "@checkFailed": {
     "description": "Settings, under the engine version: the update check the user asked for failed."
   },
-  "appUpdOff": "This copy can’t update itself: update it with Homebrew",
+  "appUpdOff": "Download the latest version from GitHub",
   "@appUpdOff": {
-    "description": "App card, under Lumilo's version: this copy cannot replace itself (a development build, or a folder the user cannot write to)."
+    "description": "App card, under Syntha's version: this copy cannot replace itself (a development build, or a folder the user cannot write to)."
   },
   "appUpdDownloading": "Downloading version {version}",
   "@appUpdDownloading": {
-    "description": "App card, under Lumilo's version: the new version downloads. {version} is it; the downloaded and total sizes follow.",
+    "description": "App card, under Syntha's version: the new version downloads. {version} is it; the downloaded and total sizes follow.",
     "placeholders": {
       "version": {
         "type": "String",
@@ -1149,7 +1149,7 @@
   },
   "appUpdFailed": "Couldn’t install version {version}",
   "@appUpdFailed": {
-    "description": "App card, under Lumilo's version: the download or install of the new version failed. {version} is it.",
+    "description": "App card, under Syntha's version: the download or install of the new version failed. {version} is it.",
     "placeholders": {
       "version": {
         "type": "String",
@@ -1159,27 +1159,27 @@
   },
   "appUpdRestart": "Restart",
   "@appUpdRestart": {
-    "description": "Button that restarts Lumilo into its new version."
+    "description": "Button that restarts Syntha into its new version."
   },
   "appUpdAuto": "Download updates automatically",
   "@appUpdAuto": {
-    "description": "Label of the switch that downloads Lumilo's new versions by themselves."
+    "description": "Label of the switch that downloads Syntha's new versions by themselves."
   },
-  "restartUpdTitle": "Restart Lumilo to update?",
+  "restartUpdTitle": "Restart Syntha to update?",
   "@restartUpdTitle": {
-    "description": "Dialog title: restarting into Lumilo's new version stops the server or downloads."
+    "description": "Dialog title: restarting into Syntha's new version stops the server or downloads."
   },
   "restartUpdNote": "The server and downloads stop and start again after the restart",
   "@restartUpdNote": {
-    "description": "Dialog note: what happens to the server and downloads when Lumilo restarts to update."
+    "description": "Dialog note: what happens to the server and downloads when Syntha restarts to update."
   },
-  "restartUpdLater": "Restart Lumilo to update when it finishes?",
+  "restartUpdLater": "Restart Syntha to update when it finishes?",
   "@restartUpdLater": {
-    "description": "Dialog note: Lumilo's new version waits, but the engine is still installing or updating; Lumilo can restart once that ends."
+    "description": "Dialog note: Syntha's new version waits, but the engine is still installing or updating; Syntha can restart once that ends."
   },
   "appUpdRestartLater": "Restart when done",
   "@appUpdRestartLater": {
-    "description": "Dialog button: restart into Lumilo's new version once the engine's install or update ends."
+    "description": "Dialog button: restart into Syntha's new version once the engine's install or update ends."
   },
   "login": "Launch at login",
   "@login": {
@@ -1197,7 +1197,7 @@
   "@thermalAlerts": {
     "description": "Settings switch for thermal alerts."
   },
-  "thermalBlocked": "Allow notifications for Lumilo in System Settings → Notifications",
+  "thermalBlocked": "Allow notifications for Syntha in System Settings → Notifications",
   "@thermalBlocked": {
     "description": "Instructions when macOS denies notifications."
   },
@@ -1223,7 +1223,7 @@
   },
   "updatesTitle": "Updates",
   "@updatesTitle": {
-    "description": "Title of the Settings card with the versions of Lumilo and the engine, their update checks and the model update switch."
+    "description": "Title of the Settings card with the versions of Syntha and the engine, their update checks and the model update switch."
   },
   "tunnel": "Tunnel or forwarded port",
   "@tunnel": {
@@ -1231,7 +1231,7 @@
   },
   "checkShort": "Check",
   "@checkShort": {
-    "description": "Settings, Updates: the short text of the button that checks for updates of Lumilo or the engine; its accessible name is checkUpdates."
+    "description": "Settings, Updates: the short text of the button that checks for updates of Syntha or the engine; its accessible name is checkUpdates."
   },
   "restartStopped": "Applies when the server starts",
   "@restartStopped": {
@@ -1327,7 +1327,7 @@
   "@engineSwitchBtn": {
     "description": "Settings: button that confirms the switch to another engine."
   },
-  "engineNote": "One engine runs at a time. Lumilo installs and updates engines with Homebrew",
+  "engineNote": "One engine runs at a time. Syntha installs and updates engines with Homebrew",
   "@engineNote": {
     "description": "Settings: note under the engine list."
   },
@@ -1706,7 +1706,7 @@
   },
   "dlPaused": "Paused",
   "@dlPaused": {
-    "description": "Model list: a download stopped with its files kept (Lumilo quit, or another engine runs); a size like “6.1 of 17.4 GB” may follow after “ · ”."
+    "description": "Model list: a download stopped with its files kept (Syntha quit, or another engine runs); a size like “6.1 of 17.4 GB” may follow after “ · ”."
   },
   "dlResume": "Resume",
   "@dlResume": {

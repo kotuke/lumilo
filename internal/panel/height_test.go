@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func TestPlanHeight(t *testing.T) {
@@ -40,7 +40,7 @@ func TestMaxHeightScrolls(t *testing.T) {
 	for _, s := range []screen{screenMain, screenSettings} {
 		b := newBench(t, "en")
 		pr := defaultPrefs()
-		pr.Access, pr.APIKey = engine.AccessNetwork, "sk-lumilo-0123456789abcdef"
+		pr.Access, pr.APIKey = engine.AccessNetwork, "sk-syntha-0123456789abcdef"
 		b.p.SetPrefs(pr)
 		b.show(withPhase(core.PhaseGenerating), time.Hour)
 		if s == screenSettings {

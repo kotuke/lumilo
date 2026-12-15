@@ -57,7 +57,7 @@ var spark = sync.OnceValue(func() *logoMark {
 		}
 	}
 	if b.Empty() {
-		panic("empty Lumilo spark")
+		panic("empty Syntha spark")
 	}
 	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
 	for y := 0; y < b.Dy(); y++ {

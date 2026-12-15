@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/gguf"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/gguf"
 )
 
 // ServeCommand builds "llama-server -m <gguf> ..." (flags checked against

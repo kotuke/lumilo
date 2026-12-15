@@ -1,4 +1,4 @@
-// Package gguf reads what Lumilo needs from the header of a GGUF file: the
+// Package gguf reads what Syntha needs from the header of a GGUF file: the
 // architecture, the trained context, the model's name and the shape of its
 // attention, which sizes the KV cache. It reads the metadata up to the
 // first tokenizer.* key: converters write general.* first, then the

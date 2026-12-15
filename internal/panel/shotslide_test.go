@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
+	"github.com/kotuke/syntha/internal/core"
 )
 
-// LUMILO_SHOT_DIR=… saves the slide to Settings at 2×, with the window as
+// SYNTHA_SHOT_DIR=… saves the slide to Settings at 2×, with the window as
 // tall as the panel reports at each moment.
 func TestShotSlide(t *testing.T) {
-	dir := os.Getenv("LUMILO_SHOT_DIR")
+	dir := os.Getenv("SYNTHA_SHOT_DIR")
 	if dir == "" {
-		t.Skip("LUMILO_SHOT_DIR is not set")
+		t.Skip("SYNTHA_SHOT_DIR is not set")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

@@ -16,7 +16,7 @@ import (
 // string is what the settings file stores.
 type App string
 
-// The terminals Lumilo can start an agent in.
+// The terminals Syntha can start an agent in.
 const (
 	Terminal App = "com.apple.Terminal"
 	Ghostty  App = "com.mitchellh.ghostty"
@@ -88,7 +88,7 @@ func rexCLI(bundlePath string) string {
 }
 
 // Installed lists the terminals present on this computer, Terminal first.
-// Rex counts only when its command-line tool is there too, since Lumilo
+// Rex counts only when its command-line tool is there too, since Syntha
 // drives it through that tool.
 func Installed() []App {
 	out := []App{Terminal}
@@ -146,14 +146,14 @@ var sleep = time.Sleep
 
 // rexSession is the session in Rex that holds the agent tabs when there are
 // several sessions. Rex refuses a command that names no session then, so
-// Lumilo keeps one of its own.
-const rexSession = "Lumilo"
+// Syntha keeps one of its own.
+const rexSession = "Syntha"
 
-// rexWait is how long Lumilo waits for the Rex app to connect after it
+// rexWait is how long Syntha waits for the Rex app to connect after it
 // started the app.
 const rexWait = 10 * time.Second
 
-// openRex runs script in a new tab of the Lumilo session in Rex, starting
+// openRex runs script in a new tab of the Syntha session in Rex, starting
 // the app first when it does not run. The commands are those of the Rex
 // command-line tool (`rex run --help`, `rex window new --help`, and the
 // guide printed by `rex __internal skill`).
@@ -243,7 +243,7 @@ func rexAppClient(cli string) (string, error) {
 }
 
 // rexPickSession picks the session for the tab: the only one there is, since
-// the app shows it; else the Lumilo session. It returns "" when a session
+// the app shows it; else the Syntha session. It returns "" when a session
 // has to be made.
 func rexPickSession(cli string) (string, error) {
 	out, err := runner(cli, "ls", "--json")

@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // BreathSteps frames make one breathing cycle; BreathInterval is the time
@@ -63,7 +63,7 @@ func Frame(ic Icon, i int) Icon {
 	return ic
 }
 
-// ToolTip is "Lumilo — <Engine> <state>" in the language loc.
+// ToolTip is "Syntha — <Engine> <state>" in the language loc.
 func ToolTip(v core.View, loc string) string {
 	m := format.Messages(loc)
 	var state string
@@ -100,7 +100,7 @@ func ToolTip(v core.View, loc string) string {
 			state = m.PillInstalling()
 		}
 	}
-	tip := "Lumilo"
+	tip := "Syntha"
 	if v.Engine != "" {
 		tip += " — " + v.Engine
 	}

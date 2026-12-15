@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
-	"github.com/kotuke/lumilo/internal/hf"
-	"github.com/kotuke/lumilo/locales"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
+	"github.com/kotuke/syntha/internal/hf"
+	"github.com/kotuke/syntha/locales"
 )
 
 // arexModel is a typed model whose repository has no vision projector.
@@ -119,7 +119,7 @@ func jobBoards() []board {
 			b.click("Download Qwen3.6-35B-A3B")
 			b.called("Download unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M")
 		}},
-		// Several downloads: one runs, the next is queued, one Lumilo quit
+		// Several downloads: one runs, the next is queued, one Syntha quit
 		// during waits paused with what it fetched.
 		{name: "picker-queued-paused", build: func(b *bench) {
 			v := withJob(withPhase(core.PhaseReady), arexModel, core.DownloadRunning, 6_120_000_000, total)

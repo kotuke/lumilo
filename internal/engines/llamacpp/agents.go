@@ -1,8 +1,8 @@
 package llamacpp
 
 import (
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/enginekit"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/enginekit"
 )
 
 // AgentCommand points agent at the server at t (enginekit.AgentCommand):
@@ -12,7 +12,7 @@ import (
 // warning (server-chat.cpp server_chat_convert_responses_tools), so Codex
 // keeps the user's own home. The model's name is its --alias (ServeCommand) or what
 // /props names; the context and image input are what /props reported
-// (portMemo). A server Lumilo knows nothing of gives nil.
+// (portMemo). A server Syntha knows nothing of gives nil.
 func (l *LlamaCpp) AgentCommand(agent string, t engine.Target) (argv []string, env []string) {
 	l.mu.Lock()
 	m := *l.memo(t.Port)

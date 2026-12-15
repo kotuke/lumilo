@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // Removal is the deletion of an installed model (engine.Remover): what
@@ -170,7 +170,7 @@ func (s *Supervisor) unremovableLocked(id string) string {
 	case !slices.ContainsFunc(s.models, func(m engine.Model) bool { return m.ID == id }):
 		return id + " is not installed"
 	case s.phase == PhaseExternal && s.external != nil && s.external.Model == id:
-		return "a server started outside Lumilo runs it"
+		return "a server started outside Syntha runs it"
 	case slices.ContainsFunc(s.jobs, func(j *job) bool {
 		return j.eng == s.eng && (j.alive() || j.State == DownloadQueued)
 	}):

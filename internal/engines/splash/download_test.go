@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 const arex = "BoldingBuilds/AREX-2-Abliterated-GGUF:Abliterated-Q4_K_M"

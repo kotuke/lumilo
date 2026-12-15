@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func otherEngine() *fakeEngine {
@@ -60,7 +60,7 @@ func TestSwitchEngineStopsOurServer(t *testing.T) {
 	}
 }
 
-// A server Lumilo did not start is never signalled by a switch.
+// A server Syntha did not start is never signalled by a switch.
 func TestSwitchEngineLeavesExternalServer(t *testing.T) {
 	eng := newFakeEngine()
 	eng.running = []engine.Running{{PID: 4242, Port: 9999, Model: "m/a"}}

@@ -87,8 +87,8 @@ func TestAgentCodex(t *testing.T) {
 	got := strings.Join(argv, " ")
 	for _, want := range []string{
 		`-c model="Qwen3.8-27B-MLX-4bit"`,
-		`-c model_provider="lumilo"`,
-		`-c model_providers.lumilo={name="TensorFold",base_url="http://127.0.0.1:8000/v1",env_key="LUMILO_API_KEY",wire_api="responses"}`,
+		`-c model_provider="syntha"`,
+		`-c model_providers.syntha={name="TensorFold",base_url="http://127.0.0.1:8000/v1",env_key="SYNTHA_API_KEY",wire_api="responses"}`,
 		`-c model_context_window=32768`,
 		`-c model_auto_compact_token_limit=29491`,
 	} {
@@ -96,7 +96,7 @@ func TestAgentCodex(t *testing.T) {
 			t.Errorf("no %s in %s", want, got)
 		}
 	}
-	if envMap(env)["LUMILO_API_KEY"] != "k" {
+	if envMap(env)["SYNTHA_API_KEY"] != "k" {
 		t.Errorf("env %q", env)
 	}
 }
@@ -120,10 +120,10 @@ func TestAgentOpenCode(t *testing.T) {
 	if err := json.Unmarshal([]byte(envMap(env)["OPENCODE_CONFIG_CONTENT"]), &cfg); err != nil {
 		t.Fatal(err)
 	}
-	p := cfg.Provider["lumilo"]
+	p := cfg.Provider["syntha"]
 	m := p.Models[testServer.Model]
-	if cfg.Model != "lumilo/"+testServer.Model || p.Options["baseURL"] != "http://127.0.0.1:8000/v1" ||
-		p.Options["apiKey"] != "{env:LUMILO_API_KEY}" || cfg.Agent["build"]["model"] != cfg.Model ||
+	if cfg.Model != "syntha/"+testServer.Model || p.Options["baseURL"] != "http://127.0.0.1:8000/v1" ||
+		p.Options["apiKey"] != "{env:SYNTHA_API_KEY}" || cfg.Agent["build"]["model"] != cfg.Model ||
 		m.Limit["context"] != 32768 || m.Limit["output"] != 8192 || m.Limit["input"] != 24576 ||
 		!slices.Equal(m.Modalities["input"], []string{"text", "image"}) {
 		t.Errorf("config %+v", cfg)
@@ -137,14 +137,14 @@ func TestAgentPi(t *testing.T) {
 	s.Context = 0 // unknown: the default window
 	argv, _ := AgentCommand("pi", s, "k")
 	path := filepath.Join(dir, "pi-8000.js")
-	if !slices.Equal(argv, []string{"pi", "-e", path, "--provider", "lumilo-8000", "--model", s.Model}) {
+	if !slices.Equal(argv, []string{"pi", "-e", path, "--provider", "syntha-8000", "--model", s.Model}) {
 		t.Errorf("argv %q", argv)
 	}
 	src, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`pi.registerProvider("lumilo-8000"`, `"apiKey": "$LUMILO_API_KEY"`,
+	for _, want := range []string{`pi.registerProvider("syntha-8000"`, `"apiKey": "$SYNTHA_API_KEY"`,
 		`"baseUrl": "http://127.0.0.1:8000/v1"`, `"contextWindow": 27852`, `"api": "openai-completions"`} {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("no %s in\n%s", want, src)
@@ -155,7 +155,7 @@ func TestAgentPi(t *testing.T) {
 	}
 }
 
-// A server that takes function tools only gets Codex in Lumilo's home,
+// A server that takes function tools only gets Codex in Syntha's home,
 // with the user's AGENTS.md linked in, and its subagents off.
 func TestAgentCodexFunctionToolsOnly(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "agents")
@@ -169,7 +169,7 @@ func TestAgentCodexFunctionToolsOnly(t *testing.T) {
 	s.FunctionToolsOnly = true
 	argv, env := AgentCommand("codex", s, "k")
 	home := filepath.Join(dir, "codex")
-	if e := envMap(env); e["CODEX_HOME"] != home || e["LUMILO_API_KEY"] != "k" {
+	if e := envMap(env); e["CODEX_HOME"] != home || e["SYNTHA_API_KEY"] != "k" {
 		t.Errorf("env %q", env)
 	}
 	if !strings.Contains(strings.Join(argv, " "), "-c features.multi_agent=false") {

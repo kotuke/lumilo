@@ -26,9 +26,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/engines/splash"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/engines/splash"
 )
 
 const (
@@ -784,10 +784,10 @@ func TestLive(t *testing.T) {
 
 // TestLiveUpdate upgrades the installed engine through Homebrew while our
 // server runs, as the panel's Update button does. It changes the system,
-// so it runs only with LUMILO_LIVE_UPDATE=1 and only when an update exists.
+// so it runs only with SYNTHA_LIVE_UPDATE=1 and only when an update exists.
 func TestLiveUpdate(t *testing.T) {
-	if os.Getenv("LUMILO_LIVE_UPDATE") != "1" {
-		t.Skip("set LUMILO_LIVE_UPDATE=1 to upgrade the engine for real")
+	if os.Getenv("SYNTHA_LIVE_UPDATE") != "1" {
+		t.Skip("set SYNTHA_LIVE_UPDATE=1 to upgrade the engine for real")
 	}
 	eng := splash.New()
 	l := &live{t: t, eng: eng, start: time.Now()}

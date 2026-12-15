@@ -132,7 +132,7 @@ func TestOpenRexNewSession(t *testing.T) {
 	want := []string{
 		rexBin + " client ls --json",
 		rexBin + " ls --json",
-		rexBin + " new Lumilo --window Agent --keep-open --shell=none --json -c /Users/me -- /tmp/a.command",
+		rexBin + " new Syntha --window Agent --keep-open --shell=none --json -c /Users/me -- /tmp/a.command",
 		rexBin + " -C client:app do session.select session_id=session:new",
 		"/usr/bin/open -a /Applications/Rex Beta.app",
 	}
@@ -144,7 +144,7 @@ func TestOpenRexNewSession(t *testing.T) {
 func TestOpenRexKnownSession(t *testing.T) {
 	r := fakeRex(t, map[string][]string{
 		rexBin + " client ls": {appClient},
-		rexBin + " ls":        {`{"sessions":[{"session_id":"session:x","label":"calm-sea"},{"session_id":"session:l","label":"Lumilo"}]}`},
+		rexBin + " ls":        {`{"sessions":[{"session_id":"session:x","label":"calm-sea"},{"session_id":"session:l","label":"Syntha"}]}`},
 	})
 	if err := openRex("/Applications/Rex Beta.app", "/tmp/a.command"); err != nil {
 		t.Fatal(err)

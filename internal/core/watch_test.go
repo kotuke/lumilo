@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func modelIDs(v View) []string {
@@ -15,7 +15,7 @@ func modelIDs(v View) []string {
 	return ids
 }
 
-// While the panel is open, a model pulled outside Lumilo shows within
+// While the panel is open, a model pulled outside Syntha shows within
 // modelScanEvery; a closed panel reads no folders.
 func TestWatchRereadsModels(t *testing.T) {
 	eng := newFakeEngine()

@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 var lockNameRe = regexp.MustCompile(`^serve-(\d+)\.lock$`)

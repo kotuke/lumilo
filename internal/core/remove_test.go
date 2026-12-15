@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // rmEngine is the fake engine with a Downloader and a Remover: Remove

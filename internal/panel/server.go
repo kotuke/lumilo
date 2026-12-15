@@ -7,9 +7,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/kotuke/lumilo/internal/core"
-	"github.com/kotuke/lumilo/internal/engine"
-	"github.com/kotuke/lumilo/internal/format"
+	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
+	"github.com/kotuke/syntha/internal/format"
 )
 
 // Server card.
@@ -407,7 +407,7 @@ func (p *Panel) addModel(c *ui.Context, f *frame, inPopup bool) {
 }
 
 // refreshModels reads the models and engines from disk again, for a
-// change made outside Lumilo while the panel is open (the supervisor also
+// change made outside Syntha while the panel is open (the supervisor also
 // re-reads the models every few seconds then).
 func (p *Panel) refreshModels(c *ui.Context, f *frame) {
 	t, m := f.pal, f.m

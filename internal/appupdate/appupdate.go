@@ -1,4 +1,4 @@
-// Package appupdate keeps Lumilo itself up to date: it asks the release
+// Package appupdate keeps Syntha itself up to date: it asks the release
 // feed for a newer version once a day, downloads and installs it in the
 // background (the running app stays as it is), and tells the panel that
 // the new version waits for a restart. The app restarts only when the user

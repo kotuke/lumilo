@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 // The downloads that did not finish survive a quit: Options.JobsFile
 // keeps them, and the next run shows them paused (DownloadPaused), with
 // what they fetched, until the user resumes or removes them. Nothing
-// starts on its own at launch: Lumilo may open at login on a network the
+// starts on its own at launch: Syntha may open at login on a network the
 // user does not want a model of many gigabytes fetched on.
 
 // savedJobs is the jobs file.
@@ -35,7 +35,7 @@ type savedJob struct {
 const jobsVersion = 1
 
 // loadJobs reads the jobs file into paused jobs of the engines in all; a
-// job of an engine Lumilo no longer has, or without a Downloader, is left
+// job of an engine Syntha no longer has, or without a Downloader, is left
 // out.
 func loadJobs(path string, all []engine.Engine) []*job {
 	if path == "" {

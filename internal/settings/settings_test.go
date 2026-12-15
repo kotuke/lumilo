@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kotuke/lumilo/internal/engine"
+	"github.com/kotuke/syntha/internal/engine"
 )
 
 func TestDefaults(t *testing.T) {
