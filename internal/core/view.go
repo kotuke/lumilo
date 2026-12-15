@@ -147,6 +147,7 @@ type View struct {
 	Version     string // installed version, e.g. "1.4.0"
 	Latest      string // newest known version; "" when unknown
 	Phase       Phase
+	LoadStage   engine.LoadStage // current step during PhaseLoading, zero otherwise
 	Update      UpdatePhase
 	UpdateError string // last line of a failed installer run (update or install)
 	// UpdateReason says why the update failed when brew did not (Update is

@@ -170,6 +170,8 @@ func (e *fakeEngine) ParseLine(line string, _ bool) (engine.Event, bool) {
 		return engine.Event{Kind: engine.EventReady, Line: line}, true
 	case "FETCHING":
 		return engine.Event{Kind: engine.EventDownloading, Line: line, Bytes: 5e9}, true
+	case "WARMING":
+		return engine.Event{Kind: engine.EventLoadStage, Stage: engine.LoadStage{Kind: engine.LoadWarmup, Done: 3, Total: 8}, Line: line}, true
 	case "LOADING":
 		return engine.Event{Kind: engine.EventLoading, Line: line}, true
 	}
@@ -541,6 +543,38 @@ func TestStartLoadingReadyGenerating(t *testing.T) {
 	h.snap(func(s *engine.Snapshot) { s.Released = true })
 	h.step(time.Second)
 	h.waitPhase(PhaseReleased)
+}
+
+func TestLoadStageLifetime(t *testing.T) {
+	h := newHarness(t, newFakeEngine())
+	h.waitPhase(PhaseStopped)
+	h.s.Start()
+	h.waitPhase(PhaseLoading)
+	p := h.st.last()
+	p.say("WARMING")
+	p.say("unrelated diagnostic")
+	if got := h.s.View().LoadStage; got != (engine.LoadStage{Kind: engine.LoadWarmup, Done: 3, Total: 8}) {
+		t.Fatalf("stage lost on diagnostic: %+v", got)
+	}
+	p.exit(1)
+	if v := h.waitPhase(PhaseError); v.LoadStage != (engine.LoadStage{}) {
+		t.Fatalf("stage after failure: %+v", v.LoadStage)
+	}
+	h.s.Restart()
+	h.waitPhase(PhaseLoading)
+	p.say("WARMING") // late output of the previous process
+	if got := h.s.View().LoadStage; got != (engine.LoadStage{}) {
+		t.Fatalf("stage from previous run: %+v", got)
+	}
+	p = h.st.last()
+	p.say("WARMING")
+	h.snap(func(s *engine.Snapshot) { *s = engine.Snapshot{Reachable: true, Ready: true, Authorized: true} })
+	p.say("READY")
+	h.waitPhase(PhaseReady)
+	p.say("WARMING")
+	if got := h.s.View().LoadStage; got != (engine.LoadStage{}) {
+		t.Fatalf("stage after ready: %+v", got)
+	}
 }
 
 func TestReadyFromOutputLine(t *testing.T) {

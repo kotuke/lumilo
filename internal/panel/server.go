@@ -58,11 +58,13 @@ func (p *Panel) serverCard(c *ui.Context, f *frame, s *mainState) {
 				if pct := p.downloadPercent(); s.downloading && pct >= 0 {
 					p.downloadBar(c, f, label, pct)
 				} else if s.isLoading && !s.downloading {
-					loadBar(c, f, label, f.now.Sub(p.loadAt), s.loadEstimate)
+					loadBar(c, f, label, f.now.Sub(p.loadAt), s.loadStage)
 				} else {
 					sweep(c, f, label)
 				}
-				if s.progressLeft != "" {
+				if s.isLoading && !s.downloading {
+					stageCaption(c, f, s.loadStage.Kind, label)
+				} else if s.progressLeft != "" {
 					progressLine(c, f, s.progressText, s.progressLeft, 11.5)
 				} else {
 					txt(c, s.progressText, 11.5).TextColor(t.muted)

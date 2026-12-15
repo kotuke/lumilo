@@ -520,6 +520,29 @@ type Snapshot struct {
 	FirstToken    time.Duration // typical time to first token (median); 0 if unknown
 }
 
+// LoadStageKind identifies a step reported by the engine during startup.
+type LoadStageKind int
+
+const (
+	LoadUnknown LoadStageKind = iota
+	LoadWeights
+	LoadExperts
+	LoadWarmup
+	LoadTensors
+	LoadOffload
+	LoadKV
+	LoadSlots
+)
+
+// LoadStage carries only structured data, never the raw diagnostic line.
+// Counts describe a single step, not overall model loading progress.
+type LoadStage struct {
+	Kind        LoadStageKind
+	Done, Total int     // warm-up steps, layers on the GPU or slot count; zero total if unknown
+	Seconds     float64 // time spent loading weights
+	MiB         int     // memory occupied by experts
+}
+
 // EventKind is what a line of server output means.
 type EventKind int
 
@@ -531,13 +554,15 @@ const (
 	EventStopping                      // shutting down
 	EventError                         // an error line
 	EventDownloading                   // started to download model files
+	EventLoadStage                     // model loading step
 )
 
 // Event is a parsed line of server output.
 type Event struct {
 	Kind  EventKind
-	Model string // for EventLoading and EventReady
-	Line  string // the line without its timestamp
+	Stage LoadStage // for EventLoadStage
+	Model string    // for EventLoading and EventReady
+	Line  string    // the line without its timestamp
 	// Bytes is what the download fetches, for EventDownloading; 0 when the
 	// engine does not say. The EventDownloading of one run add up (a model
 	// and its draft come from two repositories).

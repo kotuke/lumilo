@@ -194,6 +194,10 @@ func TestDownloadProgress(t *testing.T) {
 	p := h.st.last()
 	p.say("FETCHING")
 	p.say("FETCHING") // the draft, from another repository
+	p.say("WARMING")
+	if got := h.s.View().LoadStage; got != (engine.LoadStage{}) {
+		t.Fatalf("model stage during download: %+v", got)
+	}
 	h.wait("total", func(v View) bool { return v.DownloadTotal == 10e9 })
 	done.Store(1_500_000_000)
 	h.step(time.Second)

@@ -205,6 +205,7 @@ type Supervisor struct {
 	modelsSeq int
 	latest    string
 	phase     Phase
+	loadStage engine.LoadStage
 	update    UpdatePhase
 	updateErr string
 	// updateReason says why the last update failed when brew itself did
@@ -677,7 +678,7 @@ func (s *Supervisor) publisher() {
 			if s.opts.OnChange == nil {
 				continue
 			}
-			// notify runs on every tick and output line; a view equal to
+			// notify runs on ticks and server events; a view equal to
 			// the last one sent would only make the panel build a frame.
 			// Fields that change with time (IdleLeft, Speed, StoppingLong)
 			// make the view differ when they change.
@@ -1425,6 +1426,12 @@ func (s *Supervisor) onLine(gen int, line string, stderr bool) {
 		}
 		s.lastLine = line
 	}
+	// Verbose engines emit hundreds of diagnostics at startup. Keep them
+	// for failure reporting without waking the panel for every line.
+	if !ok && s.phase == PhaseLoading {
+		s.mu.Unlock()
+		return
+	}
 	if ok && s.dl != "" && s.phase == PhaseLoading {
 		switch ev.Kind {
 		case engine.EventDownloading:
@@ -1432,6 +1439,10 @@ func (s *Supervisor) onLine(gen int, line string, stderr bool) {
 		case engine.EventLoading:
 			s.dlLoaded = true // the files are there
 		}
+	}
+	if ok && ev.Kind == engine.EventLoadStage && ev.Stage.Kind != engine.LoadUnknown &&
+		s.phase == PhaseLoading && !s.downloadingLocked() {
+		s.loadStage = ev.Stage
 	}
 	ready := ok && ev.Kind == engine.EventReady && s.phase == PhaseLoading
 	if ready {
@@ -1737,6 +1748,7 @@ func (s *Supervisor) noticeLocked(kind NoticeKind, text string) {
 
 func (s *Supervisor) setPhaseLocked(p Phase) {
 	s.phase = p
+	s.loadStage = engine.LoadStage{}
 	if p != PhaseStopping {
 		s.stoppingLong = false
 	}
@@ -1835,6 +1847,7 @@ func (s *Supervisor) View() View {
 		Version:        s.inst.Version,
 		Latest:         s.latest,
 		Phase:          s.phase,
+		LoadStage:      s.loadStage,
 		Update:         s.update,
 		UpdateError:    s.updateErr,
 		UpdateReason:   s.updateReason,

@@ -354,7 +354,12 @@ func TestParseLineFixtures(t *testing.T) {
 
 	// Engine chatter on stderr is not an error, whatever the stream.
 	for i, l := range read(filepath.Join("testdata", "lifecycle", "serve.stderr.txt")) {
-		if ev, ok := e.ParseLine(l, true); ok {
+		ev, ok := e.ParseLine(l, true)
+		if i == 0 {
+			if !ok || ev.Kind != engine.EventLoadStage || ev.Stage != (engine.LoadStage{Kind: engine.LoadWeights, Seconds: 5.21}) {
+				t.Errorf("weights: %+v, %v", ev, ok)
+			}
+		} else if ok {
 			t.Errorf("serve.stderr line %d %q parsed as %+v", i, l, ev)
 		}
 	}
@@ -613,5 +618,29 @@ func TestWatchDownload(t *testing.T) {
 	write(t, filepath.Join(hub, "models--incoai--Qwen3.8-27B-DFlash2/blobs/b.5678.incomplete"), "123", 0o644)
 	if got := meter(); got != 8 {
 		t.Errorf("meter %d, want 8", got)
+	}
+}
+
+func TestLoadStages(t *testing.T) {
+	e := New()
+	for line, want := range map[string]engine.LoadStage{
+		"19:54:50 Weights loaded in 2.33 s.": {Kind: engine.LoadWeights, Seconds: 2.33},
+		"19:54:50 Routed experts load with their layers: memory holds their 12869 MiB (--expert-memory auto).": {Kind: engine.LoadExperts, MiB: 12869},
+		"19:54:51 Warming up · 0 of 15 steps":  {Kind: engine.LoadWarmup, Total: 15},
+		"Warming up · 9 of 15 steps":           {Kind: engine.LoadWarmup, Done: 9, Total: 15},
+		"19:54:52 Warming up · 15 of 15 steps": {Kind: engine.LoadWarmup, Done: 15, Total: 15},
+	} {
+		if ev, ok := e.ParseLine(line, false); !ok || ev.Kind != engine.EventLoadStage || ev.Stage != want {
+			t.Errorf("%q: got %+v, %v, want %+v", line, ev, ok, want)
+		}
+	}
+	for _, line := range []string{
+		"Weights loaded in NaN s.", "Warming up · 5 of 4 steps",
+		"Warming up · 0 of 0 steps", "Warming up · 2 of 9999999999999999999999 steps",
+		"Warning · Warming up · 1 of 5 steps",
+	} {
+		if ev, ok := e.ParseLine(line, true); ok {
+			t.Errorf("%q parsed as %+v", line, ev)
+		}
 	}
 }
