@@ -1,7 +1,7 @@
 {
   "name": "Syntha",
   "identifier": "ru.kotuke.lumilo",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "out": "build",
   "i18n": {
     "dir": "locales",
