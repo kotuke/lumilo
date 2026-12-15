@@ -4,11 +4,9 @@
 
 # Syntha
 
-Formerly Lumilo.
-
-**A menu-bar panel for the LLM engines on your Mac.**<br>
-Start the server, watch memory and speed, get models from Hugging Face,
-and point coding agents at it, without a terminal.
+**Run local language models from your Mac’s menu bar.**<br>
+Choose a model that fits in memory, start Splash or llama.cpp,
+and connect your coding agent to the local server.
 
 [![CI](https://github.com/kotuke/syntha/actions/workflows/ci.yml/badge.svg)](https://github.com/kotuke/syntha/actions/workflows/ci.yml)
 ![macOS on Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-black?logo=apple)
@@ -24,13 +22,15 @@ and point coding agents at it, without a terminal.
 
 </div>
 
-Syntha runs [Splash](https://github.com/incoai/splash) or
-[llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for you.
-It starts and stops the server, shows its state, memory and generation
-speed, downloads and deletes models, launches coding agents against it, and
-installs or updates the engine. One engine runs at a time; you choose it in
-Settings. Engines are pluggable; [mlx-serve](https://github.com/ddalcu/mlx-serve) and
-[oMLX](https://github.com/jundot/omlx) are planned.
+Syntha (formerly Lumilo) manages [Splash](https://github.com/incoai/splash)
+and [llama.cpp](https://github.com/ggml-org/llama.cpp) on Apple silicon.
+Click the spark in the menu bar to see how much memory your model uses
+and how fast it generates tokens. You can download another model from
+Hugging Face while the current one serves requests.
+
+Switch engines in Settings. Syntha runs one engine at a time and can
+install or update it for you. Support for [mlx-serve](https://github.com/ddalcu/mlx-serve)
+and [oMLX](https://github.com/jundot/omlx) is planned.
 
 <p align="center">
   <picture>
@@ -120,14 +120,15 @@ entry without moving them. The bundle identifier stays `ru.kotuke.lumilo`.
 3. Open the app. Its icon appears in the menu bar. If no engine is installed,
    the panel offers to install it with Homebrew.
 
-Syntha is signed with an Apple Developer ID certificate and notarized by
-Apple, so macOS opens it without a security warning. Check it with:
+Published releases are signed with Developer ID and notarized by Apple.
+To verify the installed release, use its name in Applications (replace
+`Syntha.app` with `Lumilo.app` for older releases).
 
 ```bash
 spctl --assess --verbose /Applications/Syntha.app
 ```
 
-which prints `accepted` and `source=Notarized Developer ID`.
+Look for `accepted` and `source=Notarized Developer ID`.
 
 ## All features
 
@@ -261,9 +262,14 @@ Test the server lifecycle, Homebrew and the login item from the built app in
 `/Applications`: `mygo dev` runs the app with your shell's environment and
 kills its process group on every rebuild.
 
-The images of this README come from the panel's screenshot tests:
-`python3 scripts/readme-images.py` (it needs Pillow and ffmpeg) renders them
-again into `docs/images`, the demo GIF from the frames of `TestDemo`.
+The screenshots use sample data from the panel tests. The demo GIFs use
+frames from `TestDemo`. After building the app, refresh the icon and render
+both themes with Pillow and ffmpeg installed.
+
+```bash
+sips -s format png build/darwin-arm64/Syntha.app/Contents/Resources/AppIcon.icns --out docs/images/icon.png
+python3 scripts/readme-images.py
+```
 
 Use `scripts/build-app.py` for update-compatible bundles. It builds a
 temporary copy of the MyGo packaging tool that adds a relative symlink

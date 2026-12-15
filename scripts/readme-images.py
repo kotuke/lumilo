@@ -174,6 +174,18 @@ def label(canvas, text, cx, y, color, size=28):
     d.text((cx - w / 2, y), text, font=font, fill=color)
 
 
+def brand(canvas, theme, cy, size):
+    """Keep the app identity outside the panels, whose headers identify engines."""
+    icon = Image.open(os.path.join(OUT, "icon.png")).convert("RGBA").resize((size, size), Image.LANCZOS)
+    font = ImageFont.truetype(FONT, round(size * 0.6))
+    font.set_variation_by_name("Bold")
+    draw = ImageDraw.Draw(canvas)
+    gap = size // 10
+    x = round((canvas.width - size - gap - draw.textlength("Syntha", font=font)) / 2)
+    canvas.alpha_composite(icon, (x, cy - size // 2))
+    draw.text((x + size + gap, cy), "Syntha", font=font, fill=THEMES[theme]["text"], anchor="lm")
+
+
 def save(canvas, name):
     path = os.path.join(OUT, name)
     canvas.convert("RGB").save(path, optimize=True)
@@ -200,6 +212,7 @@ def hero(dir, theme, name="hero", aspect=None):
     cx = x0 + left.width + gap
     menubar(c, dir, theme, bar, cx + centre.width / 2, mid)
     place(c, centre, cx, bar + 12, t["shadow"])
+    brand(c, theme, h - 76, 108)
     if aspect:
         c = c.resize((1280, 640), Image.LANCZOS)
     save(c, f"{name}-{theme}.png")
@@ -258,8 +271,9 @@ def demo(dir, theme):
     scale, bar, margin = 0.75, 52, 40
     pw = round(744 * scale)
     w = pw + 2 * margin + 120
-    h = bar + 16 + round(1100 * scale) + margin
+    h = bar + 16 + round(1100 * scale) + margin + 80
     base = gradient(w, h, t["stops"])
+    brand(base, theme, h - 58, 76)
     px = (w - pw) // 2
     icon_cx = px + pw / 2
     tmp = os.path.join(dir, "gif-" + theme)
