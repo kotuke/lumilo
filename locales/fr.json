@@ -59,6 +59,8 @@
   "actForce": "Forcer à quitter",
   "actStopping": "Arrêt en cours",
   "actRetry": "Réessayer",
+  "loadingModel": "Démarrage du serveur",
+  "lastLoad": "Estimation d’après le dernier chargement · {duration}",
   "loadingText": "Chargement du modèle. Le serveur répondra dès qu’il sera prêt",
   "errTitlePort": "Le port {port, number, ::group-off} est utilisé par une autre app",
   "errTitleModel": "Fichiers du modèle introuvables. Activez «\u202fVérifier les mises à jour du modèle\u202f» pour le télécharger",

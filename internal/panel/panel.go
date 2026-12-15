@@ -179,6 +179,8 @@ type Panel struct {
 	servedAt time.Time // the server began to answer
 	loadAt   time.Time // the last model load began
 
+	loadTimes map[loadKey]time.Duration // last successful load per model this session
+
 	screen     screen
 	modelsOpen bool
 	// enginesOpen is the engine list under the header.
@@ -269,6 +271,7 @@ type Panel struct {
 // New makes a panel that reports to act.
 func New(act Actions) *Panel {
 	return &Panel{act: act, now: time.Now, hoverBar: -1, barSel: -1, add: addState{sel: -1},
+		loadTimes: make(map[loadKey]time.Duration),
 		terminals: []TerminalChoice{{ID: "com.apple.Terminal", Name: "Terminal"}}}
 }
 
@@ -312,8 +315,16 @@ func (p *Panel) SetView(v core.View) {
 	if v.Phase.Served() && (first || !old.Phase.Served()) {
 		p.servedAt = now
 	}
-	if v.Phase == core.PhaseLoading && (first || old.Phase != core.PhaseLoading) {
+	// A server can fetch files and then load the model in the same phase.
+	// Time only the second part and learn only from a successful start.
+	if v.Phase == core.PhaseLoading && (first || old.Phase != core.PhaseLoading ||
+		old.Downloading != v.Downloading || loadOf(old) != loadOf(v)) {
 		p.loadAt = now
+	}
+	if old.Phase == core.PhaseLoading && !old.Downloading &&
+		(v.Phase == core.PhaseReady || v.Phase == core.PhaseGenerating) &&
+		v.Model.ID != "" && loadOf(old) == loadOf(v) && now.After(p.loadAt) {
+		p.loadTimes[loadOf(v)] = now.Sub(p.loadAt)
 	}
 	// The download's speed: how fast DownloadBytes grew over the last
 	// dlWindow. The engine writes in bursts; the average keeps the speed

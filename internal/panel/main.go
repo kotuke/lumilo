@@ -70,7 +70,13 @@ func (p *Panel) clockTick(f *frame, s mainState) time.Duration {
 		}
 	}
 	switch s.phase {
-	case core.PhaseLoading, core.PhaseError, core.PhaseExternal:
+	case core.PhaseLoading:
+		if v.Downloading {
+			from(p.phaseAt)
+		} else {
+			take(time.Second - max(0, f.now.Sub(p.loadAt))%time.Second)
+		}
+	case core.PhaseError, core.PhaseExternal:
 		from(p.phaseAt)
 	case core.PhaseReady, core.PhaseGenerating, core.PhaseReleased, core.PhaseRestoring:
 		from(p.servedAt)

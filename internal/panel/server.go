@@ -57,6 +57,8 @@ func (p *Panel) serverCard(c *ui.Context, f *frame, s *mainState) {
 				label := joinLeft(s.progressText, s.progressLeft)
 				if pct := p.downloadPercent(); s.downloading && pct >= 0 {
 					p.downloadBar(c, f, label, pct)
+				} else if s.isLoading && !s.downloading {
+					loadBar(c, f, label, f.now.Sub(p.loadAt), s.loadEstimate)
 				} else {
 					sweep(c, f, label)
 				}

@@ -39,7 +39,7 @@ func TestExternalSubtitleFits(t *testing.T) {
 // SingleLine makes the height check hold by itself: it ends a text that is
 // too long in an ellipsis. With it removed (checked by hand) Ready,
 // Generating, Released and Restoring still fit in all 8 languages; the
-// statuses with a longer text (Loading and Stopped-ago in ru and de, "Started
+// statuses with a longer text (Stopped-ago in ru and de, "Started
 // in another app" everywhere) wrap, and so end in an ellipsis here.
 func TestSubtitleOneLine(t *testing.T) {
 	for _, lang := range []string{"en", "ru", "de", "fr", "es", "ja", "zh-Hans", "ar"} {
@@ -50,7 +50,7 @@ func TestSubtitleOneLine(t *testing.T) {
 				ph   core.Phase
 				want string
 			}{
-				{core.PhaseLoading, m.SubLoading(short)},
+				{core.PhaseLoading, m.LoadingModel()},
 				{core.PhaseReady, m.SubReady(short)},
 				{core.PhaseGenerating, m.SubGenerating(short)},
 				{core.PhaseReleased, m.SubReleased(short)},
