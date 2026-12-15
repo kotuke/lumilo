@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.0
+
+Lumilo is now Syntha. Look for the blue spark in Applications and the
+monochrome spark in the menu bar. Your settings, models and API key stay
+where they are.
+
+### New
+
+- **Thermal alerts.** Turn on “Warn when Mac gets hot” in Settings →
+  General to get a notification when your Mac stays hot for 30 seconds
+  or reaches a critical temperature. Syntha keeps the model running.
+- **Shared N-gram tables in llama.cpp.** You can now download and run
+  Qwen4 variants that share a table on disk. The model list shows how
+  much memory the weights need and labels the table separately.
+
+### Improved
+
+- **One menu-bar icon for both engines.** The spark animates while a
+  model loads or answers. Hover to check the engine and its state, or
+  click to see memory use and generation speed.
+- **Context and memory estimates.** Syntha recognizes Inkling 2 models
+  and lets you select the full 986K context of Inkling 2 Mini. Estimates
+  account for the layers in use and exclude tables streamed from disk.
+
+### Updating from Lumilo
+
+Use Check in Settings to update, or quit Lumilo and drag Syntha from
+the disk image to Applications. An in-place update may keep the name
+`Lumilo.app` in Finder.
+
+**TensorFold support has ended.** If you selected TensorFold, Syntha
+switches to Splash and drops pending TensorFold downloads from the queue.
+Syntha supports Splash and llama.cpp.
+
 ## 0.4.2
 
 One look for the engine choice, and an icon that shows when it works.
