@@ -58,8 +58,8 @@ and [oMLX](https://github.com/jundot/omlx) is planned.
   or Rex, already pointed at the local server of any engine.
 - **Private by default.** The server listens on this Mac only; network access
   needs an API key, kept in the Keychain.
-- **Native and translated.** Liquid Glass, light and dark themes, eight
-  languages with a right-to-left layout for Arabic.
+- **Native and translated.** Light and dark themes, eight languages and
+  a right-to-left layout for Arabic.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
@@ -246,8 +246,8 @@ Look for `accepted` and `source=Notarized Developer ID`.
   Updates: Syntha and the engine, each
   with its version and a check, automatic downloads, model updates (off
   starts the server offline).
-- **Look.** Liquid Glass cards; light and dark themes follow the system until
-  you pick one with the header button.
+- **Look.** The panel and Settings use solid backgrounds for cards. The
+  theme follows the system until you pick one with the header button.
 - **Languages.** English, Arabic, Chinese (Simplified), French, German,
   Japanese, Russian and Spanish. Arabic uses a right-to-left layout. See
   [Translations](#translations).

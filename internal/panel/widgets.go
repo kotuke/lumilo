@@ -1,8 +1,6 @@
 package panel
 
 import (
-	"github.com/egoist/mygo/plugins/glass"
-
 	"strings"
 	"unicode"
 
@@ -148,8 +146,8 @@ func growAuto(c *ui.Context, e ui.Element, name *ui.Handle, last *float32, extra
 
 // card is a section of the panel: card background, hairline border.
 func card(c *ui.Context, f *frame, gap float32) ui.Element {
-	// Liquid Glass, as Kvoto's cards: the panel shows through, frosted.
-	return ui.Column(c).Material(glass.Glass{}).Radius(14).Padding(10, 12).Gap(gap)
+	return ui.Column(c).Background(f.pal.card).Border(1, f.pal.cardBorder).
+		Radius(14).Padding(10, 12).Gap(gap)
 }
 
 // popSurface is the look of every popup and dialog over the panel: the
