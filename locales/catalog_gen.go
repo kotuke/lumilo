@@ -925,34 +925,130 @@ func (msgs Messages) LoadingModel() string {
 	return Catalog.Format(msgs.locale, "loadingModel", nil)
 }
 
-// LastLoad says "Estimate based on last load · {duration}"
+// LoadingText says "Loading the model…"
 // in the language the app shows.
 //
-// Estimate under the loading bar based on the previous successful load of
-// the same model.
-func LastLoad(duration string) string { return In(i18n.Locale()).LastLoad(duration) }
-
-// LastLoad says "Estimate based on last load · {duration}"
-// in the language of msgs.
-//
-// Estimate under the loading bar based on the previous successful load of
-// the same model.
-func (msgs Messages) LastLoad(duration string) string {
-	return Catalog.Format(msgs.locale, "lastLoad", map[string]any{"duration": duration})
-}
-
-// LoadingText says "Loading the model. The server will respond when ready"
-// in the language the app shows.
-//
-// Note under the progress band while the model loads.
+// Single status line under the bar while the engine starts.
 func LoadingText() string { return In(i18n.Locale()).LoadingText() }
 
-// LoadingText says "Loading the model. The server will respond when ready"
+// LoadingText says "Loading the model…"
 // in the language of msgs.
 //
-// Note under the progress band while the model loads.
+// Single status line under the bar while the engine starts.
 func (msgs Messages) LoadingText() string {
 	return Catalog.Format(msgs.locale, "loadingText", nil)
+}
+
+// LoadWeights says "Weights loaded in {duration}"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadWeights(duration string) string { return In(i18n.Locale()).LoadWeights(duration) }
+
+// LoadWeights says "Weights loaded in {duration}"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadWeights(duration string) string {
+	return Catalog.Format(msgs.locale, "loadWeights", map[string]any{"duration": duration})
+}
+
+// LoadExperts says "Experts in memory · {size}"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadExperts(size string) string { return In(i18n.Locale()).LoadExperts(size) }
+
+// LoadExperts says "Experts in memory · {size}"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadExperts(size string) string {
+	return Catalog.Format(msgs.locale, "loadExperts", map[string]any{"size": size})
+}
+
+// LoadWarmup says "Warming up the model…"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadWarmup() string { return In(i18n.Locale()).LoadWarmup() }
+
+// LoadWarmup says "Warming up the model…"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadWarmup() string {
+	return Catalog.Format(msgs.locale, "loadWarmup", nil)
+}
+
+// LoadWarmupSteps says "Warming up · {steps}"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadWarmupSteps(steps string) string { return In(i18n.Locale()).LoadWarmupSteps(steps) }
+
+// LoadWarmupSteps says "Warming up · {steps}"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadWarmupSteps(steps string) string {
+	return Catalog.Format(msgs.locale, "loadWarmupSteps", map[string]any{"steps": steps})
+}
+
+// LoadTensors says "Loading model tensors…"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadTensors() string { return In(i18n.Locale()).LoadTensors() }
+
+// LoadTensors says "Loading model tensors…"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadTensors() string {
+	return Catalog.Format(msgs.locale, "loadTensors", nil)
+}
+
+// LoadOffload says "Layers on GPU · {layers}"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadOffload(layers string) string { return In(i18n.Locale()).LoadOffload(layers) }
+
+// LoadOffload says "Layers on GPU · {layers}"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadOffload(layers string) string {
+	return Catalog.Format(msgs.locale, "loadOffload", map[string]any{"layers": layers})
+}
+
+// LoadKV says "Preparing the KV cache…"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadKV() string { return In(i18n.Locale()).LoadKV() }
+
+// LoadKV says "Preparing the KV cache…"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadKV() string {
+	return Catalog.Format(msgs.locale, "loadKV", nil)
+}
+
+// LoadSlots says "Initializing slots · {count}"
+// in the language the app shows.
+//
+// Single status line under the bar while the engine starts.
+func LoadSlots(count string) string { return In(i18n.Locale()).LoadSlots(count) }
+
+// LoadSlots says "Initializing slots · {count}"
+// in the language of msgs.
+//
+// Single status line under the bar while the engine starts.
+func (msgs Messages) LoadSlots(count string) string {
+	return Catalog.Format(msgs.locale, "loadSlots", map[string]any{"count": count})
 }
 
 // ErrTitlePort says "Port {port, number, ::group-off} is in use by another app"

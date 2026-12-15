@@ -360,19 +360,71 @@
   "@loadingModel": {
     "description": "Header subtitle during model loading. The badge shows elapsed time."
   },
-  "lastLoad": "Estimate based on last load · {duration}",
-  "@lastLoad": {
-    "description": "Estimate under the loading bar based on the previous successful load of the same model.",
+  "loadingText": "Loading the model…",
+  "@loadingText": {
+    "description": "Single status line under the bar while the engine starts."
+  },
+  "loadWeights": "Weights loaded in {duration}",
+  "@loadWeights": {
+    "description": "Single status line under the bar while the engine starts.",
     "placeholders": {
       "duration": {
         "type": "String",
-        "example": "24 s"
+        "example": "2.3 s"
       }
     }
   },
-  "loadingText": "Loading the model. The server will respond when ready",
-  "@loadingText": {
-    "description": "Note under the progress band while the model loads."
+  "loadExperts": "Experts in memory · {size}",
+  "@loadExperts": {
+    "description": "Single status line under the bar while the engine starts.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "13.5 GB"
+      }
+    }
+  },
+  "loadWarmup": "Warming up the model…",
+  "@loadWarmup": {
+    "description": "Single status line under the bar while the engine starts."
+  },
+  "loadWarmupSteps": "Warming up · {steps}",
+  "@loadWarmupSteps": {
+    "description": "Single status line under the bar while the engine starts.",
+    "placeholders": {
+      "steps": {
+        "type": "String",
+        "example": "9/15"
+      }
+    }
+  },
+  "loadTensors": "Loading model tensors…",
+  "@loadTensors": {
+    "description": "Single status line under the bar while the engine starts."
+  },
+  "loadOffload": "Layers on GPU · {layers}",
+  "@loadOffload": {
+    "description": "Single status line under the bar while the engine starts.",
+    "placeholders": {
+      "layers": {
+        "type": "String",
+        "example": "49/49"
+      }
+    }
+  },
+  "loadKV": "Preparing the KV cache…",
+  "@loadKV": {
+    "description": "Single status line under the bar while the engine starts."
+  },
+  "loadSlots": "Initializing slots · {count}",
+  "@loadSlots": {
+    "description": "Single status line under the bar while the engine starts.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4"
+      }
+    }
   },
   "errTitlePort": "Port {port, number, ::group-off} is in use by another app",
   "@errTitlePort": {

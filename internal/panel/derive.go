@@ -65,7 +65,7 @@ type mainState struct {
 	isInstalling          bool
 	isInstallFailed       bool
 	isLoading, isError    bool
-	loadEstimate          time.Duration
+	loadStage             engine.LoadStage
 	isExternal, isHang    bool
 	updAvail, isUpdating  bool
 	updFailed             bool
@@ -381,18 +381,13 @@ func (p *Panel) derive(c *ui.Context, f *frame) mainState {
 	case s.isInstalling:
 		s.progressText = m.InstProgress(v.Engine)
 		s.cmd = v.Install.InstallCommand
-	default:
-		s.progressText = m.LoadingText()
-		if v.Downloading {
-			s.downloading = true
-			s.pill = m.PillDownloading()
-			s.progressText, s.progressLeft = p.downloadText(f)
-		} else if s.isLoading {
-			s.loadEstimate = p.loadTimes[loadOf(v)]
-			if s.loadEstimate > 0 {
-				s.progressText = m.LastLoad(m.DurShortSeconds(max(1, int(s.loadEstimate.Round(time.Second)/time.Second))))
-			}
-		}
+	case v.Downloading:
+		s.downloading = true
+		s.pill = m.PillDownloading()
+		s.progressText, s.progressLeft = p.downloadText(f)
+	case s.isLoading:
+		s.loadStage = p.loadingStage(c, f)
+		s.progressText = stageText(f, s.loadStage)
 	}
 
 	s.showHead = !(s.isInstalling || s.isInstallFailed)

@@ -103,6 +103,9 @@ func (s *Splash) StopPolicy() engine.StopPolicy {
 }
 
 var (
+	weightsRe = regexp.MustCompile(`^Weights loaded in (\d{1,7}(?:\.\d{1,9})?) s\.$`)
+	expertsRe = regexp.MustCompile(`^Routed experts load with their layers: memory holds their ([1-9]\d{0,8}) MiB(?: |\.|$)`)
+	warmupRe  = regexp.MustCompile(`^Warming up · (\d{1,7}) of ([1-9]\d{0,6}) steps?$`)
 	// Server lines are "HH:MM:SS message" (server/diagnostics.py).
 	stampRe = regexp.MustCompile(`^\d{2}:\d{2}:\d{2} `)
 	// Launcher and argparse errors have no timestamp.
@@ -145,9 +148,31 @@ func (s *Splash) ParseLine(line string, _ bool) (engine.Event, bool) {
 	case serverErrorRe.MatchString(body), errorLineRe.MatchString(body):
 		ev.Kind = engine.EventError
 	default:
-		return engine.Event{}, false
+		ev.Kind, ev.Stage = engine.EventLoadStage, loadStage(body)
+		if ev.Stage.Kind == engine.LoadUnknown {
+			return engine.Event{}, false
+		}
 	}
 	return ev, true
+}
+
+func loadStage(body string) engine.LoadStage {
+	if m := weightsRe.FindStringSubmatch(body); m != nil {
+		seconds, _ := strconv.ParseFloat(m[1], 64)
+		return engine.LoadStage{Kind: engine.LoadWeights, Seconds: seconds}
+	}
+	if m := expertsRe.FindStringSubmatch(body); m != nil {
+		mib, _ := strconv.Atoi(m[1])
+		return engine.LoadStage{Kind: engine.LoadExperts, MiB: mib}
+	}
+	if m := warmupRe.FindStringSubmatch(body); m != nil {
+		done, _ := strconv.Atoi(m[1])
+		total, _ := strconv.Atoi(m[2])
+		if done <= total {
+			return engine.LoadStage{Kind: engine.LoadWarmup, Done: done, Total: total}
+		}
+	}
+	return engine.LoadStage{}
 }
 
 // Failure texts. Each list is matched case-insensitively as substrings.

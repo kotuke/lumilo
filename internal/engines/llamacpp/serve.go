@@ -68,7 +68,9 @@ func (l *LlamaCpp) ServeCommand(cfg engine.Config) (argv []string, env []string)
 		"--alias", served,
 		"--host", host,
 		"--port", strconv.Itoa(cfg.Port),
-		"--metrics",
+		// Trace exposes tensor loading, GPU placement and warm-up. The
+		// short spelling also works with older servers (0.7.0 logs).
+		"-lv", "4", "--metrics",
 	}
 	switch mm := sidecarFor(cfg.Model, "mmproj"); {
 	case cfg.NoVision && model == "-hf":
@@ -191,6 +193,9 @@ func (l *LlamaCpp) StopPolicy() engine.StopPolicy {
 }
 
 var (
+	offloadRe = regexp.MustCompile(`^load_tensors: offloaded (\d{1,7})/([1-9]\d{0,6}) layers to GPU$`)
+	slotsRe   = regexp.MustCompile(`^srv +load_model: initializing, n_slots = ([1-9]\d{0,6})(?:,|$)`)
+	warmupRe  = regexp.MustCompile(`^(?:cmn +common_init_|common_init_from_params): warming up the model with an empty run`)
 	// Log lines are "M.SS.mmm.uuu L tag  func: message", the time since
 	// start and the level I/W/E/D/T (fixture serve.stderr). Older builds
 	// and the argument parser print without the prefix.
@@ -245,9 +250,41 @@ func (l *LlamaCpp) ParseLine(line string, _ bool) (engine.Event, bool) {
 	case isErrorLine(level, body):
 		ev.Kind = engine.EventError
 	default:
-		return engine.Event{}, false
+		if level != "" && level != "I" {
+			return engine.Event{}, false
+		}
+		ev.Kind, ev.Stage = engine.EventLoadStage, loadStage(body)
+		if ev.Stage.Kind == engine.LoadUnknown {
+			return engine.Event{}, false
+		}
 	}
 	return ev, true
+}
+
+// Individual layer assignments can appear twice during fitting. Only the
+// summary reports how many layers the engine actually placed on the GPU.
+func loadStage(body string) engine.LoadStage {
+	if strings.HasPrefix(body, "load_tensors: loading model tensors") && !strings.Contains(body, "load_mode = none") {
+		return engine.LoadStage{Kind: engine.LoadTensors}
+	}
+	if m := offloadRe.FindStringSubmatch(body); m != nil {
+		done, _ := strconv.Atoi(m[1])
+		total, _ := strconv.Atoi(m[2])
+		if done <= total {
+			return engine.LoadStage{Kind: engine.LoadOffload, Done: done, Total: total}
+		}
+	}
+	if strings.HasPrefix(body, "llama_kv_cache:") && strings.Contains(body, " KV buffer size =") {
+		return engine.LoadStage{Kind: engine.LoadKV}
+	}
+	if warmupRe.MatchString(body) {
+		return engine.LoadStage{Kind: engine.LoadWarmup}
+	}
+	if m := slotsRe.FindStringSubmatch(body); m != nil {
+		total, _ := strconv.Atoi(m[1])
+		return engine.LoadStage{Kind: engine.LoadSlots, Total: total}
+	}
+	return engine.LoadStage{}
 }
 
 // Failure texts, matched case-insensitively as substrings.

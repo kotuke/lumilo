@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kotuke/syntha/internal/core"
+	"github.com/kotuke/syntha/internal/engine"
 	"github.com/kotuke/syntha/internal/trayicon"
 )
 
@@ -53,7 +54,14 @@ func demoView(s float64) core.View {
 	case s < start:
 		return readmeSplash(core.PhaseStopped)
 	case s < loaded:
-		return readmeSplash(core.PhaseLoading)
+		v := readmeSplash(core.PhaseLoading)
+		switch {
+		case s >= 2.5:
+			v.LoadStage = engine.LoadStage{Kind: engine.LoadWarmup, Done: min(15, int((s-2.5)*18)), Total: 15}
+		case s >= 1.9:
+			v.LoadStage = engine.LoadStage{Kind: engine.LoadWeights, Seconds: 0.7}
+		}
+		return v
 	}
 	v := readmeSplash(core.PhaseReady)
 	v.Snapshot.MemoryUsed, v.Snapshot.DiskUsed = 18_900_000_000, 0

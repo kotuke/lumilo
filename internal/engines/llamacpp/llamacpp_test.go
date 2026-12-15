@@ -314,7 +314,7 @@ func TestServeCommand(t *testing.T) {
 		IdleRelease: 90*time.Second + 500*time.Millisecond, ModelUpdates: false,
 	}
 	argv, env := e.ServeCommand(cfg)
-	want := []string{e.binPath(), "-m", model, "--alias", "Tiny-Q4_K_M", "--host", "0.0.0.0", "--port", "8123", "--metrics",
+	want := []string{e.binPath(), "-m", model, "--alias", "Tiny-Q4_K_M", "--host", "0.0.0.0", "--port", "8123", "-lv", "4", "--metrics",
 		"--mmproj", filepath.Join(dir, "mmproj-Tiny-F16.gguf"), "--offline", "--sleep-idle-seconds", "91"}
 	if strings.Join(argv, "\x00") != strings.Join(want, "\x00") {
 		t.Errorf("argv\n got %q\nwant %q", argv, want)
@@ -618,5 +618,36 @@ func TestAgentCommand(t *testing.T) {
 	argv, _ := e.AgentCommand("codex", engine.Target{Port: 9000})
 	if !strings.Contains(strings.Join(argv, " "), `-c model="Qwen3-0.6B-Q8_0"`) {
 		t.Errorf("codex: %q", argv)
+	}
+}
+
+// Trace output from llama-server 1.1.1. GPU placement is a summary,
+// not an incremental counter of weight reads.
+func TestLoadStages(t *testing.T) {
+	e := New()
+	for line, want := range map[string]engine.LoadStage{
+		"0.00.305.415 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)":                     {Kind: engine.LoadTensors},
+		"0.00.634.842 I load_tensors: offloaded 49/49 layers to GPU":                                                          {Kind: engine.LoadOffload, Done: 49, Total: 49},
+		"load_tensors: offloaded 10/23 layers to GPU":                                                                         {Kind: engine.LoadOffload, Done: 10, Total: 23},
+		"0.00.640.278 I llama_kv_cache:       MTL0 KV buffer size =    64.00 MiB":                                             {Kind: engine.LoadKV},
+		"0.00.701.495 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)": {Kind: engine.LoadWarmup},
+		"0.00.773.390 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 2048, kv_unified = 'true'":                 {Kind: engine.LoadSlots, Total: 4},
+	} {
+		if ev, ok := e.ParseLine(line, true); !ok || ev.Kind != engine.EventLoadStage || ev.Stage != want {
+			t.Errorf("%q: got %+v, %v, want %+v", line, ev, ok, want)
+		}
+	}
+	for _, line := range []string{
+		"0.00.176.180 D load_tensors: layer   0 assigned to device MTL0, is_swa = 1",
+		"load_tensors: loading model tensors, this can take a while... (load_mode = none)",
+		"load_tensors: offloaded 50/49 layers to GPU",
+		"load_tensors: offloaded 0/0 layers to GPU",
+		"load_tensors: offloaded 1/9999999999999999999999 layers to GPU",
+		"prompt: load_tensors: offloaded 49/49 layers to GPU",
+		"0.00.773.405 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 2048",
+	} {
+		if ev, ok := e.ParseLine(line, true); ok {
+			t.Errorf("%q parsed as %+v", line, ev)
+		}
 	}
 }
