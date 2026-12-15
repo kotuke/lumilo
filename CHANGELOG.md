@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.1
+
+See what Splash and llama.cpp are doing while your model loads.
+
+### Improved
+
+- **Elapsed time.** The Loading badge counts seconds until the server
+  is ready, even when startup takes more than a minute.
+- **One line for the current stage.** Each new stage slides up into view.
+  With Reduce Motion on, the text changes immediately.
+- **Splash** shows how long the weights took to load, memory used by
+  experts and warm-up steps. The bar fills as those steps finish.
+- **llama.cpp** shows tensor loading, layers on the GPU, KV cache setup,
+  warm-up and slot initialization. Syntha runs the server with more
+  detailed logging to read these stages.
+
+The stages you see depend on the model and engine version. When the engine
+reports no step count, the bar shows activity.
+
+### Updating
+
+Open Settings in Syntha and click Check, or wait for the daily check.
+Restart when prompted to use the new version.
+
 ## 0.5.0
 
 Lumilo is now Syntha. Look for the blue spark in Applications and the
