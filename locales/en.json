@@ -800,9 +800,9 @@
       }
     }
   },
-  "readLabel": "Reading",
+  "readLabel": "Prefill",
   "@readLabel": {
-    "description": "Label of how fast the server reads the prompt before it answers (prefill, prompt processing), beside the speed in the speed card: \"Reading 1,240 tok/s\". One short word."
+    "description": "Label of how fast the server reads the prompt before it answers (prefill, prompt processing), beside the speed in the speed card: \"Prefill 1,240 tok/s\". One short word."
   },
   "chartLabel": "{count, plural, one {Last request} other {Last # requests}}, from {min} to {max}",
   "@chartLabel": {

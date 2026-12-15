@@ -118,7 +118,7 @@
   "queue": "{n, number, ::group-off} в очереди",
   "firstTokenLabel": "Первый токен",
   "secondsShort": "{seconds, number, ::.#} с",
-  "readLabel": "Чтение",
+  "readLabel": "Предзаполнение",
   "chartLabel": "{count, plural, one {# последний запрос} few {# последних запроса} many {# последних запросов} other {# последних запроса}}, от {min} до {max}",
   "lastReq": "Последний запрос {duration} назад",
   "loadsOnFirst": "Загрузит при первом запросе",
