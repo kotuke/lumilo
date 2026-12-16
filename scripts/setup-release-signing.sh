@@ -200,14 +200,14 @@ finish() {
 
 # Sets up what a signed, notarized Syntha release needs on this Mac:
 # a Developer ID Application certificate, notarization credentials from an
-# App Store Connect API key (keychain profile "lumilo-notary"), and the key
+# App Store Connect API key (keychain profile "syntha-notary"), and the key
 # pair that signs Syntha's own updates. Nothing secret is written to the
 # repository; secrets stay in the login Keychain.
 
 TEAM_ID="${TEAM_ID:-88VB25X5UW}"
-PROFILE="lumilo-notary"
 KEY_DIR="$HOME/.appstoreconnect/private_keys"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PROFILE=$(plutil -extract macos.notarize.keychainProfile raw -o - "$REPO/mygo.json")
 
 run_wizard() {
 
@@ -281,22 +281,18 @@ pause
 
 # ── 4 ────────────────────────────────────────────────────────────────────
 stage "Ключ подписи обновлений"
-if security find-generic-password -a "$USER" -s "Lumilo update key" >/dev/null 2>&1; then
-  say "«Lumilo update key» уже в связке ключей; оставляю его (с новым ключом установленные копии не обновятся)."
+if security find-generic-password -a "$USER" -s "Syntha update key" >/dev/null 2>&1; then
+  say "«Syntha update key» уже в связке ключей; оставляю его (с новым ключом установленные копии не обновятся)."
 else
-  say "Создаю пару ключей для подписи обновлений Syntha. Установленные копии принимают только обновления, подписанные этим ключом."
-  OUT="$HOME/.config/lumilo/update-keys"
-  mkdir -p "$OUT" && chmod 700 "$OUT"
-  (cd "$REPO" && go tool mygo keygen -o "$OUT")
-  KEY_FILE="$OUT/mygo-update.key"
-  [[ -f "$KEY_FILE" ]] || { warn "keygen не создал $KEY_FILE"; exit 1; }
-  chmod 600 "$KEY_FILE"
-  security add-generic-password -a "$USER" -s "Lumilo update key" -U -w "$(cat "$KEY_FILE")"
-  [[ "$(security find-generic-password -a "$USER" -s "Lumilo update key" -w)" == "$(cat "$KEY_FILE")" ]] ||
-    { warn "Копия в связке ключей отличается от файла; остановка."; exit 1; }
-  printf '  %s✓%s Секретный ключ сохранён в связке ключей как «Lumilo update key»\n' "$GREEN" "$RESET"
-  note "Сохраните $KEY_FILE и в менеджере паролей: без него установленные копии не обновятся."
-  note "Открытый ключ: $OUT/mygo-update.pub (он пойдёт в mygo.json)."
+  # A missing item on a new Mac must never rotate the key trusted by installed apps.
+  KEY_FILE="$HOME/.config/syntha/update-keys/mygo-update.key"
+  if [[ ! -f "$KEY_FILE" ]]; then
+    warn "Восстановите исходный ключ из резервной копии в $KEY_FILE и повторите настройку."
+    exit 1
+  fi
+  say "Проверяю резервную копию ключа по открытому ключу Синты."
+  swift "$REPO/scripts/restore-update-key.swift" "$KEY_FILE" "$REPO/mygo.json"
+  say "Ключ обновлений Синты восстановлен в связке ключей."
 fi
 pause
 
