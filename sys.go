@@ -92,8 +92,8 @@ func lanAddress() string {
 }
 
 // secretService is the Keychain service mygo.Secrets uses for this app:
-// the identifier of the running bundle (ru.kotuke.lumilo, or
-// ru.kotuke.lumilo.dev under `mygo dev`), else the app name. It mirrors
+// the identifier of the running bundle (ru.kotuke.syntha, or
+// ru.kotuke.syntha.dev under `mygo dev`), else the app name. It mirrors
 // mygo's appID (login.go:56-60), which reads NSBundle's bundleIdentifier.
 func secretService() string {
 	if exe, err := os.Executable(); err == nil {
