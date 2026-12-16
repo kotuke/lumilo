@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.1
+
+Syntha now moves your Lumilo profile automatically when you launch
+the updated app.
+
+### Improved
+
+- **Profile migration.** Your settings, download queue and agent files
+  move together from `~/Library/Application Support/Lumilo` to `Syntha`.
+  Your API key stays in Keychain. Existing Syntha profiles need no action.
+- **Conflicting profiles.** If both folders contain data, Syntha continues
+  using Lumilo without merging or overwriting either profile. Back up both
+  folders and move the destination aside while Syntha is closed to retry.
+
+### Updating
+
+Use Check in Settings or wait for the daily update. Restart when prompted.
+Syntha 0.6.0 can also use the renamed folder.
+
 ## 0.6.0
 
 Syntha now registers with macOS under its own bundle identifier,
