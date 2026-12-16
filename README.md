@@ -314,9 +314,13 @@ With `-upload` it also puts an install line at the top of the release's
 notes (`scripts/release-notes.sh`): the release lists the update archive,
 the deltas and the manifest beside the disk image, and they are for
 Syntha's own updates.
-Keep a copy of the update key
-(`~/.config/lumilo/update-keys/`) off this Mac: installed copies accept only
-updates signed with it.
+The release scripts use the `syntha-notary` profile and the
+`Syntha update key` login Keychain item. Keep an encrypted backup of
+`~/.config/syntha/update-keys/` off this Mac. On a new Mac, restore
+`mygo-update.key` there with mode 600 before running the setup script.
+The wizard verifies the backup against `updates.publicKey` in `mygo.json`
+before importing a missing item. Never generate a replacement key for
+an existing release channel. Installed copies trust the original key.
 
 A live test against a real Splash server (it loads a model) runs with:
 

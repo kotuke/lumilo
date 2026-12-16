@@ -10,10 +10,10 @@
 # install.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MYGO_UPDATER_PRIVATE_KEY=$(security find-generic-password -a "$USER" -s "Lumilo update key" -w) ||
-  { echo 'No "Lumilo update key" in the Keychain: run scripts/setup-release-signing.sh' >&2; exit 1; }
-export MYGO_UPDATER_PRIVATE_KEY
-python3 scripts/build-app.py "$@"
+MYGO_UPDATER_PRIVATE_KEY=$(security find-generic-password -a "$USER" -s "Syntha update key" -w) ||
+  { echo 'No "Syntha update key" in the Keychain: run scripts/setup-release-signing.sh' >&2; exit 1; }
+MYGO_UPDATER_PRIVATE_KEY="$MYGO_UPDATER_PRIVATE_KEY" python3 scripts/build-app.py "$@"
+unset MYGO_UPDATER_PRIVATE_KEY
 
 version=$(plutil -extract version raw -o - mygo.json)
 dmg="build/darwin-arm64/Syntha $version arm64.dmg"

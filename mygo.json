@@ -14,7 +14,7 @@
   "macos": {
     "signingIdentity": "Developer ID Application: Aleksandr Davydenko (88VB25X5UW)",
     "notarize": {
-      "keychainProfile": "lumilo-notary"
+      "keychainProfile": "syntha-notary"
     },
     "infoPlist": {
       "LSUIElement": true
