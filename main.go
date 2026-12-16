@@ -21,11 +21,14 @@ func main() {
 		return
 	}
 	if root, err := os.UserConfigDir(); err == nil {
-		dir := appdata.Dir(root, name)
+		dir, moveErr := appdata.Prepare(root, name)
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			log.Fatal(err)
 		}
 		mygo.App.SetPath(mygo.PathUserData, dir)
+		if moveErr != nil {
+			log.Printf("profile migration: keeping %s: %v", dir, moveErr)
+		}
 	}
 	setupLog()
 	a := &app{}
