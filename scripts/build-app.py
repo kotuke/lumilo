@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build Syntha with the relaunch path used by installed Lumilo versions."""
+import os
 import shutil
 from pathlib import Path
 import subprocess
@@ -25,10 +26,22 @@ with tempfile.TemporaryDirectory() as tmp:
     tool = Path(tmp) / "mygo"
     shutil.copytree(module, tool, copy_function=shutil.copyfile)
     (tool / "cmd/mygo/bundle.go").write_text(code.replace(anchor, alias + anchor))
+    # MyGo keys the instance socket by bundle ID and name. Share the
+    # old socket even when both releases are installed side by side.
+    lock = tool / "single_instance.go"
+    key = r'return info.Identifier + "\n" + name'
+    body = lock.read_text()
+    if body.count(key) != 1:
+        sys.exit("Review MyGo singleInstanceKey before building Syntha")
+    lock.write_text(body.replace(key, r'''if info.Identifier == "ru.kotuke.syntha" {
+            return "ru.kotuke.lumilo\n" + name
+        }
+        ''' + key))
     mod = Path(tmp) / "build.mod"
     shutil.copyfile("go.mod", mod)
     shutil.copyfile("go.sum", mod.with_suffix(".sum"))
     subprocess.run(["go", "mod", "edit", "-modfile", str(mod),
                     f"-replace=github.com/egoist/mygo={tool}"], check=True)
+    os.environ["GOFLAGS"] = (os.getenv("GOFLAGS", "") + f' "-modfile={mod}"').strip()
     sys.exit(subprocess.call(["go", "tool", "-modfile", str(mod),
                               "mygo", "build", *sys.argv[1:]]))

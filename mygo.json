@@ -1,6 +1,6 @@
 {
   "name": "Syntha",
-  "identifier": "ru.kotuke.lumilo",
+  "identifier": "ru.kotuke.syntha",
   "version": "0.5.2",
   "out": "build",
   "i18n": {

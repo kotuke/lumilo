@@ -55,8 +55,12 @@ type Settings struct {
 	Theme         string   `json:"theme,omitempty"` // "" = as in the system, "light" or "dark" once chosen in the panel
 	Terminal      string   `json:"terminal"`        // bundle id of the terminal that runs agents
 	AllowedHosts  []string `json:"allowed_hosts"`
+	// NativeKeychain prevents falling back to stale keys after a Syntha key is deleted.
+	NativeKeychain bool `json:"native_keychain,omitempty"`
 	// LoginApplied is set once the login item was set for the first run.
 	LoginApplied bool `json:"login_applied"`
+	// Before the bundle ID migration, login_applied referred to Lumilo.
+	LoginBundle string `json:"login_bundle,omitempty"`
 
 	// Engine is the ID of the engine Syntha runs, e.g. "splash".
 	Engine string `json:"engine"`

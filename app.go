@@ -80,8 +80,8 @@ type app struct {
 	keyReady chan struct{}
 
 	mu        sync.Mutex  // guards the fields below; used off the main thread too
-	secrets   secretStore // the Keychain, under the service of the running bundle; nil until loadSystem
-	service   string      // Keychain service, the bundle identifier
+	secrets   secretStore // the Keychain, including keys retained under the original service; nil until loadSystem
+	service   string      // Keychain service used by agents as well
 	dev       bool        // a `mygo dev` build (identifier ends in ".dev")
 	st        settings.Settings
 	key       string   // the API key, "" for none
@@ -233,27 +233,36 @@ func (a *app) loadSettings() (fresh bool) {
 // Keychain may ask the user) and the LAN address. It runs once, on its own
 // goroutine, and hands the results to the supervisor and the panel.
 func (a *app) loadSystem(fresh bool) {
-	service := secretService()
-	secrets := mygo.Secrets.Service(service)
+	bundle := secretService()
 	host := ""
 	if fresh {
 		host = localHostName()
 	}
-	got, err := secrets.Get(secretAccount)
+	a.mu.Lock()
+	native := a.st.NativeKeychain
+	a.mu.Unlock()
+	service, secrets, got, err := profileKey(bundle, native, func(id string) secretStore { return mygo.Secrets.Service(id) })
 	if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
 		log.Println("keychain:", err)
 	}
 	lan := lanAddress()
 
 	a.mu.Lock()
-	a.secrets, a.service, a.dev = secrets, service, strings.HasSuffix(service, ".dev")
+	a.secrets, a.service, a.dev = secrets, service, strings.HasSuffix(bundle, ".dev")
 	a.lan = lan
 	if fresh && host != "" && len(a.st.AllowedHosts) == 0 {
 		a.st.AllowedHosts = settings.Defaults(host).AllowedHosts
 	}
 	newKey := a.takeKeyLocked(got, err)
+	pin := !native && service == bundle && (bundle == synthaID || bundle == synthaID+".dev") && a.keyState == keyOK
+	if pin {
+		a.st.NativeKeychain = true
+	}
 	a.mu.Unlock()
 
+	if pin {
+		a.persistAsync()
+	}
 	terminal.Setup(a.terminalConfig())
 	close(a.keyReady)
 	if newKey {
@@ -264,7 +273,7 @@ func (a *app) loadSystem(fresh bool) {
 	a.win.Update(func() {
 		a.panel.SetLANAddress(lan)
 		a.panel.SetPrefs(a.prefs())
-		a.applyLoginFirstRun()
+		a.applyLoginFirstRun(bundle)
 	})
 }
 
@@ -303,7 +312,7 @@ func (a *app) afterKey(f func()) {
 // applyLoginFirstRun sets the login item once, on the first run of a
 // packaged app. A `mygo dev` build must not keep one: it would register the
 // development bundle in the source tree, so it removes any it finds.
-func (a *app) applyLoginFirstRun() {
+func (a *app) applyLoginFirstRun(bundle string) {
 	a.mu.Lock()
 	dev := a.dev
 	a.mu.Unlock()
@@ -316,18 +325,23 @@ func (a *app) applyLoginFirstRun() {
 		return
 	}
 	a.mu.Lock()
-	todo := !a.st.LoginApplied
+	todo := needsLoginRegistration(a.st, bundle)
 	on := a.st.OpenAtLogin
 	a.mu.Unlock()
 	if !todo {
 		return
 	}
 	go func() {
-		if err := mygo.App.SetOpenAtLogin(on); err != nil {
-			log.Println("login item:", err)
-			return
+		if on != mygo.App.OpenAtLogin() {
+			if err := mygo.App.SetOpenAtLogin(on); err != nil {
+				log.Println("login item:", err)
+				return
+			}
 		}
-		a.update(func(s *settings.Settings) { s.LoginApplied = true })
+		a.update(func(s *settings.Settings) {
+			s.LoginApplied = true
+			s.LoginBundle = bundle
+		})
 	}()
 }
 

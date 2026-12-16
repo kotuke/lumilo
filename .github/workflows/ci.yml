@@ -38,4 +38,6 @@ jobs:
           python3 scripts/build-app.py -skip-dmg -skip-notarize -sign -
           app=build/darwin-arm64/Syntha.app
           test "$app/Contents/MacOS/Lumilo" -ef "$app/Contents/MacOS/Syntha"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = ru.kotuke.syntha
           codesign --verify --deep --strict "$app"
+          python3 scripts/check-instance.py "$app"

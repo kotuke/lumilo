@@ -112,8 +112,13 @@ Arabic. Syntha follows the system language, or the one you pick in Settings.
 Upgrading from Lumilo? Use Check in Settings, or quit Lumilo before
 installing Syntha from the disk image. An in-place update can keep the
 name `Lumilo.app` in Finder.
-Syntha reuses existing settings, downloads, agent data and the Keychain
-entry without moving them. The bundle identifier stays `ru.kotuke.lumilo`.
+Syntha now uses `ru.kotuke.syntha`. It keeps the original settings,
+downloads and agent data in place and reuses an existing API key under
+`ru.kotuke.lumilo` if there is no Syntha key. macOS may ask for access
+to that key or approval to open Syntha at login. If you deny key access,
+network serving stays blocked until you grant access and restart Syntha.
+The update channel and signing key are unchanged. Older versions share
+the profile but cannot see keys created under the new identifier.
 
 1. Download the `.dmg` from the
    [latest release](https://github.com/kotuke/syntha/releases/latest).
@@ -282,10 +287,12 @@ python3 scripts/readme-images.py
 ```
 
 Use `scripts/build-app.py` for update-compatible bundles. It builds a
-temporary copy of the MyGo packaging tool that adds a relative symlink
+temporary copy of MyGo that adds a relative symlink
 from `Contents/MacOS/Lumilo` to `Syntha` before signing. Older updaters
 relaunch the original executable path and keep the outer folder name
-`Lumilo.app`. The Go module cache is unchanged.
+`Lumilo.app`. The packaged app also keeps the legacy single-instance
+socket so older versions cannot write the same profile concurrently.
+The Go module cache is unchanged.
 
 A release build is signed with Developer ID, its disk image notarized and its
 update archive signed: `scripts/setup-release-signing.sh` sets up the
