@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0
+
+Syntha now registers with macOS under its own bundle identifier,
+`ru.kotuke.syntha`.
+
+### Improved
+
+- **Upgrades from Syntha and Lumilo.** Your settings, model downloads,
+  agent data and existing API key stay in place. Automatic updates
+  continue to use the same signing key and release channel.
+- **Launch at login.** Syntha applies your saved preference to the new
+  app identity on first launch. macOS may still list the old Lumilo entry.
+
+### Updating
+
+Use Check in Settings or wait for the daily update. Restart when prompted.
+macOS may ask you to approve launch at login or allow Syntha to read your
+existing Keychain item. If you deny key access, network serving stays off
+until you allow access and restart. Versions before 0.6.0 cannot read new
+keys created under the Syntha identifier.
+
 ## 0.5.2
 
 The main panel and Settings now use solid cards in both light and dark
