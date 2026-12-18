@@ -3785,6 +3785,22 @@ func (msgs Messages) DraftAlways(engine string, name string) string {
 	return Catalog.Format(msgs.locale, "draftAlways", map[string]any{"engine": engine, "name": name})
 }
 
+// LoraMissing says "Adapter missing"
+// in the language the app shows.
+//
+// Model settings: the selected LoRA adapter is missing from the local
+// cache.
+func LoraMissing() string { return In(i18n.Locale()).LoraMissing() }
+
+// LoraMissing says "Adapter missing"
+// in the language of msgs.
+//
+// Model settings: the selected LoRA adapter is missing from the local
+// cache.
+func (msgs Messages) LoraMissing() string {
+	return Catalog.Format(msgs.locale, "loraMissing", nil)
+}
+
 // DraftOff says "Off"
 // in the language the app shows.
 //

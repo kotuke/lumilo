@@ -25,6 +25,11 @@ func (s *Splash) ServeCommand(cfg engine.Config) (argv []string, env []string) {
 		"--port", strconv.Itoa(cfg.Port),
 		"--host", host,
 	}
+	if cfg.LoRA != "" {
+		// Keep the exact snapshot even offline. Let Splash report a missing
+		// or incompatible adapter instead of silently serving the base model.
+		argv = append(argv, "--lora", cfg.LoRA)
+	}
 	if !cfg.ModelUpdates {
 		argv = append(argv, "--offline")
 	}

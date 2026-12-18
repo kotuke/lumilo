@@ -251,7 +251,7 @@ type Model struct {
 	// in the KV cache, all attention layers together (gguf.Meta.KVElements);
 	// 0 when unknown.
 	KVElements int64
-	// Features are the vision tower and the drafts the engine can load
+	// Features are the optional components the engine can load
 	// with the model.
 	Features Features
 }
@@ -262,8 +262,15 @@ type Model struct {
 // without its vision projector and drafts. Features lists those apart, and
 // Estimate adds everything up.
 
+// Adapter identifies a local LoRA snapshot. The ID is opaque outside the engine.
+type Adapter struct {
+	ID, Name string
+}
+
 // Features are what a model can load besides its text weights.
 type Features struct {
+	// Adapters are available locally. The engine checks compatibility on load.
+	Adapters []Adapter
 	// Vision: the model has a vision projector the engine loads, unless
 	// Config.NoVision; VisionBytes is its size.
 	Vision      bool
@@ -449,11 +456,14 @@ type Config struct {
 	// model's Features, DraftOff, or "" for the engine's default (Splash:
 	// its DFlash2 draft; llama.cpp: none).
 	Draft string
+	// LoRA selects a local adapter by Adapter.ID. Empty disables it.
+	LoRA string
 }
 
 // ModelOptions are the choices of one model beyond its context: the zero
 // value is the engine's default. Stored per model like the context.
 type ModelOptions struct {
+	LoRA     string `json:"lora,omitempty"`      // Config.LoRA
 	NoVision bool   `json:"no_vision,omitempty"` // Config.NoVision
 	Draft    string `json:"draft,omitempty"`     // Config.Draft
 }

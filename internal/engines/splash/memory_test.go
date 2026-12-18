@@ -231,3 +231,18 @@ func TestEstimateInkling(t *testing.T) {
 		t.Errorf("full window: %.2f GB at %d (%v), Splash %.2f GB", float64(need.Total())/1e9, need.Context, fit, float64(want)/1e9)
 	}
 }
+
+func TestServeLoRA(t *testing.T) {
+	e := New()
+	cfg := engine.Config{Model: "o/r:Q4", Port: 8000, LoRA: "/Cache With Spaces/adapter", NoVision: true}
+	argv, _ := e.ServeCommand(cfg)
+	i := slices.Index(argv, "--lora")
+	if i < 0 || i+1 >= len(argv) || argv[i+1] != cfg.LoRA || !slices.Contains(argv, "--offline") || !slices.Contains(argv, "--language-only") {
+		t.Fatal(argv)
+	}
+	cfg.LoRA = ""
+	argv, _ = e.ServeCommand(cfg)
+	if slices.Contains(argv, "--lora") {
+		t.Fatal(argv)
+	}
+}

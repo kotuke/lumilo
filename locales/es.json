@@ -437,6 +437,7 @@
   "visionTip": "Carga el proyector de visión, {size}. Desactivado, el modelo solo lee texto",
   "draft": "Decodificación especulativa",
   "draftAlways": "{engine} siempre usa su modelo borrador {name}",
+  "loraMissing": "Adaptador no encontrado",
   "draftOff": "Desactivado",
   "draftMTPTip": "Propone tokens con las capas MTP del propio modelo",
   "draftModelTip": "Propone tokens con {name}, {size}",

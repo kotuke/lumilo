@@ -71,7 +71,7 @@ type Settings struct {
 	// engine ID and then model ID: two engines may name a model alike and
 	// still need their own choices. A missing one means the engine's choice.
 	Contexts map[string]map[string]int `json:"engine_contexts"`
-	// Options are the vision and draft choices of each model, by engine ID
+	// Options are the vision, draft and LoRA choices of each model, by engine ID
 	// and then model ID; a missing one means the engine's defaults.
 	Options map[string]map[string]engine.ModelOptions `json:"engine_model_options,omitempty"`
 	// LegacyContexts and LegacyOptions are the choices of files written
@@ -121,12 +121,12 @@ func (s *Settings) SetContext(engineID, model string, tokens int) {
 	s.Contexts[engineID][model] = tokens
 }
 
-// ModelOptions are the vision and draft choices of the engine's model.
+// ModelOptions are the vision, draft and LoRA choices of the engine's model.
 func (s Settings) ModelOptions(engineID, model string) engine.ModelOptions {
 	return s.Options[engineID][model]
 }
 
-// SetOptions remembers the vision and draft choices of the engine's model;
+// SetOptions remembers the vision, draft and LoRA choices of the engine's model;
 // the defaults forget them.
 func (s *Settings) SetOptions(engineID, model string, o engine.ModelOptions) {
 	if o == (engine.ModelOptions{}) {

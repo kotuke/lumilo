@@ -42,7 +42,14 @@ var (
 
 // Models lists the servable models under the models directory.
 func (s *Splash) Models(ctx context.Context) ([]engine.Model, error) {
-	return listModels(ctx, s.modelsDir, s.contextLimits(ctx))
+	models, err := listModels(ctx, s.modelsDir, s.contextLimits(ctx))
+	if len(models) > 0 {
+		adapters := s.adapters()
+		for i := range models {
+			models[i].Features.Adapters = adapters
+		}
+	}
+	return models, err
 }
 
 // listModels lists the models under root; limits are the most context each

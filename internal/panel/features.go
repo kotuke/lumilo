@@ -77,7 +77,7 @@ func (p *Panel) modelNeed(c *ui.Context, f *frame) {
 	})
 }
 
-// featureRows are the model's vision and draft choices in the Model card,
+// featureRows are the model's vision, draft and LoRA choices in the Model card,
 // under the context: a switch for each the model has. A draft the engine
 // always runs is a switch that is on and disabled, with the reason as its
 // tooltip; several drafts are a select. Changes need a restart, which the
@@ -96,6 +96,22 @@ func (p *Panel) featureRows(c *ui.Context, f *frame) {
 		featureSwitch(c, f, "vision:"+md.ID, m.Vision(), tip, &on, false)
 		if on != was {
 			p.setOptions(md.ID, func(o *engine.ModelOptions) { o.NoVision = !on })
+		}
+	}
+	if len(md.Features.Adapters) > 0 || opt.LoRA != "" {
+		sel := opt.LoRA
+		ids := []string{""}
+		names := map[string]string{"": m.DraftOff()}
+		for _, a := range md.Features.Adapters {
+			ids = append(ids, a.ID)
+			names[a.ID] = a.Name
+		}
+		if _, ok := names[sel]; !ok {
+			names[sel] = m.LoraMissing()
+		}
+		dropdown(c, f, [2]any{"lora", md.ID}, "LoRA", &sel, ids, func(id string) string { return names[id] }, 240)
+		if sel != opt.LoRA {
+			p.setOptions(md.ID, func(o *engine.ModelOptions) { o.LoRA = sel })
 		}
 	}
 	drafts := md.Features.Drafts
