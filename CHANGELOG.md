@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
-### Added
+Syntha now lets you use a different LoRA adapter for each Splash model.
+
+### New
 
 - **LoRA for Splash.** Choose a cached Hugging Face adapter in Settings →
   Model. Syntha remembers the selection for each model and applies it on
-  the next server start.
+  the next server start. Choose **Off** to return to the base model.
 
 ## 0.6.1
 
