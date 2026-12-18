@@ -734,9 +734,9 @@ func dropdown[T comparable](c *ui.Context, f *frame, key any, label string, sel 
 		d := ui.SelectBase(c.Key(key), sel)
 		// As the pop-up buttons of System Settings: the value and a double
 		// chevron, a tint only under the pointer.
-		d.Trigger.Height(24).Radius(6).TextColor(t.text).Margin(0, -6, 0, 0).
+		d.Trigger.MaxWidth(240).Height(24).Radius(6).TextColor(t.text).Margin(0, -6, 0, 0).
 			PaddingStart(8).PaddingEnd(4).Gap(4).Cursor(ui.CursorPointer).Label(label).Children(func() {
-			txt(c, name(*sel), 12.5).NoWrap()
+			txt(c, name(*sel), 12.5).SingleLine().Shrink(1).MinWidth(0)
 			ico(c, "selector", 2, 13).TextColor(t.muted)
 		})
 		if d.Trigger.Hovered() || d.Trigger.FocusVisible() {
@@ -762,18 +762,26 @@ func dropdown[T comparable](c *ui.Context, f *frame, key any, label string, sel 
 			// 2 pt between rows, as in the engine and model lists, so a
 			// highlighted row never touches the next one.
 			popSurface(pop.Width(w).MinWidth(w).Padding(6).Gap(2), f)
-			for _, o := range opts {
-				on := o == *sel
-				it := d.Item(o).Height(30).Radius(8).PaddingX(8).Gap(8).Cursor(ui.CursorPointer)
-				if on || it.Highlighted() {
-					it.Background(t.rowHover)
+			items := func() {
+				for _, o := range opts {
+					on := o == *sel
+					it := d.Item(o).Height(30).Radius(8).PaddingX(8).Gap(8).Cursor(ui.CursorPointer)
+					if on || it.Highlighted() {
+						it.Background(t.rowHover)
+					}
+					it.Children(func() {
+						choiceLead(c, f, on)
+						// The name sits at the start even when it reads the
+						// other way, as العربية in an English list.
+						txt(c, name(o), 12.5).SingleLine().Shrink(1).MinWidth(0)
+					})
 				}
-				it.Children(func() {
-					choiceLead(c, f, on)
-					// The name sits at the start even when it reads the
-					// other way, as العربية in an English list.
-					txt(c, name(o), 12.5).SingleLine().Shrink(1).MinWidth(0)
-				})
+			}
+			const visibleRows = 10
+			if len(opts) > visibleRows {
+				ui.Scroll(c).MaxHeight(visibleRows*32 - 2).Gap(2).Children(items)
+			} else {
+				items()
 			}
 		})
 	})

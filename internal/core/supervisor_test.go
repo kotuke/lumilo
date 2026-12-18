@@ -1576,3 +1576,22 @@ func TestNetworkAccessAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestLoRARestart(t *testing.T) {
+	h := newHarness(t, newFakeEngine())
+	h.startReady()
+	st := h.s.Settings()
+	key := ModelKey{"fake", st.Model}
+	st.Options = map[ModelKey]engine.ModelOptions{key: {LoRA: "/cache/a"}}
+	h.s.Apply(st)
+	h.wait("adapter changed", func(v View) bool { return v.PendingRestart })
+	h.s.mu.Lock()
+	cfg := h.s.resolvedLocked()
+	h.s.mu.Unlock()
+	if cfg.LoRA != "/cache/a" {
+		t.Errorf("adapter %q", cfg.LoRA)
+	}
+	delete(st.Options, key)
+	h.s.Apply(st)
+	h.wait("adapter cleared", func(v View) bool { return !v.PendingRestart })
+}

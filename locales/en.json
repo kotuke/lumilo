@@ -1630,6 +1630,10 @@
       }
     }
   },
+  "loraMissing": "Adapter missing",
+  "@loraMissing": {
+    "description": "Model settings: the selected LoRA adapter is missing from the local cache."
+  },
   "draftOff": "Off",
   "@draftOff": {
     "description": "Speculative decoding select: no draft."

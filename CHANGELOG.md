@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **LoRA for Splash.** Choose a cached Hugging Face adapter in Settings →
+  Model. Syntha remembers the selection for each model and applies it on
+  the next server start.
+
 ## 0.6.1
 
 Syntha now moves your Lumilo profile automatically when you launch

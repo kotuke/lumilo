@@ -211,7 +211,7 @@ func (s *Supervisor) removeJob(id string, cancelRunning bool) {
 	s.jobsChanged()
 }
 
-// SetModelOptions stores the vision and draft choices of a model of the
+// SetModelOptions stores the vision, draft and LoRA choices of a model of the
 // engine being run, on the worker: a Start queued after it uses them.
 func (s *Supervisor) SetModelOptions(id string, o engine.ModelOptions) {
 	s.do(func() {

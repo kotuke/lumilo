@@ -247,6 +247,12 @@ Look for `accepted` and `source=Notarized Developer ID`.
   notarization ticket, and Syntha offers its updates instead. A copy that
   cannot replace itself (in a folder you cannot write to, or opened from the
   disk image) directs you to GitHub for the latest version.
+- **LoRA adapters (Splash).** In Settings → Model, choose **LoRA** to load
+  a PEFT adapter from the local Hugging Face cache. Select an adapter trained
+  for the base model. Splash checks compatibility at startup. Syntha remembers
+  the selected snapshot separately for each model and quantization. Restart
+  the server to apply a change. Choose **Off** to run without the adapter.
+  If the snapshot is removed, select a replacement or turn LoRA off.
 - **Settings,** in groups as in System Settings. Engine. The model: context
   size (Auto, 32K to 1024K up to the model's native window, that window
   itself when it is no such size, as Inkling 2 Mini's 986K, or any other up

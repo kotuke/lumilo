@@ -177,6 +177,7 @@ func TestRoundTrip(t *testing.T) {
 		Contexts: map[string]map[string]int{"splash": {"a/b:c": 65536}},
 		Options:  map[string]map[string]engine.ModelOptions{"llamacpp": {"/m/x.gguf": {Draft: "off"}}},
 	}
+	want.SetOptions("splash", "a/b:c", engine.ModelOptions{LoRA: "/hub/adapter", NoVision: true})
 	if err := Save(path, want); err != nil {
 		t.Fatal(err)
 	}

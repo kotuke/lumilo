@@ -56,9 +56,9 @@ type Settings struct {
 	// the one of the engine and model it runs: Config.ContextTokens is
 	// ignored.
 	Contexts map[ModelKey]int
-	// Options are the vision and draft choices of each model, by engine ID
+	// Options are the vision, draft and LoRA choices of each model, by engine ID
 	// and Model.ID; the server gets the ones of the engine and model it
-	// runs: Config.NoVision and Config.Draft are ignored.
+	// runs: Config.NoVision, Config.Draft and Config.LoRA are ignored.
 	Options map[ModelKey]engine.ModelOptions
 }
 
@@ -130,7 +130,7 @@ type deps struct {
 //	DownloadModel(id, o)        download a model apart from the server
 //	                            (View.Downloads); CancelDownload and
 //	                            DismissDownload end its job
-//	SetModelOptions(id, o)      store a model's vision and draft choices
+//	SetModelOptions(id, o)      store a model's vision, draft and LoRA choices
 //	                            before a Start queued after it
 //	SwitchEngine(id, model)     stop our server, then run another engine
 //	                            with model ("" = the first one it has)
@@ -1794,7 +1794,7 @@ func (s *Supervisor) resolvedLocked() engine.Config {
 	key := ModelKey{Engine: s.eng.Info().ID, Model: c.Model}
 	c.ContextTokens = s.settings.Contexts[key]
 	o := s.settings.Options[key]
-	c.NoVision, c.Draft = o.NoVision, o.Draft
+	c.NoVision, c.Draft, c.LoRA = o.NoVision, o.Draft, o.LoRA
 	return c
 }
 
@@ -1817,7 +1817,7 @@ func configEqual(a, b engine.Config) bool {
 	return a.Model == b.Model && a.Port == b.Port && a.Host == b.Host &&
 		a.Access == b.Access && a.APIKey == b.APIKey && a.IdleRelease == b.IdleRelease &&
 		a.ModelUpdates == b.ModelUpdates && a.ContextTokens == b.ContextTokens &&
-		a.NoVision == b.NoVision && a.Draft == b.Draft &&
+		a.NoVision == b.NoVision && a.Draft == b.Draft && a.LoRA == b.LoRA &&
 		slices.Equal(a.AllowedHosts, b.AllowedHosts)
 }
 

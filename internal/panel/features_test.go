@@ -162,3 +162,42 @@ func TestFeatureRowsHiddenWithoutFeatures(t *testing.T) {
 	b.click("Settings")
 	b.none("Image input", "Speculative decoding")
 }
+
+func TestLoRAChoice(t *testing.T) {
+	b := newBench(t, "en")
+	v := orcaFeatures(withPhase(core.PhaseStopped))
+	id := v.Model.ID
+	v.Model.Features.Adapters = []engine.Adapter{{ID: "/cache/a", Name: "AtomicChat/Qwen4-35B-A3B-Pi-LoRA"}}
+	v.Models[0] = v.Model
+	b.show(v, 0)
+	b.click("Settings")
+	b.want("LoRA", "Off")
+	b.click("Off")
+	b.click("AtomicChat/Qwen4-35B-A3B-Pi-LoRA")
+	b.tt.Frame()
+	if got := b.lastPrefs().Options[id].LoRA; got != "/cache/a" {
+		t.Fatal(got)
+	}
+	b.click("AtomicChat/Qwen4-35B-A3B-Pi-LoRA")
+	b.click("Off")
+	b.tt.Frame()
+	if got := b.lastPrefs().Options[id].LoRA; got != "" {
+		t.Fatal(got)
+	}
+}
+
+func TestMissingLoRA(t *testing.T) {
+	b := newBench(t, "en")
+	v := orcaFeatures(withPhase(core.PhaseStopped))
+	id := v.Model.ID
+	b.p.pref.Options = map[string]engine.ModelOptions{id: {LoRA: "/missing", NoVision: true}}
+	b.show(v, 0)
+	b.click("Settings")
+	b.want("Adapter missing")
+	b.click("Adapter missing")
+	b.click("Off")
+	b.tt.Frame()
+	if got := b.lastPrefs().Options[id]; got.LoRA != "" || !got.NoVision {
+		t.Fatalf("options after clearing: %+v", got)
+	}
+}

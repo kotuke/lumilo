@@ -254,6 +254,7 @@
   "visionTip": "加载视觉投影器（{size}）。关闭后模型只读取文本",
   "draft": "推测解码",
   "draftAlways": "{engine} 始终使用其草稿模型 {name}",
+  "loraMissing": "未找到适配器",
   "draftOff": "关闭",
   "draftMTPTip": "用模型自带的 MTP 层起草词元",
   "draftModelTip": "用 {name}（{size}）起草词元",

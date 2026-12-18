@@ -437,6 +437,7 @@
   "visionTip": "Charge le projecteur de vision, {size}. Désactivé, le modèle ne lit que du texte",
   "draft": "Décodage spéculatif",
   "draftAlways": "{engine} utilise toujours son modèle brouillon {name}",
+  "loraMissing": "Adaptateur introuvable",
   "draftOff": "Désactivé",
   "draftMTPTip": "Propose des jetons avec les couches MTP du modèle",
   "draftModelTip": "Propose des jetons avec {name}, {size}",

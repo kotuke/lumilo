@@ -437,6 +437,7 @@
   "visionTip": "ビジョンプロジェクター（{size}）を読み込みます。オフにするとテキストのみを扱います",
   "draft": "投機的デコード",
   "draftAlways": "{engine} はドラフトモデル {name} を常に使います",
+  "loraMissing": "アダプターが見つかりません",
   "draftOff": "オフ",
   "draftMTPTip": "モデル自身の MTP レイヤーでドラフトトークンを生成します",
   "draftModelTip": "{name}（{size}）でドラフトトークンを生成します",
